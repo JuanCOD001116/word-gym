@@ -16,13 +16,14 @@ main{max-width:720px;margin:auto;padding:0 16px 40px}
 h1{font-size:clamp(32px,8vw,48px);line-height:1.05;margin:0;font-weight:800}
 h2{font-size:22px;line-height:1.2;margin:28px 0 10px}
 p{margin:8px 0}
-button,input,.btn{font:inherit;color:inherit}
+button,input,textarea,.btn{font:inherit;color:inherit}
 button,.btn{min-height:48px;border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 16px;cursor:pointer;text-align:start;text-decoration:none;display:block}
 button:hover:not(:disabled){border-color:var(--ink)}
 button:disabled{cursor:default}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .go{background:var(--red);border-color:var(--red);color:var(--on-red);font-weight:600;text-align:center;width:100%}
-input{width:100%;min-height:52px;border:2px solid var(--line);border-radius:12px;background:var(--bg);padding:10px 14px}
+textarea{resize:vertical;margin-bottom:12px}details{margin-top:12px}summary{cursor:pointer;min-height:44px;align-content:center}
+input,textarea{width:100%;min-height:52px;border:2px solid var(--line);border-radius:12px;background:var(--bg);padding:10px 14px}
 label{font-weight:600;display:block;margin:14px 0 6px}
 .soft{color:var(--soft)}.small{font-size:14px}
 [hidden]{display:none!important}
@@ -82,7 +83,7 @@ const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 
 /* ---------- memory: read it from GitHub, save each round as one new file ---------- */
 const owner=location.hostname.endsWith('.github.io')?location.hostname.split('.')[0]:'';
-let cfg=store.get('cfg',null), rows=[], queue=[], demo=false, unsaved=store.get('unsaved',[]);
+let cfg=store.get('cfg',null), rows=[], queue=[], saved=[], demo=false, unsaved=store.get('unsaved',[]);
 const API=window.WG_API||'https://api.github.com';
 async function gh(path,opt={}){
   const r=await fetch(`${API}/repos/${cfg.repo}/contents/${path}`,{cache:'no-store',...opt,headers:{Authorization:'Bearer '+cfg.token,Accept:opt.accept||'application/vnd.github.raw+json','X-GitHub-Api-Version':'2022-11-28'}});
@@ -93,11 +94,12 @@ const lines=t=>t.split('\n').filter(l=>l.trim()).map(l=>JSON.parse(l));
 async function load(){
   const [p,q]=await Promise.all(['progress','queue'].map(f=>gh(`00-System/${f}.jsonl`).then(r=>r.text())));
   rows=lines(p).filter(r=>r.project==='english'); queue=lines(q).filter(r=>r.project==='english');
+  try{saved=(await (await gh('01-Inbox/Words-to-learn.md')).text()).split('\n').filter(l=>l.startsWith('- ')).map(l=>l.slice(2))}catch(e){if(e.status!==404)throw e;saved=[]}
   // rounds that GitHub has not added to the progress yet
   let wait=[]; try{wait=(await (await gh('00-System/app-inbox',{accept:'application/vnd.github+json'})).json()).filter(f=>f.name.endsWith('.json'))}catch(e){if(e.status!==404)throw e}
   const pend=await Promise.all(wait.map(f=>gh('00-System/app-inbox/'+f.name).then(r=>r.json()).catch(()=>null)));
   const names=wait.map(f=>f.name);
-  for(const d of [...pend.filter(Boolean),...unsaved.filter(u=>!names.includes(u.name)).map(u=>u.data)]) for(const a of d.answers||[]) apply(a,d.date);
+  for(const d of [...pend.filter(Boolean),...unsaved.filter(u=>!names.includes(u.name)).map(u=>u.data)]) {for(const a of d.answers||[]) apply(a,d.date);for(const w of d.wanted||[]) if(!saved.includes(w)) saved.push(w)}
 }
 function apply(a,date){ // same rules as progress.py, only to show the right thing until GitHub updates
   let r=rows.find(x=>norm(x.item)===norm(a.item));
@@ -187,7 +189,7 @@ function show(){
   bar(R.total); say(`${R.answers.length} of ${R.total} done`); scrollTo(0,0);
   const r=q.r, buttons=(o)=>`<div class="opts">${o.map((x,i)=>`<button data-i="${i}">${esc(x)}</button>`).join('')}</div>`;
   if(q.kind==='card'){
-    app.innerHTML=`<p class="kind">New ${esc(r.type)}</p><p class="word">${esc(r.item)}</p><p class="ask">${esc(r.meaning)}</p>${r.example?`<p class="fb">${esc(r.example)}</p>`:''}${r.collocations?`<p><b>Goes with:</b> ${esc(r.collocations)}</p>`:''}${r.watch_out?`<p><b>Watch out:</b> ${esc(r.watch_out)}</p>`:''}<div class="play" ${canSpeak?'':'hidden'}><button id="v">Hear it</button><button id="x">Hear the example</button></div><button class="go" id="next">Got it</button>`;
+    app.innerHTML=`<p class="kind">New ${esc(r.type)}</p><p class="word">${esc(r.item)}</p><p class="ask">${esc(r.meaning)}</p>${r.example?`<p class="fb">${esc(r.example)}</p>`:''}${r.parts?`<p><b>Built from:</b> ${esc(r.parts)}</p>`:''}${r.collocations?`<p><b>Goes with:</b> ${esc(r.collocations)}</p>`:''}${r.watch_out?`<p><b>Watch out:</b> ${esc(r.watch_out)}</p>`:''}<div class="play" ${canSpeak?'':'hidden'}><button id="v">Hear it</button><button id="x">Hear the example</button></div><button class="go" id="next">Got it</button>`;
     $('#v').onclick=()=>speak(spoken(r));$('#x').onclick=()=>speak(r.example||spoken(r));$('#next').onclick=()=>{R.i++;show()};return;
   }
   if(q.kind==='meaning'||q.kind==='choose'){
@@ -216,7 +218,7 @@ function result(q,c,given,want,helped){
   bar(R.total); say(`${R.answers.length} of ${R.total} done`);
   const head=c==='right'?['Right.','Yes, exactly.','Good.'][Math.random()*3|0]:c==='unsure'?(helped?'Right, with a hint.':'Almost. Check the spelling.'):'Not this time.';
   const d=document.createElement('div');d.className='fb '+(c==='right'?'ok':c==='wrong'?'no':'');
-  d.innerHTML=`<b class="h">${head}</b><p><b>${esc(want||r.item)}</b>${want&&norm(want)!==norm(r.item)?` (${esc(r.item)})`:''}: ${esc(r.meaning)}</p>${r.example?`<p>${esc(r.example)}</p>`:''}${r.watch_out&&c!=='right'?`<p><b>Watch out:</b> ${esc(r.watch_out)}</p>`:''}`;
+  d.innerHTML=`<b class="h">${head}</b><p><b>${esc(want||r.item)}</b>${want&&norm(want)!==norm(r.item)?` (${esc(r.item)})`:''}: ${esc(r.meaning)}</p>${r.example?`<p>${esc(r.example)}</p>`:''}${r.parts&&c!=='right'?`<p><b>Built from:</b> ${esc(r.parts)}</p>`:''}${r.watch_out&&c!=='right'?`<p><b>Watch out:</b> ${esc(r.watch_out)}</p>`:''}`;
   app.append(d);const n=document.createElement('button');n.className='go';n.id='next';n.textContent='Continue';n.onclick=()=>{R.i++;show()};app.append(n);n.focus({preventScroll:true});n.scrollIntoView({block:'nearest'});
   if(canSpeak&&c!=='wrong'&&q.kind!=='listen')speak(spoken(r));
 }
@@ -245,27 +247,39 @@ function home(note){
   const tl=Object.entries(T).map(([t,v])=>({t,n:v.s.length,w:v.w,m:v.s.length?Math.round(v.s.reduce((a,r)=>a+SCORE[state(r)],0)/v.s.length):0})).sort((a,b)=>(b.n>0)-(a.n>0)||a.m-b.m||b.w-a.w);
   app.innerHTML=`${note?`<p class="err">${esc(note)}</p>`:''}<div class="modes"><button class="go" data-m="today">Start today's round</button><button data-m="new"><b>New words</b><small>${queue.length} waiting</small></button><button data-m="weak"><b>Hard ones</b><small>${weak} to train</small></button><button data-m="listen" ${canSpeak?'':'disabled'}><b>Listen and write</b><small>Different voices</small></button><button data-m="check"><b>What do I know?</b><small>Finds your level</small></button></div>
   <div class="nums"><div><b>${c('mastered')}</b>mastered</div><div><b>${c('getting there')}</b>getting there</div><div><b>${weak}</b>hard</div></div>
-  <h2>Save a word for later</h2><form id="w" class="row"><input id="wi" aria-label="Word you want to learn" placeholder="A word you saw" maxlength="80" autocomplete="off"><button class="go" style="margin:0">Save it</button></form><p class="small soft" id="wm" role="status">Your tutor explains it next time.</p>
+  <h2>Save a word or a sentence</h2><form id="w"><textarea id="wi" rows="2" aria-label="Word, phrase or sentence you want to learn" placeholder="true madness, to get rid of, or a whole sentence" maxlength="300" autocomplete="off"></textarea><button class="go">Save it</button></form><p class="small soft" id="wm" role="status">Your tutor takes it apart and keeps what is useful.</p>${saved.length?`<details><summary>${saved.length} waiting for your tutor</summary><ul class="done">${saved.map(x=>`<li><span>${esc(x)}</span></li>`).join('')}</ul></details>`:''}
   <h2>Topics, weakest first</h2><div class="topics">${tl.map(x=>`<button data-t="${slug(x.t)}"><span>${esc(x.t[0].toUpperCase()+x.t.slice(1))}<span>${x.n?x.m+'%':'new'}</span></span><div class="meter"><i style="width:${x.m}%"></i></div><small>${x.n} seen, ${x.w} waiting</small></button>`).join('')}</div>`;
   app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>start(b.dataset.m));app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>start('topic',b.dataset.t));
-  $('#w').onsubmit=async e=>{e.preventDefault();const v=$('#wi').value.trim();if(!v)return;keep({date:today(),round:'word saved',answers:[],wanted:[v]});$('#wi').value='';const m=$('#wm');m.textContent='Saving…';await save(m);if(m.textContent.startsWith('Saved'))m.textContent=`"${v}" is on your list.`};
+  $('#wi').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('#w').requestSubmit()}};
+  $('#w').onsubmit=async e=>{e.preventDefault();const v=$('#wi').value.trim().replace(/\s+/g,' ');if(!v)return;keep({date:today(),round:'word saved',answers:[],wanted:[v]});if(!demo&&!saved.includes(v))saved.push(v);$('#wi').value='';const m=$('#wm');m.textContent='Saving…';await save(m);if(m.textContent.startsWith('Saved'))m.textContent=`"${v}" is on your list.`};
 }
 function setup(err,typed){
   $('#quit').hidden=true;$('#title').textContent='Word gym';plates=['right','right'];bar();say('Connect it to your study memory');
-  app.innerHTML=`${err?`<p class="err">${esc(err)}</p>`:''}<form id="c"><label for="repo">Your repository</label><input id="repo" value="${esc(typed||cfg?.repo||(owner?owner+'/obsidian-estudio':''))}" placeholder="user/repository" autocomplete="off" autocapitalize="off" spellcheck="false"><label for="tk">Your GitHub key</label><input id="tk" type="password" placeholder="github_pat_…" autocomplete="off"><p class="small soft">The key stays only in this browser. Use one that can open just this repository, never your password.</p><button class="go">Connect</button></form><div class="row" style="margin-top:12px"><button id="dm">Try the demo</button>${cfg?'<button id="out">Forget the key on this device</button>':''}</div>${cfg?'<button id="bk" style="margin-top:12px">Back</button>':''}`;
-  $('#c').onsubmit=async e=>{e.preventDefault();const old=cfg,b=$('#c .go');cfg={repo:$('#repo').value.trim().replace(/^https:\/\/github\.com\//,'').replace(/\/$/,''),token:$('#tk').value.trim()||old?.token||''};b.textContent='Connecting…';b.disabled=true;try{demo=false;await load();store.set('cfg',cfg);if(unsaved.length)await push().catch(()=>{});route()}catch(x){const m=why(x),was=cfg.repo;cfg=old;setup(m,was)}};
+  app.innerHTML=`${err?`<p class="err">${esc(err)}</p>`:''}<form id="c"><label for="repo">Your repository</label><input id="repo" value="${esc(typed||cfg?.repo||(owner?owner+'/obsidian-estudio':''))}" name="username" placeholder="user/repository" autocomplete="username" autocapitalize="off" spellcheck="false"><label for="tk">Your GitHub key</label><input id="tk" name="password" type="password" placeholder="github_pat_…" autocomplete="current-password"><p class="small soft">You do this once on each device. If your browser offers to save it, accept: it can then fill it in on your other devices. Use a key that opens just this repository, never your password.</p><button class="go">Connect</button></form><div class="row" style="margin-top:12px"><button id="dm">Try the demo</button>${cfg?'<button id="out">Forget the key on this device</button>':''}</div>${cfg?'<button id="bk" style="margin-top:12px">Back</button>':''}`;
+  $('#c').onsubmit=async e=>{e.preventDefault();const old=cfg,b=$('#c .go');cfg={repo:$('#repo').value.trim().replace(/^https:\/\/github\.com\//,'').replace(/\/$/,''),token:$('#tk').value.trim()||old?.token||''};b.textContent='Connecting…';b.disabled=true;try{demo=false;await load();store.set('cfg',cfg);remember();if(unsaved.length)await push().catch(()=>{});route()}catch(x){const m=why(x),was=cfg.repo;cfg=old;setup(m,was)}};
   $('#dm').onclick=()=>{demo=true;sample();home()};if($('#out'))$('#out').onclick=()=>{store.del('cfg');cfg=null;setup()};if($('#bk'))$('#bk').onclick=()=>home();
+}
+// GitHub did not answer, but the key is still here: never ask for it again because of the connection.
+function away(e){
+  $('#quit').hidden=true;$('#title').textContent='Word gym';plates=[];bar();say('No connection');
+  app.innerHTML=`<p class="err">${esc(why(e))}</p><p>Your key is still saved on this device.</p><button class="go" id="re">Try again</button>`;
+  $('#re').onclick=()=>location.reload();
+}
+// Asks the browser not to clear this page's data, and offers to save the key in the password manager.
+function remember(){
+  navigator.storage?.persist?.().catch(()=>{});
+  if(window.PasswordCredential)try{navigator.credentials.store(new PasswordCredential({id:cfg.repo,password:cfg.token,name:'Word gym'})).catch(()=>{})}catch{}
 }
 function route(){const h=location.hash.slice(1);if(/^(today|new|weak|listen|check)$/.test(h))start(h);else if(h.startsWith('topic-'))start('topic',h.slice(6));else home()}
 function sample(){
   const S=[['to mitigate','word','to make something harmful less serious','Trees help mitigate the effects of extreme heat.','level 2'],['scarce','word','in very short supply; hard to find','Clean water is becoming scarce.','x'],['although','connector','despite the fact that','Although it was late, we kept walking.','x'],['to come up with','phrasal','to think of an idea or plan','She came up with a better plan.','x'],['to call it a day','expression','to stop working for today',"I'm tired. Let's call it a day.",'q'],['to pose a threat','collocation','to create a serious danger','Rising seas pose a threat to cities.','x'],['deception','word','the act of making someone believe something false','They fell for her deception.','q'],['to seize an opportunity','collocation','to use a chance quickly and well','He seized the opportunity to study abroad.','q'],['therefore','connector','for that reason','It rained; therefore, we stayed home.','x'],['to run out of','phrasal','to have no more left of something','We ran out of petrol.','x'],['commuter','word','a person who travels regularly to work','The commuter waited for the train.','q'],['out of the blue','expression','suddenly and without warning','She called me out of the blue.','q']];
-  const t=today();rows=[];queue=[];S.forEach(([item,type,meaning,example,x],i)=>{const r={project:'english',item,type,meaning,example,topic:type==='connector'?'connectors':type==='expression'?'everyday':'sample words'};x==='q'?queue.push(r):rows.push({...r,level:i%3,next:t,history:[[plus(t,-2),i%3?'right':'wrong','app','recall']]})});
+  const t=today();rows=[];queue=[];saved=[];S.forEach(([item,type,meaning,example,x],i)=>{const r={project:'english',item,type,meaning,example,topic:type==='connector'?'connectors':type==='expression'?'everyday':'sample words'};x==='q'?queue.push(r):rows.push({...r,level:i%3,next:t,history:[[plus(t,-2),i%3?'right':'wrong','app','recall']]})});
 }
 $('#set').onclick=()=>setup();$('#quit').onclick=()=>finish();addEventListener('hashchange',()=>{if(!R&&(cfg||demo)&&rows.length)route()});
 (async()=>{bar();
   const left=store.get('round',null);if(left?.answers?.length){keep({date:left.date,round:left.title,minutes:null,answers:left.answers});store.del('round')} // closed in the middle of a round
   if(!cfg)return setup();
-  try{await load();if(unsaved.length)push().catch(()=>{});route()}catch(e){setup(why(e))}
+  try{await load();if(unsaved.length)push().catch(()=>{});route()}catch(e){[401,403,404].includes(e.status)?setup(why(e)):away(e)}
 })();
 }
 </script>
