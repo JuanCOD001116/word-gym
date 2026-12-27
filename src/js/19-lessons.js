@@ -18,15 +18,15 @@ function lessonOf(o,text){ // checks what Gemini wrote and turns it into words a
   return out;
 }
 async function explain(text,known){
-  if(demo)return new Promise(r=>setTimeout(()=>r(lessonOf(SAMPLE_LESSON,text)),900));
+  if(demo)return new Promise(r=>setTimeout(()=>r(sortSimilar(lessonOf(SAMPLE_LESSON,text))),900));
   const L=lessonOf(await gem(teach.explain,`HIS TEXT: ${JSON.stringify(text.slice(0,300))}${known?`\nHe already has it in his notes with this meaning: "${known.meaning}". Explain exactly that meaning, as a ${known.type}, and use this same item: "${known.item}".`:''}`,EXPLAIN,.2,45000,ai,TEACH),text);
   // a second reading: what is not surely right does not reach him
   const q=[];L.pieces.forEach(p=>{p.slips.forEach(m=>q.push([m,'MISTAKE',`wrong: "${m[0]}" right: "${m[1]}"`]));p.sim.filter(s=>s.same).forEach(s=>q.push([s,'SWAP',`"${p.r.example}" becomes "${s.gap?p.ex[0].s.replace(GAP,()=>s.gap):s.answer}"`]));p.ex.forEach(e=>q.push([e,'EXAMPLE',`target: "${p.r.item}" (${p.r.meaning}). "${fullOf(e)}"`]))});
   if(q.length&&teach['explain-check'])try{const v=await gem(teach['explain-check'],q.map(([,k,s],i)=>`${i+1}. ${k}: ${s}`).join('\n'),arr({n:INT,why:TX,ok:BO}),0,24000,ai,[MODELS[2],MODELS[1]]);
     const bad=new Set(v.filter(x=>x.ok===false).map(x=>q[x.n-1]?.[0]));for(const p of L.pieces){p.slips=p.slips.filter(m=>!bad.has(m));p.sim.forEach(s=>{if(bad.has(s))s.same=false});const good=p.ex.filter(e=>!bad.has(e));if(good.length){p.ex=good;p.r.example=fullOf(good[0])}}}catch{L.alone=true}
-  for(const p of L.pieces){for(const s of p.sim)if(!s.same)s.gap='';p.r.also=p.sim.filter(s=>s.same).map(({same,...s})=>s);p.near=p.sim.filter(s=>!s.same).map(({same,gap,...s})=>s)}
-  return L;
+  return sortSimilar(L);
 }
+const sortSimilar=L=>{for(const p of L.pieces){p.r.also=p.sim.filter(s=>s.same).map(({same,...s})=>s);p.near=p.sim.filter(s=>!s.same).map(({same,gap,...s})=>s)}return L}; // the ones that can take its place, and the ones that only look similar
 const soundsOf=L=>learnSounds([L.clean,...L.pieces.flatMap(p=>[p.r.item,...p.ex.map(fullOf),...p.sim.map(s=>s.answer)])]);
 const pieceHTML=(p,head)=>{const {r}=p, list=[...(r.also||[]),...p.near];return `${head?`<h3>${esc(r.item)}${lv(r.cefr)}</h3>${GRAM(r)?'':sound(r.item,spoken(r))}`:''}<p class="${head?'':'ask'}">${esc(r.meaning)}</p>${p.form||p.use?`<div class="lesson">${p.form?`<p class="form">${esc(p.form)}</p>`:''}${p.use?`<p>${esc(p.use)}</p>`:''}</div>`:''}
   <h4>Examples</h4>${p.ex.map(e=>`<div class="exa">${reader(fullOf(e))}${canSpeak?`<button class="say1" data-say="${esc(fullOf(e))}" aria-label="Hear the sentence">${icon('sound')}</button>`:''}</div>`).join('')}
@@ -58,12 +58,12 @@ function teachList(list,back='words'){
   const go=d=>{me.i+=d;draw()};
   async function draw(){
     if(R!==me)return;if(me.i>=me.list.length)return end();
-    const i=me.i, text=me.list[i];dots(me.list.length,i);say(`${i+1} of ${me.list.length}`);scrollTo(0,0);let L;
+    const i=me.i, text=me.list[i];dots(me.list.length,i);say(`${i+1} of ${me.list.length}`);scrollTo(0,0);let L,html;
     app.innerHTML=thinking('Preparing your lesson',`<b>${esc(text)}</b>: its sound, examples, similar words and typical mistakes. A second reading checks it.`);
-    try{L=await get(i)}catch(e){if(R!==me||me.i!==i)return;
+    try{L=await get(i);html=lessonHTML(L)}catch(e){console.error(e);if(R!==me||me.i!==i)return;
       app.innerHTML=`<div class="end">${kilo('oops')}<h2>Not this time</h2><p>${whyAI(e)} "${esc(text)}" stays on your list.</p></div><button class="go" id="r1">Try again</button><div class="row" style="margin-top:10px"><button id="r2">Skip it</button><button id="r3">Ask my tutor</button></div>`;$('#r1').onclick=draw;$('#r2').onclick=()=>go(1);$('#r3').onclick=e=>copyTo(e.currentTarget,TUTOR_SAYS);return}
     if(R!==me||me.i!==i)return; if(me.list[i+1])get(i+1).catch(()=>{});
-    app.innerHTML=`${lessonHTML(L)}<div class="dock solo teach"><div><button class="go" id="t1" style="margin:0">${L.pieces.length?'Save it and go on':'Take it off my list'}</button><div class="three"><button id="t2" ${L.pieces.length?'':'hidden'}>I know it</button><button id="t3">Later</button><button id="t4">Delete</button></div></div></div>`;
+    app.innerHTML=`${html}<div class="dock solo teach"><div><button class="go" id="t1" style="margin:0">${L.pieces.length?'Save it and go on':'Take it off my list'}</button><div class="three"><button id="t2" ${L.pieces.length?'':'hidden'}>I know it</button><button id="t3">Later</button><button id="t4">Delete</button></div></div></div>`;
     const chosen=()=>L.pieces.filter((_,k)=>app.querySelector(`[data-keep="${k}"]`)?.checked??true);
     $('#t1').onclick=()=>{me.new.push(...keepLesson(L,chosen()));me.n++;ping('right');go(1)};
     $('#t2').onclick=()=>{keepLesson(L,chosen(),true);me.n++;ping('mid');go(1)};
