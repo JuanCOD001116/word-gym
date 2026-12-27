@@ -1,0 +1,27 @@
+/* ---------- the IELTS zone: like the exam. No hints, and the corrections come at the end ---------- */
+function ieltsTab(){
+  const left=texts.filter(t=>!readDone(t)).sort((a,b)=>a.band-b.band), done=texts.filter(readDone), row=t=>`<button class="tp" data-r="${esc(t.id)}">${icon('exam',1)}<div><span>${esc(t.title)}</span><small>Around band ${t.band}. ${t.minutes} minutes, ${t.q.length} questions</small></div></button>`;
+  return `<button data-go="practise" class="back1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7"/></svg>Practise</button><h2 style="margin-top:10px">Reading and tests</h2><p>Here there are no hints and no explanations while you answer. You see every mistake at the end, as in a real mock test.</p>
+  <button class="go" data-m="test">No-help test: 12 questions with your words</button>
+  <h2>Reading</h2>${left.length?`<div class="topics">${left.map(row).join('')}</div>`:`<p class="soft">${demo?'Connect your repository to see the texts.':texts.length?'You have read them all. A new one arrives in the morning.':'The texts are not here yet. Open the app again in a minute.'}</p>`}${done.length?`<details><summary>${done.length} finished</summary><div class="topics" style="margin-top:8px">${done.map(row).join('')}</div></details>`:''}
+  <p class="soft small">For a full mock test, ask your tutor in Antigravity: <b>ielts exam</b>.</p>`;
+}
+function reading(t,sunday){
+  const again=readDone(t);if(R)outside();
+  R={reading:t,sunday,id:t.id,mode:'reading',title:t.title,steps:[],answers:[],i:0,sent:0,total:0,t:Date.now(),kinds:[]};document.body.classList.remove('home','setup');document.body.classList.add('playing','reading');$('#quit').hidden=false;$('#title').textContent='IELTS reading';guard();scrollTo(0,0);
+  const me=R, clock=()=>{if(R!==me||R.answered)return;const s=t.minutes*60-Math.floor((Date.now()-me.t)/1e3);say(s>=0?`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')} left`:'Time is up. In the exam you would stop here.');setTimeout(clock,1000)};clock();
+  const opt=(q,i)=>q.t==='tfn'?['True','False','Not given']:me.opts[i], cut=q=>esc(q.s).replace(/\{.*?\}/,`</span><input type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Your answer"><span>`);
+  me.opts=t.q.map(q=>q.t==='mc'?mix([q.a,...q.no]):null);
+  app.innerHTML=`<article class="text"><h2>${esc(t.title)}</h2>${t.text.map(p=>`<p>${esc(p)}</p>`).join('')}</article><form id="rq"><h2>Questions</h2><p class="soft small"><b>True</b>: the text says it. <b>False</b>: the text says the opposite. <b>Not given</b>: the text does not say it. In the gaps, use words from the text, two at most.</p>${t.q.map((q,i)=>`<fieldset class="rq" data-q="${i}"><legend>${i+1}</legend>${q.t==='gap'?`<p class="gapq"><span>${cut(q)}</span></p>`:`<p>${esc(q.s)}</p><div class="${q.t==='tfn'?'tfn':'mc'}">${opt(q,i).map(o=>`<label><input type="radio" name="q${i}" value="${esc(o)}"><span>${esc(o)}</span></label>`).join('')}</div>`}</fieldset>`).join('')}<p class="err" id="ch" hidden></p><button class="go">Finish and check</button></form>`;
+  $('#rq').onsubmit=async e=>{e.preventDefault();if(R.answered)return;
+    const mine=t.q.map((q,i)=>{const f=app.querySelector(`[data-q="${i}"]`);return q.t==='gap'?tidy($('input',f).value):$(':checked',f)?.value||''}), empty=mine.filter(x=>!x).length;
+    if(empty&&$('#ch').hidden){$('#ch').hidden=false;$('#ch').textContent=`${empty} ${empty===1?'question is':'questions are'} empty. In the exam, a wrong answer costs nothing, so always write something. Press again to finish.`;return}
+    R.answered=true;$('#ch').hidden=true;$('#rq .go').hidden=true;let ok=0;const m=minutes(), w=x=>simple(x).replace(/^(the|a|an) /,'');
+    t.q.forEach((q,i)=>{const f=app.querySelector(`[data-q="${i}"]`), list=q.t==='gap'?q.s.match(/\{(.*?)\}/)[1].split('/'):[q.a], good=q.t==='gap'?list.some(x=>w(x)===w(mine[i])):mine[i]===q.a;ok+=good;f.classList.add(good?'ok':'no');f.querySelectorAll('input').forEach(x=>x.disabled=true);
+      f.insertAdjacentHTML('beforeend',`<div class="ans"><b>${good?'Right':`${esc(list[0])}`}</b><p>${esc(q.why)}</p></div>`)});
+    const data={date:today(),round:(sunday?'Sunday reading ':'IELTS ')+t.id,minutes:m,answers:[],exam:{skill:'reading',right:ok,total:t.q.length}}, lv0=level();if(!again){keep(data);absorb(data)}
+    const party=demo||again?0:done1();say(`${ok} of ${t.q.length} right in ${m} ${m===1?'minute':'minutes'}`);
+    app.insertAdjacentHTML('afterbegin',`<div class="end">${kilo(ok>=t.q.length*.6?'cheer':'happy')}<h2>${ok} of ${t.q.length}</h2><p>${ok===t.q.length?'Perfect. The next text can be harder.':ok>=t.q.length*.7?'Solid. Look at where you slipped.':'Go question by question: the proof is in the text.'}</p><p id="sv" role="status">${again?'You had already read this one, so it does not count again.':'Saving to your progress…'}</p>${party?`<p class="party">Today counts. ${party===1?'Your streak starts now: 1 day.':`${party} days in a row.`}</p>`:''}${level()>lv0?`<p class="party">Level ${level()}.</p>`:''}</div>`);
+    app.insertAdjacentHTML('beforeend',`<button class="go" id="hm" style="margin-top:16px">${sunday?'Back to the Sunday exam':'Back to the texts'}</button>`);$('#hm').onclick=()=>{home(null,'',sunday?'weekly':'ielts');scrollTo(0,0)};scrollTo(0,0);ping('end');if(ok===t.q.length||party)rain();if(!again)await save($('#sv'));
+  };
+}

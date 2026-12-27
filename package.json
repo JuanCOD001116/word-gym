@@ -1,0 +1,10 @@
+{
+  "name": "word-gym",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node build.mjs --check && playwright test"
+  },
+  "devDependencies": { "@playwright/test": "1.56.1" }
+}
