@@ -35,22 +35,54 @@ label{font-weight:600;display:block;margin:14px 0 6px}
 .top{background:var(--floor);color:var(--floor-ink);padding:20px 16px 0}
 .top>div{max-width:688px;margin:auto}
 .top header{display:flex;justify-content:space-between;align-items:start;gap:12px}
+.playing .top header{justify-content:start;align-items:center}.playing .top h1{font-size:22px}.playing .top{padding-top:12px}
+#quit{display:flex;align-items:center;gap:4px;min-height:44px;padding:6px 14px 6px 8px;border-color:currentColor;background:none;font-weight:600}
+svg{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}#quit svg{width:20px;height:20px}
+#bar{fill:initial;stroke:none}#seg{display:flex;gap:4px;margin-top:8px}#seg:empty{display:none}
+#seg i{flex:1;height:8px;border-radius:4px;background:color-mix(in srgb,currentColor 22%,transparent)}#seg .right{background:var(--ok)}#seg .unsure{background:currentColor}#seg .wrong{background:var(--red)}#seg .now{background:none;box-shadow:inset 0 0 0 2px currentColor}#seg .back{flex:0 0 14px;background:none;border:2px solid currentColor}
 .top nav button{border:0;background:none;min-height:44px;padding:6px 8px;text-decoration:underline;font-size:14px}
 #say{font-weight:600;margin:6px 0 0;min-height:24px}
-#bar{display:block;width:100%;height:auto;max-height:170px;margin-top:6px}
+#bar{display:block;width:100%;height:auto;max-height:170px;margin-top:6px}.playing #bar{max-height:96px}
+#bar .new{animation:drop .45s cubic-bezier(.3,1.5,.5,1)}@keyframes drop{from{transform:translateY(-70px);opacity:0}}
 #bar rect{transition:transform .35s cubic-bezier(.3,1.4,.5,1),opacity .2s}
 </style>
 <div class="top"><div>
-<header><h1 id="title">Word gym</h1><nav><button id="set">Settings</button><button id="quit" hidden>Stop and save</button></nav></header>
+<header><button id="quit" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7"/></svg>Back</button><h1 id="title">Word gym</h1><nav><button id="set">Settings</button></nav></header>
 <p id="say">Loading your words…</p>
+<div id="seg" aria-hidden="true"></div>
 <svg id="bar" viewBox="0 0 640 150" role="img" aria-label="Barbell: one plate for each right answer"></svg>
 </div></div>
 <main id="app" aria-live="polite"></main>
+<dialog id="leave" aria-labelledby="lt"><h2 id="lt">Leave this round?</h2><p id="lm"></p>
+<button class="go" id="lsave"><b>Save and leave</b><small>What you did counts. You continue from this question, on any device.</small></button>
+<button id="llose"><b>Leave without saving</b><small>These answers do not count. The round goes back to its beginning.</small></button>
+<button id="lstay"><b>Keep playing</b></button></dialog>
 <style>
 .modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:20px}
 .modes .go{grid-column:1/-1;font-size:20px;min-height:64px}
 .modes small,.topics small{display:block;font-weight:400;color:var(--soft);font-size:14px}
 .modes b{display:block}
+.modes button:not(.go){display:grid;grid-template-columns:28px 1fr;column-gap:12px;align-items:center}.modes svg{width:26px;height:26px;color:var(--red);grid-row:span 2}
+.modes .go small{color:inherit;opacity:.9}
+dialog{border:0;border-radius:20px;padding:22px;width:min(440px,calc(100vw - 32px));background:var(--bg);color:var(--ink)}dialog::backdrop{background:#000a}dialog h2{margin:0 0 6px}
+dialog button{width:100%;margin-top:10px;text-align:start!important}dialog small{display:block;font-weight:400;font-size:14px;opacity:.85}
+.pause{border:2px solid var(--ink);border-radius:16px;padding:14px 16px;margin-top:16px}.pause p{margin:0}.pause .row{margin-top:12px}.pause header{display:flex;justify-content:space-between;gap:8px;align-items:start}.pause header button{border:0;min-height:44px;min-width:44px;padding:0;text-align:center;margin:-8px -10px 0 0;font-size:24px;line-height:1}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:20px 0 0;text-align:center;font-size:13px;color:var(--soft)}.week i{display:grid;place-items:center;height:32px;border-radius:9px;background:var(--card);margin-top:4px;font-style:normal;color:var(--on-red)}.week .on{background:var(--red)}.week .t{box-shadow:0 0 0 2px var(--ink)}
+.ipa,.rw small{font-family:"Segoe UI","Noto Sans",Roboto,"Helvetica Neue",Arial,sans-serif}
+.sound{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0}.ipa{font-size:20px;color:var(--soft)}
+.sound button{min-height:44px;padding:6px 12px;font-size:14px;font-weight:600}
+[data-accent=uk] .us,[data-accent=us] .uk{display:none!important}
+.read{display:flex;flex-wrap:wrap;gap:2px 4px;margin:10px 0}.rw{border:0;background:none;padding:4px;min-height:48px;text-align:center;border-radius:8px;font-size:17px;line-height:1.3}.rw:hover{background:color-mix(in srgb,currentColor 10%,transparent)}.rw small{display:block;color:var(--soft);font-size:14px}
+.sym{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:6px 0 0}.sym b{font-size:19px;font-family:"Segoe UI","Noto Sans",Roboto,Arial,sans-serif}
+.tag{display:inline-block;background:var(--ink);color:var(--bg);border-radius:8px;padding:3px 10px;font-size:14px;font-weight:600;margin:18px 0 0}
+.lv{display:inline-block;border:2px solid currentColor;border-radius:7px;padding:0 6px;font-size:13px;font-weight:600;line-height:1.6}
+.goal{border-top:2px solid color-mix(in srgb,currentColor 25%,transparent);margin-top:14px;padding-top:12px}
+.alts{list-style:none;padding:0;margin:4px 0}.alts li{padding:10px 0;border-top:1px solid var(--line)}
+.opts button{display:flex;gap:12px;align-items:baseline}.opts button::before{content:attr(data-n);color:var(--soft);font-size:14px;font-weight:600}
+.next{position:sticky;bottom:12px;box-shadow:0 0 0 6px var(--bg)}
+.rev{border-radius:16px;background:var(--card);padding:14px 16px;margin:12px 0}.rev h3{margin:0;font-size:21px;line-height:1.25}
+.fb,.rev{animation:rise .25s ease-out}@keyframes rise{from{transform:translateY(8px);opacity:0}}
+@media (max-width:480px){.modes button:not(.go){grid-template-columns:1fr;row-gap:4px;align-content:start}.modes svg{grid-row:auto}}
 .modes .wide{grid-column:1/-1}
 .fix{margin:8px 0;padding-left:20px}.fix s{opacity:.75}
 .nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:20px 0 0}
@@ -85,7 +117,7 @@ const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 
 /* ---------- memory: read it from GitHub, save each round as one new file ---------- */
 const owner=location.hostname.endsWith('.github.io')?location.hostname.split('.')[0]:'';
-let cfg=store.get('cfg',null), rows=[], queue=[], saved=[], demo=false, unsaved=store.get('unsaved',[]);
+let cfg=store.get('cfg',null), rows=[], queue=[], saved=[], sounds={}, demo=false, unsaved=store.get('unsaved',[]);
 const API=window.WG_API||'https://api.github.com';
 async function gh(path,opt={}){
   const r=await fetch(`${API}/repos/${cfg.repo}/contents/${path}`,{cache:'no-store',...opt,headers:{Authorization:'Bearer '+cfg.token,Accept:opt.accept||'application/vnd.github.raw+json','X-GitHub-Api-Version':'2022-11-28'}});
@@ -97,6 +129,8 @@ async function load(){
   const [p,q]=await Promise.all(['progress','queue'].map(f=>gh(`00-System/${f}.jsonl`).then(r=>r.text())));
   rows=lines(p).filter(r=>r.project==='english'); queue=lines(q).filter(r=>r.project==='english');
   try{saved=(await (await gh('01-Inbox/Words-to-learn.md')).text()).split('\n').filter(l=>l.startsWith('- ')).map(l=>l.slice(2))}catch(e){if(e.status!==404)throw e;saved=[]}
+  try{sounds=await (await gh('00-System/pronunciation.json')).json()}catch(e){if(e.status!==404&&e.status)throw e}
+  try{const far=await (await gh(PAUSE)).json();if(far.at>paused.at){paused=far;store.set('paused',paused);store.set('pausedAt',far.at)}}catch(e){if(e.status&&e.status!==404)throw e}
   // rounds that GitHub has not added to the progress yet
   let wait=[]; try{wait=(await (await gh('00-System/app-inbox',{accept:'application/vnd.github+json'})).json()).filter(f=>f.name.endsWith('.json'))}catch(e){if(e.status!==404)throw e}
   const pend=await Promise.all(wait.map(f=>gh('00-System/app-inbox/'+f.name).then(r=>r.json()).catch(()=>null)));
@@ -112,9 +146,18 @@ function apply(a,date){ // same rules as progress.py, only to show the right thi
 }
 const state=r=>{const h=(r.history||[]).slice(-5).map(x=>x[1]);if(!h.length)return'new';const w=h.filter(x=>x==='wrong').length;if(r.level<=2&&(h.at(-1)==='wrong'||w>=3))return'not clear';if(h.at(-1)!=='right'||w)return'struggling';return r.level>=5?'mastered':'getting there'};
 const NEED={'not clear':1,struggling:.8,new:.6,'getting there':.4,mastered:.1}, SCORE={'not clear':0,new:0,struggling:25,'getting there':60,mastered:100};
+// Rounds he left half done. They live in his repository, so any device can continue them.
+const PAUSE='00-System/app-paused.json'; let paused=store.get('paused',{at:0,list:[]}), sending=Promise.resolve();
+function setPaused(list,send){if(demo){paused={at:0,list};return}paused={at:Date.now(),list:list.slice(0,4)};store.set('paused',paused);if(send)syncPaused()}
+function syncPaused(){return sending=sending.then(async()=>{
+  if(demo||!cfg||!paused.at||paused.at===store.get('pausedAt',0))return; const now=paused; let sha;
+  try{sha=(await (await gh(PAUSE,{accept:'application/vnd.github+json'})).json()).sha}catch(e){if(e.status!==404)throw e}
+  await gh(PAUSE,{method:'PUT',accept:'application/vnd.github+json',body:JSON.stringify({message:'App: rounds to continue',content:b64(now),branch:'main',...(sha?{sha}:{})})});store.set('pausedAt',now.at);
+}).catch(()=>{})} // without connection it stays on this device and goes later
+const b64=o=>{let s='';for(const b of new TextEncoder().encode(JSON.stringify(o)))s+=String.fromCharCode(b);return btoa(s)};
 async function push(){ // sends every round that is still on this device
   for(const u of [...unsaved]){
-    const body=JSON.stringify({message:'App round',content:btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(u.data)))),branch:'main'});
+    const body=JSON.stringify({message:'App round',content:b64(u.data),branch:'main'});
     try{await gh('00-System/app-inbox/'+u.name,{method:'PUT',body,accept:'application/vnd.github+json'})}
     catch(e){if(e.status!==422)throw e} // 422: that file already exists, so it was saved
     unsaved=unsaved.filter(x=>x!==u); store.set('unsaved',unsaved);
@@ -124,10 +167,10 @@ function keep(data){if(demo)return;const n=new Date().toISOString().replace(/\D/
 
 /* ---------- the barbell ---------- */
 let plates=[];
-function bar(total=10){
+function bar(total=10,fresh=false){
   const col={right:'var(--red)',unsure:'var(--ink)',wrong:'var(--line)'};
   let s='<path d="M20 74h600" stroke="currentColor" stroke-width="8" stroke-linecap="round"/><path d="M250 62v24M390 62v24" stroke="currentColor" stroke-width="10"/>';
-  plates.forEach((p,i)=>{const k=i>>1,side=i%2?1:-1,h=p==='right'?124-k*8:p==='unsure'?84-k*5:44,x=side>0?402+k*24:238-k*24-18;s+=`<rect x="${x}" y="${74-h/2}" width="18" height="${h}" rx="5" fill="${col[p]}" stroke="currentColor" stroke-width="2"/>`});
+  plates.forEach((p,i)=>{const k=i>>1,side=i%2?1:-1,h=p==='right'?124-k*8:p==='unsure'?84-k*5:44,x=side>0?402+k*24:238-k*24-18;s+=`<rect class="${fresh&&i===plates.length-1?'new':''}" x="${x}" y="${74-h/2}" width="18" height="${h}" rx="5" fill="${col[p]}" stroke="currentColor" stroke-width="2"/>`});
   $('#bar').innerHTML=s; $('#bar').setAttribute('aria-label',`Barbell with ${plates.filter(p=>p==='right').length} big plates out of ${total}`);
 }
 const say=t=>$('#say').textContent=t;
@@ -135,14 +178,38 @@ const say=t=>$('#say').textContent=t;
 /* ---------- voice ---------- */
 const canSpeak='speechSynthesis' in window; let voices=[];
 const getVoices=()=>{if(canSpeak)voices=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang))}; getVoices(); if(canSpeak)speechSynthesis.onvoiceschanged=getVoices;
-function speak(t,rate=1,v){if(!canSpeak)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=v?.lang||'en-GB';if(v)u.voice=v;u.rate=rate;speechSynthesis.speak(u)}
+function speak(t,rate=1,v){if(!canSpeak)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t), want=accent==='us'?'en-US':'en-GB';v??=voices.find(x=>x.lang.replace('_','-')===want);u.lang=v?.lang||want;if(v)u.voice=v;u.rate=rate;speechSynthesis.speak(u)}
 const spoken=r=>r.item.replace(/\(.*?\)/g,'').replace(/\+ .*/,'').replace(/\s\/\s/g,' or ').replace(/\.\.\./g,' ').trim();
+
+/* ---------- how it sounds ---------- */
+let accent=store.get('accent','uk'); document.documentElement.dataset.accent=accent;
+const setAccent=a=>{accent=a;store.set('accent',a);document.documentElement.dataset.accent=a};
+const soundOf=(t,us)=>sounds[(t||'').split(/\s+/).filter(Boolean).join(' ')]?.[us?1:0]||'';
+const both=f=>`<span class="uk">${f(0)}</span><span class="us">${f(1)}</span>`;
+const clean=s=>s.split(' ').filter(x=>x!=='-').join(' ');
+function sound(text,say=text){ // the IPA, a button to hear it and one to change the accent
+  if(!soundOf(text,0)&&!soundOf(text,1))return canSpeak?`<div class="sound"><button data-say="${esc(say)}">Hear it</button></div>`:'';
+  return `<div class="sound"><span class="ipa">${both(us=>{const s=soundOf(text,us);return s?`/${esc(clean(s))}/`:'not available'})}</span>${canSpeak?`<button data-say="${esc(say)}">Hear it</button><button data-say="${esc(say)}" data-slow="1">Slowly</button>`:''}<button data-accent-swap aria-label="Change accent">${both(us=>us?'US':'UK')}</button></div>`;
+}
+function reader(text){ // each word with its sound under it. Tap one to hear it.
+  const w=(text||'').split(/\s+/).filter(Boolean), k=[soundOf(text,0).split(' '),soundOf(text,1).split(' ')];
+  if(!w.length)return''; if(k[0].length!==w.length&&k[1].length!==w.length)return`<p>${esc(text)}</p>`;
+  return `<div class="read">${w.map((x,i)=>`<button class="rw" data-say="${esc(x.replace(/[^\p{L}\p{N}' -]/gu,''))}"><span>${esc(x)}</span><small>${both(us=>{const s=k[us];return s.length===w.length&&s[i]!=='-'?esc(s[i]):'&nbsp;'})}</small></button>`).join('')}</div>`;
+}
+const GUIDE={'ˈ':'the syllable after this mark is the strong one','ː':'hold the sound longer','ə':'a very short, lazy vowel, mouth relaxed: <b>a</b>bout','ɪ':'short, between Spanish i and e: sh<b>i</b>p','iː':'long i, lips smiling: sh<b>ee</b>p','æ':'between a and e, mouth wide open: c<b>a</b>t','ʌ':'a short a, mouth half closed: c<b>u</b>p','ɑː':'a long a from the throat: f<b>a</b>ther','ɒ':'a short o, lips round: h<b>o</b>t','ɔː':'a long o, lips round: d<b>oo</b>r','ʊ':'a short u, lips relaxed: b<b>oo</b>k','uː':'a long u: f<b>oo</b>d','ɜː':'like ə, but long: b<b>ir</b>d','eɪ':'like Spanish ei: d<b>ay</b>','aɪ':'like Spanish ai: m<b>y</b>','ɔɪ':'like Spanish oi: b<b>oy</b>','əʊ':'from ə to u: g<b>o</b>','oʊ':'from o to u: g<b>o</b>','aʊ':'like Spanish au: n<b>ow</b>','ɪə':'from ɪ to ə: h<b>ere</b>','eə':'from e to ə: h<b>air</b>','ʊə':'from ʊ to ə: t<b>our</b>','θ':'tongue between the teeth, only air: <b>th</b>ink','ð':'the same with voice, like the d in Spanish <i>cada</i>: <b>th</b>is','ʃ':'the sound to ask for silence: <b>sh</b>e','ʒ':'like ʃ, with voice: vi<b>s</b>ion','tʃ':'like Spanish ch: <b>ch</b>air','dʒ':'like ch, with voice: <b>j</b>ob','ŋ':'n at the back of the mouth, with no g after it: si<b>ng</b>','j':'like the i in Spanish <i>hielo</i>, not a j: <b>y</b>es','h':'only air, softer than Spanish j: <b>h</b>ouse','r':'the tongue touches nothing: <b>r</b>ed','v':'top teeth on the bottom lip, not a b: <b>v</b>ery','z':'an s with voice, like a bee: <b>z</b>oo','w':'lips round, no g before it: <b>w</b>ater'};
+function guide(...texts){
+  const get=us=>{const s=texts.map(t=>soundOf(t,us)).join(' '),out=new Set();for(let i=0;i<s.length;){const two=s.slice(i,i+2);if(GUIDE[two]){out.add(two);i+=2}else{if(GUIDE[s[i]])out.add(s[i]);i++}}return [...out]};
+  const a=get(0),b=get(1);if(!a.length&&!b.length)return'';
+  return `<details><summary>How to read these symbols</summary>${[a,b].map((l,us)=>`<div class="${us?'us':'uk'}"><div class="sym">${l.map(x=>`<b>${x}</b><span>${GUIDE[x]}</span>`).join('')}</div></div>`).join('')}</details>`;
+}
+app.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b)speak(b.dataset.say,b.dataset.slow?.6:.95);if(e.target.closest('[data-accent-swap]'))setAccent(accent==='uk'?'us':'uk')});
 
 /* ---------- questions ---------- */
 const plain=r=>/^[a-z' -]+$/i.test(r.item)&&!/\bvs\b/.test(r.item);
 const core=r=>r.item.replace(/^(to|a|an|the) /i,'').trim();
+const find=item=>[...rows,...queue].find(r=>norm(r.item)===norm(item));
 function gap(r){ // hides the item inside its own example
-  if(!r.example||!plain(r))return null; const w=core(r).split(' '); if(!w[0])return null;
+  if(!r.example||!plain(r))return null; const w=core(r).replace(/ (something|someone)$/,'').split(' '); if(!w[0])return null;
   const f=w[0].replace(/[.*+?^${}()|[\]\\]/g,'\\$&'), stem=f.length>3?f.replace(/(e|y)$/,''):f;
   const rest=w.slice(1).map(x=>/^(something|someone)$/.test(x)?'\\S+':/^(someone's|one's|your)$/.test(x)?"[\\w']+":x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('\\s+');
   const m=r.example.match(new RegExp('\\b('+stem+"[a-z]{0,4}"+(rest?'\\s+'+rest:'')+')(?![a-z])','i')); if(!m)return null;
@@ -157,7 +224,16 @@ function question(r,first){
   return {r,kind:k.length?k[Math.random()*k.length|0]:'choose',first};
 }
 const MODE={meaning:'recognise',choose:'recognise',gap:'recall',recall:'recall',listen:'recall',order:'recall'};
-const others=(r,f)=>{const all=[...rows,...queue].filter(x=>norm(x.item)!==norm(r.item)&&x.meaning!==r.meaning);const near=mix(all.filter(x=>x.type===r.type&&x.topic!==r.topic)),same=mix(all.filter(x=>x.type===r.type&&x.topic===r.topic));const out=[];for(const x of [...same.slice(0,1),...near,...mix(all)]){if(!out.some(o=>f(o)===f(x))&&f(x)!==f(r))out.push(x);if(out.length===3)break}return out};
+const okToo=(r,x)=>(r.also||[]).some(a=>norm(a.answer)===norm(x.item)); // x would also be a right answer for r, so it is never a trap
+// Another valid answer: {a, fits} or null. fits=false: the meaning is right, but not the grammar of this sentence.
+function valid(r,typed,g){
+  const list=[...(r.also||[]),...[...rows,...queue].filter(x=>x!==r&&x.meaning===r.meaning&&!okToo(r,x)).map(x=>({answer:x.item,cefr:x.cefr,gap:'',note:''}))];
+  const near=(want)=>{const c=check(typed,want);return c==='right'?2:c==='unsure'?1:0};
+  const best=list.map(a=>{const base=near(a.answer);return g?(a.gap&&near(a.gap)?{a,fits:true,good:a.gap,n:near(a.gap)}:base?{a,fits:false,form:!!a.gap,good:a.gap||a.answer,n:base}:null):base?{a,fits:true,good:a.answer.replace(/^(to|a|an|the) /i,''),n:base}:null}).filter(Boolean).sort((x,y)=>y.n-x.n||y.fits-x.fits);
+  return best[0]||null;
+}
+const LV=['A1','A2','B1','B2','C1','C2'], lv=c=>c?` <span class="lv">${c}</span>`:'';
+const others=(r,f)=>{const all=[...rows,...queue].filter(x=>norm(x.item)!==norm(r.item)&&x.meaning!==r.meaning&&!okToo(r,x)&&!okToo(x,r));const near=mix(all.filter(x=>x.type===r.type&&x.topic!==r.topic)),same=mix(all.filter(x=>x.type===r.type&&x.topic===r.topic));const out=[];for(const x of [...same.slice(0,1),...near,...mix(all)]){if(!out.some(o=>f(o)===f(x))&&f(x)!==f(r))out.push(x);if(out.length===3)break}return out};
 const simple=s=>s.toLowerCase().replace(/[’`]/g,"'").replace(/[^a-z' -]/g,'').replace(/\s+/g,' ').trim();
 function dist(a,b){const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]!==b[j-1]));p=t}}return d[b.length]}
 // Strict writing: capitals, apostrophes, hyphens and spelling count, not only the word.
@@ -182,7 +258,8 @@ function sentenceErrors(given,want){ // null if he changed the words
 const fixable=r=>/^[A-Z][A-Za-z0-9' ,-]*[.?]$/.test(r.example||'')&&(r.example.match(/,/g)||[]).length<=1&&r.example.split(' ').length>=4&&r.example.split(' ').length<=13;
 const flat=s=>low(s).replace(/[.,?!']/g,'');
 const sentences=n=>{const hard=r=>/[,']| [A-Z]/.test(r.example),all=mix([...rows.filter(r=>r.history.length),...queue].filter(fixable));return [...all.filter(hard),...all.filter(r=>!hard(r))].slice(0,n).map(r=>({r,kind:'fix'}))};
-function check(given,want){const strip=x=>simple(x).replace(/^(to|a|an|the) /,''),a=strip(given),b=strip(want);if(!a)return'wrong';if(a===b)return'right';return b.length>=5&&dist(a,b)===1?'unsure':'wrong'}
+function check(given,want){const strip=x=>simple(x).replace(/^(to|a|an|the) /,'');let a=strip(given),b=strip(want);if(/^be /.test(b)&&!/^be /.test(a))b=b.slice(3); // "keen on" is enough for "to be keen on"
+  if(!a)return'wrong';if(a===b)return'right';return b.length>=5&&dist(a,b)===1?'unsure':'wrong'}
 
 /* ---------- a round ---------- */
 let R=null;
@@ -209,73 +286,169 @@ function start(mode,topic){
   const steps=mix(list.map(r=>mode==='listen'?{r,kind:'listen'}:mode==='check'?{r,kind:'meaning',first:true,idk:true}:question(r)));
   cards.forEach((r,i)=>{const at=Math.min(steps.length,i*3);steps.splice(at,0,{r,kind:'card'});steps.splice(Math.min(steps.length,at+3),0,question(r,true))});
   fix.forEach((s,i)=>steps.splice(mode==='write'?steps.length:Math.min(steps.length,4+i*4),0,s));
-  R={mode,title,steps,i:0,answers:[],t:Date.now(),redo:0,total:list.length+cards.length+fix.length}; plates=[]; $('#quit').hidden=false;$('#set').hidden=true;$('#title').textContent=title;show();
+  begin({mode,title,steps,plan:slim(steps),i:0,answers:[],sent:0,total:list.length+cards.length+fix.length});
+}
+const slim=steps=>steps.map(({r,...x})=>({...x,item:r.item})), scored=()=>R.answers.filter(a=>!a.bonus);
+function begin(x){
+  R={id:Math.random().toString(36).slice(2),...x,t:Date.now()};plates=scored().map(a=>a.result);
+  document.body.classList.add('playing');$('#quit').hidden=false;$('#set').hidden=true;$('#title').textContent=R.title;guard();show();
+}
+// A round he left. From the beginning: the same questions, nothing answered.
+function resume(p,restart){
+  const get=l=>l.map(({item,...x})=>({...x,r:find(item)})), all=get(restart?p.plan:p.steps), at=restart?0:p.i;
+  const steps=all.filter(x=>x.r), i=all.slice(0,at).filter(x=>x.r).length;
+  if(!steps.length||i>=steps.length){setPaused(paused.list.filter(x=>x.id!==p.id),true);return home('The words of that round have changed, so I took it off the list.')}
+  begin({...p,steps,i,answers:restart?[]:p.answers,sent:restart?0:p.sent});
+  autosave(0);
+}
+const snap=()=>{const {id,mode,title,plan,i,answers,sent,total}=R;return{id,mode,title,plan,i,answers,sent,total,steps:slim(R.steps),date:today()}};
+function autosave(next){if(!R||R.practice)return;const p=snap();p.i+=next;setPaused([p,...paused.list.filter(x=>x.id!==p.id)])} // only on this device, in case he closes the page
+const minutes=()=>Math.max(1,Math.min(60,Math.round((Date.now()-R.t)/6e4)));
+const guard=()=>{if(!history.state?.wg)history.pushState({wg:1},'')};
+addEventListener('popstate',()=>{if(R){guard();leave()}}); // the Back button of the phone
+function leave(){
+  const n=scored().length-R.answers.slice(0,R.sent).filter(a=>!a.bonus).length, d=$('#leave');
+  if(R.practice||(!R.i&&!R.answers.length))return home();
+  $('#lm').textContent=n?`You have ${n} new ${n===1?'answer':'answers'} in "${R.title}".`:`You have no new answers in "${R.title}".`;
+  if(!d.open)d.showModal();
+}
+$('#lstay').onclick=()=>$('#leave').close();
+$('#lsave').onclick=async()=>{
+  $('#leave').close(); const p=snap(), part=R.answers.slice(R.sent); p.i=R.i+(R.answered?1:0);
+  if(part.length){const data=pack(today(),R.title,minutes(),part);keep(data);data.answers.forEach(a=>apply(a,data.date))}
+  p.sent=p.answers.length;
+  setPaused(p.i<p.steps.length?[p,...paused.list.filter(x=>x.id!==p.id)]:paused.list.filter(x=>x.id!==p.id),true);
+  home();const el=document.createElement('p');el.className='fb';el.setAttribute('role','status');el.textContent='Saving…';app.prepend(el);await save(el);
+};
+$('#llose').onclick=()=>{
+  $('#leave').close(); const p={...snap(),steps:R.plan,i:0,answers:[],sent:0};
+  setPaused([p,...paused.list.filter(x=>x.id!==p.id)],true);home();
+};
+const waiting=()=>R.steps.slice(R.i+(R.answered?1:0)).filter(x=>x.again);
+function progress(fresh){
+  const done=scored(), back=waiting().length, left=Math.max(0,R.total-done.length);
+  bar(R.total,fresh); say(`${done.length} of ${R.total} done${back?`, ${back} to repeat`:''}`);
+  $('#seg').innerHTML=done.map(a=>`<i class="${a.result}"></i>`).join('')+Array.from({length:left},(_,i)=>`<i class="${i===0&&!R.answered?'now':''}"></i>`).join('')+'<i class="back"></i>'.repeat(back);
 }
 function show(){
   const q=R.steps[R.i]; if(!q)return finish();
-  bar(R.total); say(`${R.answers.length} of ${R.total} done`); scrollTo(0,0);
-  const r=q.r, buttons=(o)=>`<div class="opts">${o.map((x,i)=>`<button data-i="${i}">${esc(x)}</button>`).join('')}</div>`;
+  R.answered=false; progress(); scrollTo(0,0);
+  const tag=q.goal?'<p class="tag">Now with the word I wanted</p>':q.again&&!q.practice?`<p class="tag">${q.n>1?'One more try':'Second try'}</p>${q.was?`<p class="soft small">Last time: ${esc(q.was)}</p>`:''}`:'';
+  const r=q.r, buttons=(o)=>`<div class="opts">${o.map((x,i)=>`<button data-i="${i}" data-n="${i+1}">${esc(x)}</button>`).join('')}</div>`;
   if(q.kind==='card'){
-    app.innerHTML=`<p class="kind">New ${esc(r.type)}</p><p class="word">${esc(r.item)}</p><p class="ask">${esc(r.meaning)}</p>${r.example?`<p class="fb">${esc(r.example)}</p>`:''}${r.parts?`<p><b>Built from:</b> ${esc(r.parts)}</p>`:''}${r.collocations?`<p><b>Goes with:</b> ${esc(r.collocations)}</p>`:''}${r.watch_out?`<p><b>Watch out:</b> ${esc(r.watch_out)}</p>`:''}<div class="play" ${canSpeak?'':'hidden'}><button id="v">Hear it</button><button id="x">Hear the example</button></div><button class="go" id="next">Got it</button>`;
-    $('#v').onclick=()=>speak(spoken(r));$('#x').onclick=()=>speak(r.example||spoken(r));$('#next').onclick=()=>{R.i++;show()};return;
+    app.innerHTML=`<p class="kind">New ${esc(r.type)}${lv(r.cefr)}</p><p class="word">${esc(r.item)}</p>${sound(r.item,spoken(r))}<p class="ask">${esc(r.meaning)}</p>${r.example?`<div class="fb"><b>Example</b>${reader(r.example)}${canSpeak?`<div class="sound"><button data-say="${esc(r.example)}">Hear the sentence</button><button data-say="${esc(r.example)}" data-slow="1">Slowly</button></div>`:''}</div>`:''}${extra(r)}${contrast(r)}${guide(r.item,r.example)}<button class="go next" id="next" style="margin-top:16px">Got it</button>`;
+    $('#next').onclick=()=>{R.i++;autosave(0);show()};return;
   }
   if(q.kind==='meaning'||q.kind==='choose'){
     const f=q.kind==='meaning'?x=>x.meaning:x=>x.item, opt=mix([r,...others(r,f)]);
-    app.innerHTML=(q.kind==='meaning'?`<p class="kind">What does it mean?</p><p class="word">${esc(r.item)}</p>`:`<p class="kind">Which one is it?</p><p class="ask">${esc(r.meaning)}</p>`)+buttons(opt.map(f))+`<button id="idk" style="width:100%;text-align:center">No idea</button>`;
-    app.querySelectorAll('.opts button').forEach((b,i)=>b.onclick=()=>{app.querySelectorAll('button').forEach(x=>x.disabled=true);app.querySelector(`[data-i="${opt.indexOf(r)}"]`).classList.add('ok');const ok=opt[i]===r;if(!ok)b.classList.add('no');$('#idk').hidden=true;result(q,ok?'right':'wrong')});
-    $('#idk').onclick=e=>{app.querySelectorAll('button').forEach(x=>x.disabled=true);app.querySelector(`[data-i="${opt.indexOf(r)}"]`).classList.add('ok');e.target.hidden=true;result(q,'wrong')};return;
+    app.innerHTML=tag+(q.kind==='meaning'?`<p class="kind">What does it mean?</p><p class="word">${esc(r.item)}</p>${sound(r.item,spoken(r))}`:`<p class="kind">Which one is it?</p><p class="ask">${esc(r.meaning)}</p>`)+buttons(opt.map(f))+`<button id="idk" style="width:100%;text-align:center">No idea</button>`;
+    const off=()=>app.querySelectorAll('.opts button').forEach(x=>x.disabled=true);
+    app.querySelectorAll('.opts button').forEach((b,i)=>b.onclick=()=>{off();app.querySelector(`[data-i="${opt.indexOf(r)}"]`).classList.add('ok');const ok=opt[i]===r;if(!ok)b.classList.add('no');$('#idk').hidden=true;result(q,ok?'right':'wrong',ok?{}:{picked:opt[i],given:f(opt[i])})});
+    $('#idk').onclick=e=>{off();app.querySelector(`[data-i="${opt.indexOf(r)}"]`).classList.add('ok');e.target.hidden=true;result(q,'wrong',{given:'no idea'})};return;
   }
   if(q.kind==='order'){
     const words=r.example.split(/\s+/); let left=mix(words.map((w,i)=>({w,i}))), put=[];
-    app.innerHTML=`<p class="kind">Put the sentence in order</p><p class="ask">Use: <b>${esc(r.item)}</b></p><div class="tiles line" id="put"></div><div class="tiles" id="left"></div><button class="go" id="ok" disabled>Check</button>`;
+    app.innerHTML=tag+`<p class="kind">Put the sentence in order</p><p class="ask">Use: <b>${esc(r.item)}</b></p><div class="tiles line" id="put"></div><div class="tiles" id="left"></div><button class="go" id="ok" disabled>Check</button>`;
     const draw=()=>{for(const [id,a,b] of [['#put',put,left],['#left',left,put]]){$(id).innerHTML=a.map((x,i)=>`<button data-i="${i}">${esc(x.w)}</button>`).join('');$(id).querySelectorAll('button').forEach((e,i)=>e.onclick=()=>{b.push(...a.splice(i,1));draw()})}$('#ok').disabled=left.length>0};draw();
-    $('#ok').onclick=()=>{app.querySelectorAll('button').forEach(x=>x.disabled=true);$('#ok').hidden=true;result(q,put.map(x=>x.w).join(' ')===r.example.split(/\s+/).join(' ')?'right':'wrong',put.map(x=>x.w).join(' '))};return;
+    $('#ok').onclick=()=>{app.querySelectorAll('.tiles button').forEach(x=>x.disabled=true);$('#ok').hidden=true;const given=put.map(x=>x.w).join(' ');result(q,given===words.join(' ')?'right':'wrong',{given,want:r.example,whole:1})};return;
   }
   if(q.kind==='fix'){
     const want=r.example, n=(want.match(/,/g)||[]).length;
-    app.innerHTML=`<p class="kind">Write it right</p><p class="ask">${esc(flat(want))}</p><p class="soft">Add the capitals and the punctuation. ${n?'It needs one comma.':'It needs no commas.'} Do not change the words.</p><form id="f"><label for="a">Your sentence</label><textarea id="a" rows="3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">${esc(flat(want))}</textarea><button class="go" style="margin:0">Check</button></form>`;
+    app.innerHTML=tag+`<p class="kind">Write it right</p><p class="ask">${esc(flat(want))}</p><p class="soft">Add the capitals and the punctuation. ${n?'It needs one comma.':'It needs no commas.'} Do not change the words.</p><form id="f"><label for="a">Your sentence</label><textarea id="a" rows="3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">${esc(flat(want))}</textarea><button class="go" style="margin:0">Check</button></form>`;
     const a=$('#a');if(matchMedia('(hover:hover)').matches)a.focus();a.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('#f').requestSubmit()}};
     $('#f').onsubmit=e=>{e.preventDefault();const given=tidy(a.value),er=sentenceErrors(given,want);if(er===null&&!a.dataset.w){a.dataset.w=1;let p=$('#ch');if(!p){p=document.createElement('p');p.id='ch';p.className='err';$('#f').prepend(p)}p.textContent='A word is missing or different. Change only capitals and punctuation, then check again.';return}
-      a.disabled=true;$('#f .go').hidden=true;if($('#ch'))$('#ch').remove();result(q,er&&!er.length?'right':'wrong',given,want,false,{text:given,errors:er||[]})};return;
+      a.disabled=true;$('#f .go').hidden=true;if($('#ch'))$('#ch').remove();result(q,er&&!er.length?'right':'wrong',{given,want,whole:1,form:{text:given,errors:er||[]}})};return;
   }
   const g=q.kind==='gap'?gap(r):null, want=g?g.answer:core(r), v=voices.length?voices[Math.random()*voices.length|0]:null, hint=want.split(' ').map(w=>w[0]+'_'.repeat(Math.max(1,w.length-1))).join(' ');
-  app.innerHTML=(g?`<p class="kind">Complete the sentence</p><p class="ask">${esc(g.before)}<b>________</b>${esc(g.after)}</p><p class="soft">${esc(r.meaning)}</p>`:q.kind==='listen'?`<p class="kind">Write what you hear</p><div class="play"><button id="v">Hear it</button><button id="sl">Slowly</button></div>`:`<p class="kind">What do we call this?</p><p class="ask">${esc(r.meaning)}</p><p class="soft">${esc(r.type)}, starts with <b>${esc(want[0])}</b></p>`)+`<form id="f"><label for="a">Your answer</label><input id="a" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><p class="soft" id="h" hidden>Hint: <b>${esc(hint)}</b></p><div class="row" style="margin-top:12px"><button type="button" id="hint">${q.kind==='listen'?'Meaning':'Hint'}</button><button type="submit" class="go" style="margin:0">Check</button></div></form>`;
+  app.innerHTML=tag+(g?`<p class="kind">Complete the sentence</p><p class="ask">${esc(g.before)}<b>________</b>${esc(g.after)}</p><p class="soft">${esc(r.meaning)}</p>`:q.kind==='listen'?`<p class="kind">Write what you hear</p><div class="play"><button id="v">Hear it</button><button id="sl">Slowly</button></div>`:`<p class="kind">What do we call this?</p><p class="ask">${esc(r.meaning)}</p><p class="soft">${esc(r.type)}, starts with <b>${esc(want[0])}</b></p>`)+`<form id="f"><label for="a">Your answer</label><input id="a" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><p class="soft" id="h" hidden>Hint: <b>${esc(hint)}</b></p><div class="row" style="margin-top:12px"><button type="button" id="hint">${q.kind==='listen'?'Meaning':'Hint'}</button><button type="submit" class="go" style="margin:0">Check</button></div></form>`;
   let helped=false; const a=$('#a'); if(matchMedia('(hover:hover)').matches)a.focus();
   if(q.kind==='listen'){$('#v').onclick=()=>{speak(spoken(r),.95,v);a.focus()};$('#sl').onclick=()=>speak(spoken(r),.6,v);speak(spoken(r),.95,v);$('#h').innerHTML='Meaning: <b>'+esc(r.meaning)+'</b>'}
   $('#hint').onclick=()=>{if(q.kind!=='listen')helped=true;$('#h').hidden=false;a.focus()};
-  $('#f').onsubmit=e=>{e.preventDefault();let c=check(a.value,want);if(c!=='right'&&q.kind==='recall'&&[...rows,...queue].some(x=>x.meaning===r.meaning&&check(a.value,core(x))==='right'))c='right';if(!a.value.trim()&&!a.dataset.w){a.dataset.w=1;a.placeholder='Write something, or press Check again';return}let form=null;const typed=tidy(a.value).replace(/[.!?]$/,''),target=c==='right'&&q.kind==='recall'?([...rows,...queue].filter(x=>x.meaning===r.meaning).map(core).find(x=>check(typed,x)==='right')||want):want;
-    if(c!=='wrong'){const cut=x=>x.replace(/^(to|a|an|the) /i,''),mine=cut(typed),good=cut(tidy(target)),starts=!!g&&!g.before.trim();let er=[];
-      if(mine!==good){const x=mine.split(' '),y=good.split(' ');if(x.length===y.length)y.forEach((w,i)=>{const z=wordErrors(x[i],w,starts&&i===0);er.push(...(z||[{rule:'spelling: '+low(w),kind:'spelling',wrong:x[i],right:w}]))});else er.push({rule:'spelling: '+low(good),kind:'spelling',wrong:mine,right:good})}
-      if(er.length){c='unsure';form={text:g?tidy(g.before+' '+mine+(/^[\w]/.test(g.after)?' ':'')+g.after):mine,errors:er}}}
-    if(c==='right'&&helped)c='unsure';a.disabled=true;$('#f .row').hidden=true;result(q,c,a.value,target,helped,form)};
+  $('#f').onsubmit=e=>{e.preventDefault();
+    if(!a.value.trim()&&!a.dataset.w){a.dataset.w=1;a.placeholder='Write something, or press Check again';return}
+    const typed=tidy(a.value).replace(/[.!?]$/,''), fill=x=>g?tidy(g.before+' '+x+(/^[\w]/.test(g.after)?' ':'')+g.after):x, starts=!!g&&!g.before.trim();
+    const slips=good=>{const er=formErrors(typed,good,starts);return er.length?{text:fill(typed),errors:er}:null};
+    let c=check(typed,want), form=null, alt=null;
+    if(c==='wrong'&&typed&&q.kind!=='listen')alt=valid(r,typed,g);
+    if(c!=='wrong')form=slips(want);else if(alt?.fits)form=slips(alt.good);
+    if(form&&c!=='wrong')c='unsure';
+    if(c==='right'&&helped)c='unsure';
+    a.disabled=true;$('#f .row').hidden=true;$('#h').hidden=true;
+    result(q,c,{given:typed,want,helped,form,alt,sentence:alt?.fits&&(g?fill(alt.good):null)});
+  };
 }
-function result(q,c,given,want,helped,form){
-  const r=q.r, again=q.again;
-  const fix=q.kind==='fix', er=form?.errors||[];
-  if(!again){R.answers.push({item:fix?r.example:r.item,result:c,mode:q.first&&!q.idk?'taught':MODE[q.kind],...(fix?{fix:1}:{}),...(er.length?{form}:{})});plates.push(c);store.set('round',{title:R.title,answers:R.answers,date:today(),t:R.t});
-    if(R.redo<5&&R.mode!=='check'&&(er.length||c==='wrong')){R.redo++;R.steps.push({r,kind:er.length||fix?q.kind:'choose',again:true})}}
-  bar(R.total); say(`${R.answers.length} of ${R.total} done`);
-  const head=c==='right'?['Right.','Yes, exactly.','Good.'][Math.random()*3|0]:er.length?(er.length===1?'One mistake.':`${er.length} mistakes.`):c==='unsure'?'Right, with a hint.':'Not this time.';
-  const d=document.createElement('div');d.className='fb '+(c==='right'?'ok':c==='wrong'?'no':'');
-  const list=er.length?`<ul class="fix">${er.map(e=>`<li><s>${esc(e.wrong)}</s> <b>${esc(e.right)}</b>: ${esc(e.rule.replace(/^spelling: .*/,'spelling'))}</li>`).join('')}</ul>`:'';
-  if(fix)d.innerHTML=`<b class="h">${head}</b><p><b>${esc(want)}</b></p>${list}`; else
-  d.innerHTML=`<b class="h">${head}</b>${list}<p><b>${esc(want||r.item)}</b>${want&&norm(want)!==norm(r.item)?` (${esc(r.item)})`:''}: ${esc(r.meaning)}</p>${r.example?`<p>${esc(r.example)}</p>`:''}${r.parts&&c!=='right'?`<p><b>Built from:</b> ${esc(r.parts)}</p>`:''}${r.watch_out&&c!=='right'?`<p><b>Watch out:</b> ${esc(r.watch_out)}</p>`:''}`;
-  app.append(d);const n=document.createElement('button');n.className='go';n.id='next';n.textContent='Continue';n.onclick=()=>{R.i++;show()};app.append(n);n.focus({preventScroll:true});n.scrollIntoView({block:'nearest'});
-  if(canSpeak&&c!=='wrong'&&q.kind!=='listen')speak(fix?r.example:spoken(r));
+function formErrors(typed,want,starts){ // what is wrong in the way he wrote a word that is right
+  const cut=x=>x.replace(/^(to|a|an|the) /i,''),mine=cut(typed),er=[];let good=cut(tidy(want));if(/^be /.test(good)&&!/^be /i.test(mine))good=good.slice(3);if(mine===good)return er;
+  const x=mine.split(' '),y=good.split(' ');if(x.length!==y.length)return[{rule:'spelling: '+low(good),kind:'spelling',wrong:mine,right:good}];
+  y.forEach((w,i)=>er.push(...(wordErrors(x[i],w,starts&&i===0)||[{rule:'spelling: '+low(w),kind:'spelling',wrong:x[i],right:w}])));return er;
+}
+const extra=r=>`${r.parts?`<p><b>Built from:</b> ${esc(r.parts)}</p>`:''}${r.collocations?`<p><b>Goes with:</b> ${esc(r.collocations)}</p>`:''}${r.watch_out?`<p><b>Watch out:</b> ${esc(r.watch_out)}</p>`:''}`;
+const contrast=(r,skip)=>{const l=(r.also||[]).filter(a=>a.answer!==skip);return l.length?`<details><summary>Other ways to say it (${l.length})</summary><ul class="alts">${l.map(a=>`<li><b>${esc(a.answer)}</b>${lv(a.cefr)}<br>${esc(a.note)}</li>`).join('')}</ul></details>`:''};
+const slipList=er=>er.length?`<ul class="fix">${er.map(e=>`<li><s>${esc(e.wrong)}</s> <b>${esc(e.right)}</b>: ${esc(e.rule.replace(/^spelling: .*/,'spelling'))}</li>`).join('')}</ul>`:'';
+function result(q,c,o={}){
+  const {given='',want,helped,form,alt,picked}=o, r=q.r, fix=q.kind==='fix', er=form?.errors||[], practice=R.practice;
+  const works=!!alt?.fits&&!q.goal, a=alt?.a; // works: another valid answer. The word of the lesson comes back at the end.
+  if(alt&&!works)c='unsure';
+  R.answered=true;
+  if(works){
+    const mine=find(a.answer);
+    if(!practice&&(mine||er.length))R.answers.push({...(mine?{item:mine.item,result:er.length?'unsure':'right',mode:'recall'}:{}),bonus:1,...(er.length?{form}:{})});
+    R.steps.push({r,kind:q.kind,again:true,goal:true,practice});
+  }else{
+    const count=!practice&&(!q.again||(q.goal&&!q.counted));
+    if(count){const res=q.goal&&c==='wrong'?'unsure':c;R.answers.push({item:fix?r.example:r.item,of:r.item,result:res,mode:(q.first&&!q.idk)||q.goal?'taught':MODE[q.kind],given,...(want?{want}:{}),...(fix?{fix:1}:{}),...(er.length?{form}:{})});plates.push(res)}
+    const typed=['gap','recall','listen','order','fix'].includes(q.kind);
+    if(R.mode!=='check'&&(c==='wrong'||er.length||(alt&&!works))&&(q.n||0)<3)R.steps.push({r,kind:typed?q.kind:'choose',again:true,n:(q.n||0)+1,was:given||undefined,practice,...(q.goal?{goal:true,counted:true}:{})});
+  }
+  progress(!q.again&&!works);
+  const sorry=['Not this time.','Not yet.'][Math.random()*2|0], up=works&&a.cefr&&r.cefr?LV.indexOf(a.cefr)-LV.indexOf(r.cefr):null;
+  const head=works?(up>0?'Impressive.':up<0?'That works. Now aim higher.':'That works too.'):alt?(alt.fits?'You already know that one.':alt.form?'Right word, wrong form.':'Right idea, different grammar.'):c==='right'?['Right.','Yes, exactly.','Good.'][Math.random()*3|0]:er.length?(er.length===1?'One mistake.':`${er.length} mistakes.`):c==='unsure'?'Right, with a hint.':sorry;
+  const d=document.createElement('div');d.className='fb '+(works||c==='right'?'ok':c==='wrong'?'no':'');
+  const target=`<b>${esc(o.whole?want:want||r.item)}</b>${!o.whole&&want&&norm(want)!==norm(r.item)?` (${esc(r.item)})`:''}`;
+  let body='';
+  if(alt){
+    const w=`<b>${esc(works&&alt.good?alt.good:a.answer)}</b>`;
+    body=works?`<p>${w} is a valid answer${up===null?'':up>0?`, and it is more advanced ${lv(a.cefr)} than the one I wanted ${lv(r.cefr)}. Keep using it`:up<0?`, but it is more basic ${lv(a.cefr)}. The goal is a step up ${lv(r.cefr)}`:`, at the same level ${lv(a.cefr)}`}.</p>${slipList(er)}${o.sentence?reader(o.sentence):''}`
+      :alt.fits?`<p>${w} is valid, but this time the goal is ${target}.</p>`:alt.form?`<p>${w} is valid. In this sentence it has to be <b>${esc(alt.good)}</b>.</p>`:`<p>${w} has the right meaning, but it does not fit in this sentence.</p>`;
+    body+=`<div class="goal"><p><b>The goal:</b> ${target}${lv(r.cefr)}</p>${sound(r.item,spoken(r))}<p>${esc(r.meaning)}</p>${a.note?`<p><b>The difference:</b> ${esc(a.note)}</p>`:''}${r.example?`<p><b>Example</b></p>${reader(r.example)}`:''}</div>`;
+  }else if(o.whole)body=`${c!=='right'&&given&&!fix?`<p>You wrote: ${esc(given)}</p>`:''}${slipList(er)}${reader(want)}`;
+  else body=`${slipList(er)}${c==='wrong'&&given&&!picked?`<p>You answered: ${esc(given)}</p>`:''}<p>${target}${lv(r.cefr)}</p>${sound(r.item,spoken(r))}<p>${esc(r.meaning)}</p>${r.example?reader(r.example):''}${c!=='right'?extra(r):''}`;
+  const other=picked||(c==='wrong'&&!alt&&given?find(given):null);
+  if(other&&other!==r)body+=`<div class="goal"><p><b>Do not mix them up:</b> <b>${esc(other.item)}</b> means "${esc(other.meaning)}".</p></div>`;
+  d.innerHTML=`<b class="h">${head}</b>${body}${contrast(r,a?.answer)}${c==='right'&&!alt?'':guide(o.whole?want:r.item)}`;
+  app.append(d);
+  const back=[...new Set(waiting().map(x=>x.kind==='fix'?'a sentence to write':x.r.item))];
+  if(back.length){const b=document.createElement('p');b.className='small';b.innerHTML=`<b>Coming back before you finish (${back.length}):</b> ${back.map(esc).join(', ')}`;app.append(b)}
+  if(c==='wrong'&&!alt&&!q.again&&!practice&&given&&['gap','recall'].includes(q.kind)){
+    const b=document.createElement('button');b.textContent='I think my answer is also right';b.style.cssText='width:100%;text-align:center;margin-bottom:10px';app.append(b);
+    b.onclick=()=>{const l=R.answers.at(-1);l.result='unsure';plates[plates.length-1]='unsure';const v=`check: is "${given}" also right for "${r.item}"? ${r.example||r.meaning}`.slice(0,300);keep({date:today(),round:'word saved',answers:[],wanted:[v]});if(!demo&&!saved.includes(v))saved.push(v);push().catch(()=>{});progress();autosave(1);const p=document.createElement('p');p.className='small';p.textContent=demo?'In the demo nothing is sent.':'Sent to your tutor. For now it does not count as wrong. If you are right, it will be a valid answer from then on.';b.replaceWith(p)};
+  }
+  const n=document.createElement('button');n.className='go next';n.id='next';n.textContent=R.i+1<R.steps.length?'Continue':'See the result';n.onclick=()=>{R.i++;show()};app.append(n);n.focus({preventScroll:true});d.scrollIntoView({block:'nearest'});
+  autosave(1);
+  if(canSpeak&&c!=='wrong'&&q.kind!=='listen')speak(fix?r.example:spoken(r),.95);
 }
 // What is saved: words go to the vocabulary, and mistakes when writing go to his list of mistakes.
 function pack(date,round,minutes,all){
   const s=all.filter(a=>a.fix), written=all.filter(a=>a.form).map(a=>a.form);
-  return {date,round,minutes,answers:all.filter(a=>!a.fix).map(({item,result,mode})=>({item,result,mode})),...(written.length?{written}:{}),...(s.length?{sentences:{right:s.filter(a=>a.result==='right').length,total:s.length}}:{})};
+  return {date,round,minutes,answers:all.filter(a=>a.item&&!a.fix).map(({item,result,mode})=>({item,result,mode})),...(written.length?{written}:{}),...(s.length?{sentences:{right:s.filter(a=>a.result==='right').length,total:s.length}}:{})};
 }
+const when=d=>{const n=Math.round((new Date(d)-new Date(today()))/864e5);return n<=0?'today':n===1?'tomorrow':n<7?'on '+new Date(d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long'}):`in ${n} days`};
 async function finish(){
-  const {answers,title,t}=R, good=answers.filter(a=>a.result==='right').length;R=null;store.del('round');$('#quit').hidden=true;$('#set').hidden=false;$('#title').textContent='Word gym';
-  if(!answers.length)return home();
-  const data=pack(today(),title,Math.max(1,Math.min(60,Math.round((Date.now()-t)/6e4))),answers); keep(data); data.answers.forEach(a=>apply(a,data.date));
-  bar(answers.length); say(`${good} of ${answers.length} right`);
-  app.innerHTML=`<h2>${good===answers.length?'Every plate is on the bar':good>=answers.length*.7?'Strong round':'These are the ones to train'}</h2><p id="sv" role="status">Saving to your progress…</p><ul class="done">${answers.map(a=>`<li><span>${esc(a.item)}</span><span class="soft">${a.result==='right'?'right':a.fix?'again':a.result==='unsure'?'almost':'again tomorrow'}</span></li>`).join('')}</ul><h2>One more step</h2><p>Say one of these words out loud in a sentence about your day. That is how it becomes yours.</p><div class="row" style="margin-top:16px"><button id="again" class="go">Another round</button><button id="hm">Home</button></div>`;
-  $('#again').onclick=()=>start('today');$('#hm').onclick=()=>home(); await save($('#sv'));
+  const all=scored(), good=all.filter(a=>a.result==='right'), bad=all.filter(a=>a.result!=='right'), {title,practice,id}=R, part=R.answers.slice(R.sent), mode=R.mode, m=minutes();
+  setPaused(paused.list.filter(x=>x.id!==id)); outside();
+  if(practice)return home('Practice finished. It does not change your progress, because you had just seen the answers.','fb ok');
+  if(!all.length)return home();
+  if(part.length){const data=pack(today(),title,m,part);keep(data);data.answers.forEach(a=>apply(a,data.date))}
+  plates=all.map(a=>a.result);bar(all.length); say(`${good.length} of ${all.length} right`);scrollTo(0,0);
+  const review=a=>{const r=find(a.of||a.item);if(!r)return'';const er=a.form?.errors||[];
+    return a.fix?`<div class="rev"><h3>${esc(a.item)}</h3><p>You wrote: ${esc(a.given||'')}</p>${slipList(er)}</div>`
+    :`<div class="rev"><h3>${esc(r.item)}</h3>${sound(r.item,spoken(r))}<p>${esc(r.meaning)}</p>${a.given?`<p>You answered: ${esc(a.given)}</p>`:''}${slipList(er)}${r.example?reader(r.example):''}${r.watch_out?`<p><b>Watch out:</b> ${esc(r.watch_out)}</p>`:''}${contrast(r)}<p class="small"><b>Comes back ${when(r.next)}</b></p></div>`};
+  app.innerHTML=`<h2>${good.length===all.length?'Every plate is on the bar':good.length>=all.length*.7?'Strong round':'These are the ones to train'}</h2><p id="sv" role="status">Saving to your progress…</p>${bad.length?`<h2>To review (${bad.length})</h2>${bad.map(review).join('')}<button class="go" id="re">Practise ${bad.length===1?'it':`these ${bad.length}`} now</button>`:''}${good.length?`<details ${bad.length?'':'open'}><summary>${good.length} right</summary><ul class="done">${good.map(a=>`<li><span>${esc(a.item)}</span><span class="soft">${a.fix||!find(a.item)?'':when(find(a.item).next)}</span></li>`).join('')}</ul></details>`:''}<h2>One more step</h2><p>Say one of these words out loud in a sentence about your day. That is how it becomes yours.</p><div class="row" style="margin-top:16px"><button id="again" class="go">Another round</button><button id="hm">Home</button></div>`;
+  $('#again').onclick=()=>start('today');$('#hm').onclick=()=>home();
+  if($('#re'))$('#re').onclick=()=>{const steps=bad.map(a=>{const r=find(a.of||a.item);return r&&{r,kind:a.fix?'fix':gap(r)?'gap':typable(r)?'recall':'choose',again:true,practice:true}}).filter(Boolean);begin({mode:'practice',practice:true,title:'Practice',steps,plan:[],i:0,answers:[],sent:0,total:0})};
+  await save($('#sv'));syncPaused();
 }
+const outside=()=>{R=null;document.body.classList.remove('playing');$('#seg').innerHTML='';$('#quit').hidden=true;$('#set').hidden=false;$('#title').textContent='Word gym';if(location.hash)history.replaceState(history.state,'',location.pathname+location.search)};
 async function save(el){
   if(demo){el.textContent='This is the demo, so nothing was saved.';return}
   try{await push();el.textContent='Saved. My progress updates in about a minute.'}
@@ -283,27 +456,30 @@ async function save(el){
 }
 
 /* ---------- screens ---------- */
-function home(note){
-  R=null;$('#quit').hidden=true;$('#set').hidden=false;$('#title').textContent='Word gym';
+function home(note,look='err'){
+  outside();
   const seen=rows.filter(r=>r.history.length), n=due().filter(r=>r.history.length).length, c=s=>rows.filter(r=>state(r)===s).length, weak=c('not clear')+c('struggling');
   const days=new Set(rows.flatMap(r=>r.history.map(h=>h[0])));let st=0,d=today();if(!days.has(d))d=plus(d,-1);while(days.has(d)){st++;d=plus(d,-1)}
   plates=['right','right','right','right','right','right'].slice(0,Math.min(6,st*2));bar();
   say(demo?'Demo with sample words':st>1?`${st} days in a row`:n?`${n} ${n===1?'word is':'words are'} due today`:'Nothing is due today');
   const T={};for(const r of rows)(T[r.topic||'other']??={s:[],w:0}).s.push(r);for(const r of queue)(T[r.topic||'other']??={s:[],w:0}).w++;
   const tl=Object.entries(T).map(([t,v])=>({t,n:v.s.length,w:v.w,m:v.s.length?Math.round(v.s.reduce((a,r)=>a+SCORE[state(r)],0)/v.s.length):0})).sort((a,b)=>(b.n>0)-(a.n>0)||a.m-b.m||b.w-a.w);
-  app.innerHTML=`${note?`<p class="err">${esc(note)}</p>`:''}<div class="modes"><button class="go" data-m="today">Start today's round</button><button data-m="new"><b>New words</b><small>${queue.length} waiting</small></button><button data-m="weak"><b>Hard ones</b><small>${weak} to train</small></button><button data-m="listen" ${canSpeak?'':'disabled'}><b>Listen and write</b><small>Different voices</small></button><button data-m="check"><b>What do I know?</b><small>Finds your level</small></button><button data-m="write" class="wide"><b>Write it right</b><small>Capitals and punctuation, no excuses</small></button></div>
+  app.innerHTML=`${note?`<p class="${look}">${esc(note)}</p>`:''}${paused.list.map((p,i)=>`<section class="pause"><header><p><b>${esc(p.title)}</b><br><span class="soft">${p.i?`You stopped at ${p.answers.filter(a=>!a.bonus).length} of ${p.total}`:'Ready to start from the beginning'}</span></p><button data-x="${i}" aria-label="Remove ${esc(p.title)} from the list">×</button></header><div class="${p.i?'row':''}" ${p.i?'':'style="margin-top:12px"'}>${p.i?`<button class="go" data-c="${i}">Continue</button><button data-b="${i}">Start again</button>`:`<button class="go" data-b="${i}">Start</button>`}</div></section>`).join('')}<div class="modes"><button class="go" data-m="today">Start today's round${n?`<small>${n} due, plus something new</small>`:''}</button><button data-m="new"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><b>New words</b><small>${queue.length} waiting</small></button><button data-m="weak"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/></svg><b>Hard ones</b><small>${weak} to train</small></button><button data-m="listen" ${canSpeak?'':'disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v6H5a1 1 0 0 1-1-1zM20 14h-3v6h2a1 1 0 0 0 1-1z"/></svg><b>Listen and write</b><small>Different voices</small></button><button data-m="check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9a3 3 0 1 1 4 2.8c-.8.4-1 1-1 2.2M12 18v.1"/><circle cx="12" cy="12" r="9.5"/></svg><b>What do I know?</b><small>Finds your level</small></button><button data-m="write" class="wide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg><b>Write it right</b><small>Capitals and punctuation, no excuses</small></button></div>
+  <div class="week" role="img" aria-label="Days you studied this week">${Array.from({length:7},(_,i)=>{const x=plus(today(),i-6);return`<span>${new Date(x+'T12:00:00').toLocaleDateString('en-GB',{weekday:'narrow'})}<i class="${days.has(x)?'on':''} ${i===6?'t':''}">${days.has(x)?'✓':''}</i></span>`}).join('')}</div>
   <div class="nums"><div><b>${c('mastered')}</b>mastered</div><div><b>${c('getting there')}</b>getting there</div><div><b>${weak}</b>hard</div></div>
   <h2>Save a word or a sentence</h2><form id="w"><textarea id="wi" rows="2" aria-label="Word, phrase or sentence you want to learn" placeholder="true madness, to get rid of, or a whole sentence" maxlength="300" autocomplete="off"></textarea><button class="go">Save it</button></form><p class="small soft" id="wm" role="status">Your tutor takes it apart and keeps what is useful.</p>${saved.length?`<details><summary>${saved.length} waiting for your tutor</summary><ul class="done">${saved.map(x=>`<li><span>${esc(x)}</span></li>`).join('')}</ul></details>`:''}
   <h2>Topics, weakest first</h2><div class="topics">${tl.map(x=>`<button data-t="${slug(x.t)}"><span>${esc(x.t[0].toUpperCase()+x.t.slice(1))}<span>${x.n?x.m+'%':'new'}</span></span><div class="meter"><i style="width:${x.m}%"></i></div><small>${x.n} seen, ${x.w} waiting</small></button>`).join('')}</div>`;
   app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>start(b.dataset.m));app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>start('topic',b.dataset.t));
+  app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>resume(paused.list[b.dataset.c]));app.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>resume(paused.list[b.dataset.b],true));app.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{setPaused(paused.list.filter((_,i)=>i!=b.dataset.x),true);home()});
   $('#wi').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('#w').requestSubmit()}};
   $('#w').onsubmit=async e=>{e.preventDefault();const v=$('#wi').value.trim().replace(/\s+/g,' ');if(!v)return;keep({date:today(),round:'word saved',answers:[],wanted:[v]});if(!demo&&!saved.includes(v))saved.push(v);$('#wi').value='';const m=$('#wm');m.textContent='Saving…';await save(m);if(m.textContent.startsWith('Saved'))m.textContent=`"${v}" is on your list.`};
 }
 function setup(err,typed){
-  $('#quit').hidden=true;$('#title').textContent='Word gym';plates=['right','right'];bar();say('Connect it to your study memory');
-  app.innerHTML=`${err?`<p class="err">${esc(err)}</p>`:''}<form id="c"><label for="repo">Your repository</label><input id="repo" value="${esc(typed||cfg?.repo||(owner?owner+'/obsidian-estudio':''))}" name="username" placeholder="user/repository" autocomplete="username" autocapitalize="off" spellcheck="false"><label for="tk">Your GitHub key</label><input id="tk" name="password" type="password" placeholder="github_pat_…" autocomplete="current-password"><p class="small soft">You do this once on each device. If your browser offers to save it, accept: it can then fill it in on your other devices. Use a key that opens just this repository, never your password.</p><button class="go">Connect</button></form><div class="row" style="margin-top:12px"><button id="dm">Try the demo</button>${cfg?'<button id="out">Forget the key on this device</button>':''}</div>${cfg?'<button id="bk" style="margin-top:12px">Back</button>':''}`;
-  $('#c').onsubmit=async e=>{e.preventDefault();const old=cfg,b=$('#c .go');cfg={repo:$('#repo').value.trim().replace(/^https:\/\/github\.com\//,'').replace(/\/$/,''),token:$('#tk').value.trim()||old?.token||''};b.textContent='Connecting…';b.disabled=true;try{demo=false;await load();store.set('cfg',cfg);remember();if(unsaved.length)await push().catch(()=>{});route()}catch(x){const m=why(x),was=cfg.repo;cfg=old;setup(m,was)}};
-  $('#dm').onclick=()=>{demo=true;sample();home()};if($('#out'))$('#out').onclick=()=>{store.del('cfg');cfg=null;setup()};if($('#bk'))$('#bk').onclick=()=>home();
+  outside();plates=['right','right'];bar();say('Connect it to your study memory');
+  app.innerHTML=`${err?`<p class="err">${esc(err)}</p>`:''}${cfg?`<h2>Accent</h2><p class="soft">For the voice and the pronunciation symbols.</p><div class="row"><button data-ac="uk">British</button><button data-ac="us">American</button></div><h2>Connection</h2>`:''}<form id="c"><label for="repo">Your repository</label><input id="repo" value="${esc(typed||cfg?.repo||(owner?owner+'/obsidian-estudio':''))}" name="username" placeholder="user/repository" autocomplete="username" autocapitalize="off" spellcheck="false"><label for="tk">Your GitHub key</label><input id="tk" name="password" type="password" placeholder="github_pat_…" autocomplete="current-password"><p class="small soft">You do this once on each device. If your browser offers to save it, accept: it can then fill it in on your other devices. Use a key that opens just this repository, never your password.</p><button class="go">Connect</button></form><div class="row" style="margin-top:12px"><button id="dm">Try the demo</button>${cfg?'<button id="out">Forget the key on this device</button>':''}</div>${cfg?'<button id="bk" style="margin-top:12px">Back</button>':''}`;
+  $('#c').onsubmit=async e=>{e.preventDefault();const old=cfg,b=$('#c .go');cfg={repo:$('#repo').value.trim().replace(/^https:\/\/github\.com\//,'').replace(/\/$/,''),token:$('#tk').value.trim()||old?.token||''};b.textContent='Connecting…';b.disabled=true;try{demo=false;paused=store.get('paused',{at:0,list:[]});await load();store.set('cfg',cfg);remember();if(unsaved.length)await push().catch(()=>{});route()}catch(x){const m=why(x),was=cfg.repo;cfg=old;setup(m,was)}};
+  const mark=()=>app.querySelectorAll('[data-ac]').forEach(b=>{const on=b.dataset.ac===accent;b.classList.toggle('go',on);b.setAttribute('aria-pressed',on)});mark();app.querySelectorAll('[data-ac]').forEach(b=>b.onclick=()=>{setAccent(b.dataset.ac);mark()});
+  $('#dm').onclick=()=>{demo=true;paused={at:0,list:[]};sample();home()};if($('#out'))$('#out').onclick=()=>{store.del('cfg');cfg=null;setup()};if($('#bk'))$('#bk').onclick=()=>home();
 }
 // GitHub did not answer, but the key is still here: never ask for it again because of the connection.
 function away(e){
@@ -319,13 +495,19 @@ function remember(){
 function route(){const h=location.hash.slice(1);if(/^(today|new|weak|listen|check|write)$/.test(h))start(h);else if(h.startsWith('topic-'))start('topic',h.slice(6));else home()}
 function sample(){
   const S=[['to mitigate','word','to make something harmful less serious','Trees help mitigate the effects of extreme heat.','level 2'],['scarce','word','in very short supply; hard to find','Clean water is becoming scarce.','x'],['although','connector','despite the fact that','Although it was late, we kept walking.','x'],['to come up with','phrasal','to think of an idea or plan','She came up with a better plan.','x'],['to call it a day','expression','to stop working for today',"I'm tired. Let's call it a day.",'q'],['to pose a threat','collocation','to create a serious danger','Rising seas pose a threat to cities.','x'],['deception','word','the act of making someone believe something false','They fell for her deception.','q'],['to seize an opportunity','collocation','to use a chance quickly and well','He seized the opportunity to study abroad.','q'],['therefore','connector','for that reason','It rained; therefore, we stayed home.','x'],['to run out of','phrasal','to have no more left of something','We ran out of petrol.','x'],['commuter','word','a person who travels regularly to work','The commuter waited for the train.','q'],['out of the blue','expression','suddenly and without warning','She called me out of the blue.','q']];
-  const t=today();rows=[];queue=[];saved=[];S.forEach(([item,type,meaning,example,x],i)=>{const r={project:'english',item,type,meaning,example,topic:type==='connector'?'connectors':type==='expression'?'everyday':'sample words'};x==='q'?queue.push(r):rows.push({...r,level:i%3,next:t,history:[[plus(t,-2),i%3?'right':'wrong','app','recall']]})});
+  const X={"to mitigate": {"cefr": "C1", "also": [{"answer": "to reduce", "cefr": "B1", "gap": "reduce", "note": "\"Reduce\" works for any quantity. \"Mitigate\" is only for bad things: effects, risks, damage."}, {"answer": "to lessen", "cefr": "C1", "gap": "lessen", "note": "Very close in meaning. \"Mitigate\" is more usual in academic writing."}, {"answer": "to alleviate", "cefr": "C1", "gap": "alleviate", "note": "\"Alleviate\" is for pain, stress and poverty. \"Mitigate\" fits effects and risks better."}]}, "scarce": {"cefr": "C1", "also": [{"answer": "rare", "cefr": "B1", "gap": "", "note": "\"Rare\" is for things that are unusual. \"Scarce\" is for things people need and cannot find."}, {"answer": "limited", "cefr": "B1", "gap": "limited", "note": "\"Limited\" is softer. \"Scarce\" says that there is not enough."}, {"answer": "in short supply", "cefr": "C1", "gap": "", "note": "The same idea in a phrase. It does not fit after \"becoming\" as naturally as \"scarce\"."}]}, "although": {"cefr": "B1", "also": [{"answer": "even though", "cefr": "B1", "gap": "Even though", "note": "\"Even though\" is stronger: the contrast surprises you. \"Although\" is neutral."}, {"answer": "though", "cefr": "B1", "gap": "Though", "note": "\"Though\" is more informal, and it can also go at the end of the sentence."}, {"answer": "while", "cefr": "B2", "gap": "While", "note": "\"While\" is softer and formal. It balances two facts more than it contrasts them."}, {"answer": "despite", "cefr": "B2", "gap": "", "note": "Same idea, different grammar: \"despite\" needs a noun or -ing, not a subject and a verb."}, {"answer": "in spite of", "cefr": "B2", "gap": "", "note": "Same idea, different grammar: it needs a noun or -ing."}]}, "to come up with": {"cefr": "B2", "also": [{"answer": "to think of", "cefr": "A2", "gap": "think of", "note": "\"Think of\" is basic. \"Come up with\" says that you create the idea and offer it."}, {"answer": "to devise", "cefr": "C1", "gap": "devise", "note": "\"Devise\" is formal: for plans, methods and systems."}, {"answer": "to invent", "cefr": "B1", "gap": "", "note": "\"Invent\" is for machines or stories, not usually for plans."}]}, "to call it a day": {"cefr": "B2", "also": [{"answer": "to stop working", "cefr": "A1", "gap": "", "note": "It is basic. \"Call it a day\" adds \"we have done enough\"."}, {"answer": "to wrap up", "cefr": "B2", "gap": "", "note": "\"Wrap up\" is to finish the last details."}]}, "to pose a threat": {"cefr": "C1", "also": [{"answer": "to be a threat", "cefr": "B1", "gap": "", "note": "\"Be\" is the basic verb. \"Pose\" is the natural partner of threat, risk and problem in formal English."}, {"answer": "to present a threat", "cefr": "C1", "gap": "", "note": "Both are formal. \"Pose a threat\" is much more frequent."}]}, "deception": {"cefr": "C1", "also": [{"answer": "trick", "cefr": "B1", "gap": "trick", "note": "A trick is one action. \"Deception\" is the act of deceiving."}, {"answer": "lie", "cefr": "A1", "gap": "", "note": "A lie is only words. Remember: \"decepción\" is disappointment."}, {"answer": "deceit", "cefr": "C1", "gap": "deceit", "note": "\"Deceit\" is a habit or a quality. Very close."}]}, "to seize an opportunity": {"cefr": "C1", "also": [{"answer": "to take the opportunity", "cefr": "B1", "gap": "", "note": "\"Take\" is neutral. \"Seize\" is fast and with energy."}, {"answer": "to grab the opportunity", "cefr": "B2", "gap": "", "note": "\"Grab\" is informal, with the same energy."}]}, "therefore": {"cefr": "B1", "also": [{"answer": "consequently", "cefr": "C1", "gap": "consequently", "note": "\"Consequently\" is more formal and stresses the effect."}, {"answer": "thus", "cefr": "C1", "gap": "thus", "note": "\"Thus\" is formal and typical of academic texts."}, {"answer": "so", "cefr": "A2", "gap": "", "note": "\"So\" is for speech, and it goes after a comma, not after a semicolon."}, {"answer": "as a result", "cefr": "B1", "gap": "as a result", "note": "\"As a result\" stresses what happened after."}, {"answer": "hence", "cefr": "C1", "gap": "", "note": "\"Hence\" is formal and usually goes before a noun."}]}, "to run out of": {"cefr": "B1", "also": [{"answer": "to use up", "cefr": "B2", "gap": "", "note": "\"Use up\" is about what you did. \"Run out of\" is about the result: nothing is left."}, {"answer": "to have no more", "cefr": "A1", "gap": "", "note": "It explains the idea. \"Run out of\" is the natural expression."}]}, "commuter": {"cefr": "B2", "also": [{"answer": "passenger", "cefr": "A2", "gap": "passenger", "note": "A passenger travels. A commuter does it every day, to work."}, {"answer": "traveller", "cefr": "A2", "gap": "", "note": "A traveller goes on trips. A commuter goes to work."}]}, "out of the blue": {"cefr": "B2", "also": [{"answer": "unexpectedly", "cefr": "B2", "gap": "unexpectedly", "note": "\"Unexpectedly\" is neutral and formal. The idiom is informal and more visual."}, {"answer": "suddenly", "cefr": "A2", "gap": "suddenly", "note": "\"Suddenly\" is about speed. \"Out of the blue\" is about surprise."}]}};
+  sounds={"to mitigate": ["tə ˈmɪtɪɡeɪt", "tə ˈmɪtəɡeɪt"], "Trees help mitigate the effects of extreme heat.": ["ˈtriːz ˈhelp ˈmɪtɪɡeɪt ði ɪˈfekts əv ɪkˈstriːm ˈhiːt", "ˈtriːz ˈhelp ˈmɪtəɡeɪt ði ɪˈfekts əv ɪkˈstriːm ˈhiːt"], "scarce": ["skeəs", "skers"], "Clean water is becoming scarce.": ["ˈkliːn ˈwɔːtər ɪz bɪˈkʌmɪŋ ˈskeəs", "ˈkliːn ˈwɔːtər ɪz bɪˈkʌmɪŋ ˈskers"], "although": ["ɔːlˈðəʊ", "ɔːlˈðoʊ"], "Although it was late, we kept walking.": ["ɔːlˈðəʊ ɪt wəz ˈleɪt wiː ˈkept ˈwɔːkɪŋ", "ɔːlˈðoʊ ɪt wəz ˈleɪt wiː ˈkept ˈwɔːkɪŋ"], "to come up with": ["tə ˈkʌm ˈʌp wɪð", "tə ˈkʌm ˈʌp wɪð"], "She came up with a better plan.": ["ʃiː ˈkeɪm ˈʌp wɪð ə ˈbetə ˈplæn", "ʃiː ˈkeɪm ˈʌp wɪð ə ˈbetər ˈplæn"], "to call it a day": ["tə ˈkɔːl ɪt ə ˈdeɪ", "tə ˈkɔːl ɪt ə ˈdeɪ"], "I'm tired. Let's call it a day.": ["aɪm ˈtaɪəd ˈlets ˈkɔːl ɪt ə ˈdeɪ", "aɪm ˈtaɪərd ˈlets ˈkɔːl ɪt ə ˈdeɪ"], "to pose a threat": ["tə ˈpəʊz ə ˈθret", "tə ˈpoʊz ə ˈθret"], "Rising seas pose a threat to cities.": ["ˈraɪzɪŋ ˈsiːz ˈpəʊz ə ˈθret tə ˈsɪtiz", "ˈraɪzɪŋ ˈsiːz ˈpoʊz ə ˈθret tə ˈsɪtiz"], "deception": ["dɪˈsepʃən", "dɪˈsepʃən"], "They fell for her deception.": ["ðeɪ ˈfel fə hɜː dɪˈsepʃən", "ðeɪ ˈfel fər hɜːr dɪˈsepʃən"], "to seize an opportunity": ["tə ˈsiːz ən ˌɒpəˈtjuːnɪti", "tə ˈsiːz ən ˌɑːpərˈtuːnəti"], "He seized the opportunity to study abroad.": ["hiː ˈsiːzd ði ˌɒpəˈtjuːnɪti tə ˈstʌdi əˈbrɔːd", "hiː ˈsiːzd ði ˌɑːpərˈtuːnəti tə ˈstʌdi əˈbrɔːd"], "therefore": ["ˈðeəfɔː", "ˈðerfɔːr"], "to run out of": ["tə ˈrʌn ˈaʊt əv", "tə ˈrʌn ˈaʊt ʌv"], "We ran out of petrol.": ["wiː ˈræn ˈaʊt əv ˈpetrəl", "wiː ˈræn ˈaʊt əv ˈpetrəl"], "commuter": ["kəˈmjuːtə", "kəˈmjuːtər"], "The commuter waited for the train.": ["ðə kəˈmjuːtə ˈweɪtɪd fə ðə ˈtreɪn", "ðə kəˈmjuːtər ˈweɪtɪd fər ðə ˈtreɪn"], "out of the blue": ["ˈaʊt əv ðə ˈbluː", "ˈaʊt əv ðə ˈbluː"], "She called me out of the blue.": ["ʃiː ˈkɔːld miː ˈaʊt əv ðə ˈbluː", "ʃiː ˈkɔːld miː ˈaʊt əv ðə ˈbluː"]};
+  const t=today();rows=[];queue=[];saved=[];S.forEach(([item,type,meaning,example,x],i)=>{const r={project:'english',item,type,meaning,example,...X[item],topic:type==='connector'?'connectors':type==='expression'?'everyday':'sample words'};x==='q'?queue.push(r):rows.push({...r,level:i%3,next:t,history:[[plus(t,-2),i%3?'right':'wrong','app','recall']]})});
 }
-$('#set').onclick=()=>setup();$('#quit').onclick=()=>finish();addEventListener('hashchange',()=>{if(!R&&(cfg||demo)&&rows.length)route()});
+$('#set').onclick=()=>setup();$('#quit').onclick=()=>leave();
+addEventListener('keydown',e=>{if(/^[1-4]$/.test(e.key)&&!/INPUT|TEXTAREA/.test(e.target.tagName)&&!$('#leave').open)app.querySelector(`.opts [data-n="${e.key}"]:not(:disabled)`)?.click()});
+addEventListener('hashchange',()=>{if(!R&&location.hash&&(cfg||demo)&&rows.length)route()});
 (async()=>{bar();
-  const left=store.get('round',null);if(left?.answers?.length){keep(pack(left.date,left.title,null,left.answers));store.del('round')} // closed in the middle of a round
+  const left=store.get('round',null);if(left?.answers?.length){keep(pack(left.date,left.title,null,left.answers));store.del('round')}
+  // Closed in the middle of a round: what he answered counts, and he can continue it.
+  for(const p of paused.list)if(p.answers.length>p.sent){keep(pack(p.date,p.title,null,p.answers.slice(p.sent)));p.sent=p.answers.length;setPaused(paused.list)}
   if(!cfg)return setup();
-  try{await load();if(unsaved.length)push().catch(()=>{});route()}catch(e){[401,403,404].includes(e.status)?setup(why(e)):away(e)}
+  try{await load();if(unsaved.length)push().catch(()=>{});syncPaused();route()}catch(e){[401,403,404].includes(e.status)?setup(why(e)):away(e)}
 })();
 }
 </script>
