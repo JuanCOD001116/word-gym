@@ -51,6 +51,8 @@ label{font-weight:600;display:block;margin:14px 0 6px}
 .modes .go{grid-column:1/-1;font-size:20px;min-height:64px}
 .modes small,.topics small{display:block;font-weight:400;color:var(--soft);font-size:14px}
 .modes b{display:block}
+.modes .wide{grid-column:1/-1}
+.fix{margin:8px 0;padding-left:20px}.fix s{opacity:.75}
 .nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:20px 0 0}
 .nums div{border-top:3px solid var(--ink);padding-top:8px}.nums b{display:block;font-size:30px;line-height:1.1;font-weight:800}
 .topics{display:grid;gap:8px}.topics button{width:100%}
@@ -158,6 +160,28 @@ const MODE={meaning:'recognise',choose:'recognise',gap:'recall',recall:'recall',
 const others=(r,f)=>{const all=[...rows,...queue].filter(x=>norm(x.item)!==norm(r.item)&&x.meaning!==r.meaning);const near=mix(all.filter(x=>x.type===r.type&&x.topic!==r.topic)),same=mix(all.filter(x=>x.type===r.type&&x.topic===r.topic));const out=[];for(const x of [...same.slice(0,1),...near,...mix(all)]){if(!out.some(o=>f(o)===f(x))&&f(x)!==f(r))out.push(x);if(out.length===3)break}return out};
 const simple=s=>s.toLowerCase().replace(/[’`]/g,"'").replace(/[^a-z' -]/g,'').replace(/\s+/g,' ').trim();
 function dist(a,b){const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]!==b[j-1]));p=t}}return d[b.length]}
+// Strict writing: capitals, apostrophes, hyphens and spelling count, not only the word.
+const tidy=s=>s.normalize('NFC').replace(/[’‘`´]/g,"'").replace(/\s+/g,' ').trim(), low=s=>s.toLowerCase();
+function wordErrors(a,b,first){ // one written word against the correct one, when only the form changes
+  const e=[],bare=x=>low(x).replace(/[^a-z0-9]/g,''),add=(rule,kind)=>e.push({rule,kind,wrong:a,right:b});
+  if(bare(a)!==bare(b))return null;
+  const A=a.replace(/[^A-Za-z0-9]/g,''),B=b.replace(/[^A-Za-z0-9]/g,'');
+  if(A!==B){if(/^I('|$)/.test(b.replace(/[.,?!]/g,'')))add('capital I','capital letter');if(first&&!e.length&&A[0]!==B[0])add('capital at the start of a sentence','capital letter');else if(!e.length)add(B!==low(B)?'capitals in names, days, languages and initials':'capital letter where it does not go','capital letter')}
+  const has=(x,c)=>x.split(c).length;
+  if(has(a,"'")!==has(b,"'"))add('apostrophes','punctuation');
+  if(has(a,'-')!==has(b,'-'))add('hyphens','punctuation');
+  if(has(a,',')!==has(b,','))add(has(a,',')<has(b,',')?'missing comma':'comma where it does not go','punctuation');
+  if((a.match(/[.?!]+$/)||[''])[0]!==(b.match(/[.?!]+$/)||[''])[0])add('full stop or question mark at the end','punctuation');
+  return e;
+}
+function sentenceErrors(given,want){ // null if he changed the words
+  const a=tidy(given).split(' '),b=want.split(' ');if(a.length!==b.length)return null;
+  const out=[];for(let i=0;i<b.length;i++){const e=wordErrors(a[i],b[i],i===0);if(!e)return null;out.push(...e)}return out;
+}
+// Only sentences with one possible punctuation: no quotes, dashes or semicolons, and one comma at most.
+const fixable=r=>/^[A-Z][A-Za-z0-9' ,-]*[.?]$/.test(r.example||'')&&(r.example.match(/,/g)||[]).length<=1&&r.example.split(' ').length>=4&&r.example.split(' ').length<=13;
+const flat=s=>low(s).replace(/[.,?!']/g,'');
+const sentences=n=>{const hard=r=>/[,']| [A-Z]/.test(r.example),all=mix([...rows.filter(r=>r.history.length),...queue].filter(fixable));return [...all.filter(hard),...all.filter(r=>!hard(r))].slice(0,n).map(r=>({r,kind:'fix'}))};
 function check(given,want){const strip=x=>simple(x).replace(/^(to|a|an|the) /,''),a=strip(given),b=strip(want);if(!a)return'wrong';if(a===b)return'right';return b.length>=5&&dist(a,b)===1?'unsure':'wrong'}
 
 /* ---------- a round ---------- */
@@ -177,12 +201,15 @@ function start(mode,topic){
   if(mode==='new'){cards=fresh(6);title='New words'}
   if(mode==='weak'){list=rank(seen.filter(r=>['not clear','struggling'].includes(state(r)))).slice(0,10);title='Hard ones'}
   if(mode==='listen'){list=mix(rank(seen.filter(typable)).slice(0,24)).slice(0,8);title='Listen and write'}
+  if(mode==='write')title='Write it right';
   if(mode==='check'){list=mix(queue).slice(0,12);title='What do I know?'}
   if(mode==='topic'){const f=r=>slug(r.topic||'other')===topic;list=rank(seen.filter(f)).slice(0,7);cards=fresh(Math.max(3,10-list.length),f);title=[...rows,...queue].find(f)?.topic||'Topic'}
-  if(!list.length&&!cards.length){home(mode==='weak'?'Nothing is hard right now. Learn some new words.':'There is nothing here yet.');return}
+  const fix=sentences(mode==='write'?6:mode==='today'?2:0);
+  if(!list.length&&!cards.length&&!fix.length){home(mode==='weak'?'Nothing is hard right now. Learn some new words.':'There is nothing here yet.');return}
   const steps=mix(list.map(r=>mode==='listen'?{r,kind:'listen'}:mode==='check'?{r,kind:'meaning',first:true,idk:true}:question(r)));
   cards.forEach((r,i)=>{const at=Math.min(steps.length,i*3);steps.splice(at,0,{r,kind:'card'});steps.splice(Math.min(steps.length,at+3),0,question(r,true))});
-  R={mode,title,steps,i:0,answers:[],t:Date.now(),redo:0,total:list.length+cards.length}; plates=[]; $('#quit').hidden=false;$('#set').hidden=true;$('#title').textContent=title;show();
+  fix.forEach((s,i)=>steps.splice(mode==='write'?steps.length:Math.min(steps.length,4+i*4),0,s));
+  R={mode,title,steps,i:0,answers:[],t:Date.now(),redo:0,total:list.length+cards.length+fix.length}; plates=[]; $('#quit').hidden=false;$('#set').hidden=true;$('#title').textContent=title;show();
 }
 function show(){
   const q=R.steps[R.i]; if(!q)return finish();
@@ -204,30 +231,49 @@ function show(){
     const draw=()=>{for(const [id,a,b] of [['#put',put,left],['#left',left,put]]){$(id).innerHTML=a.map((x,i)=>`<button data-i="${i}">${esc(x.w)}</button>`).join('');$(id).querySelectorAll('button').forEach((e,i)=>e.onclick=()=>{b.push(...a.splice(i,1));draw()})}$('#ok').disabled=left.length>0};draw();
     $('#ok').onclick=()=>{app.querySelectorAll('button').forEach(x=>x.disabled=true);$('#ok').hidden=true;result(q,put.map(x=>x.w).join(' ')===r.example.split(/\s+/).join(' ')?'right':'wrong',put.map(x=>x.w).join(' '))};return;
   }
+  if(q.kind==='fix'){
+    const want=r.example, n=(want.match(/,/g)||[]).length;
+    app.innerHTML=`<p class="kind">Write it right</p><p class="ask">${esc(flat(want))}</p><p class="soft">Add the capitals and the punctuation. ${n?'It needs one comma.':'It needs no commas.'} Do not change the words.</p><form id="f"><label for="a">Your sentence</label><textarea id="a" rows="3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">${esc(flat(want))}</textarea><button class="go" style="margin:0">Check</button></form>`;
+    const a=$('#a');if(matchMedia('(hover:hover)').matches)a.focus();a.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('#f').requestSubmit()}};
+    $('#f').onsubmit=e=>{e.preventDefault();const given=tidy(a.value),er=sentenceErrors(given,want);if(er===null&&!a.dataset.w){a.dataset.w=1;let p=$('#ch');if(!p){p=document.createElement('p');p.id='ch';p.className='err';$('#f').prepend(p)}p.textContent='A word is missing or different. Change only capitals and punctuation, then check again.';return}
+      a.disabled=true;$('#f .go').hidden=true;if($('#ch'))$('#ch').remove();result(q,er&&!er.length?'right':'wrong',given,want,false,{text:given,errors:er||[]})};return;
+  }
   const g=q.kind==='gap'?gap(r):null, want=g?g.answer:core(r), v=voices.length?voices[Math.random()*voices.length|0]:null, hint=want.split(' ').map(w=>w[0]+'_'.repeat(Math.max(1,w.length-1))).join(' ');
   app.innerHTML=(g?`<p class="kind">Complete the sentence</p><p class="ask">${esc(g.before)}<b>________</b>${esc(g.after)}</p><p class="soft">${esc(r.meaning)}</p>`:q.kind==='listen'?`<p class="kind">Write what you hear</p><div class="play"><button id="v">Hear it</button><button id="sl">Slowly</button></div>`:`<p class="kind">What do we call this?</p><p class="ask">${esc(r.meaning)}</p><p class="soft">${esc(r.type)}, starts with <b>${esc(want[0])}</b></p>`)+`<form id="f"><label for="a">Your answer</label><input id="a" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><p class="soft" id="h" hidden>Hint: <b>${esc(hint)}</b></p><div class="row" style="margin-top:12px"><button type="button" id="hint">${q.kind==='listen'?'Meaning':'Hint'}</button><button type="submit" class="go" style="margin:0">Check</button></div></form>`;
   let helped=false; const a=$('#a'); if(matchMedia('(hover:hover)').matches)a.focus();
   if(q.kind==='listen'){$('#v').onclick=()=>{speak(spoken(r),.95,v);a.focus()};$('#sl').onclick=()=>speak(spoken(r),.6,v);speak(spoken(r),.95,v);$('#h').innerHTML='Meaning: <b>'+esc(r.meaning)+'</b>'}
   $('#hint').onclick=()=>{if(q.kind!=='listen')helped=true;$('#h').hidden=false;a.focus()};
-  $('#f').onsubmit=e=>{e.preventDefault();let c=check(a.value,want);if(c!=='right'&&q.kind==='recall'&&[...rows,...queue].some(x=>x.meaning===r.meaning&&check(a.value,core(x))==='right'))c='right';if(!a.value.trim()&&!a.dataset.w){a.dataset.w=1;a.placeholder='Write something, or press Check again';return}if(c==='right'&&helped)c='unsure';a.disabled=true;$('#f .row').hidden=true;result(q,c,a.value,want,helped)};
+  $('#f').onsubmit=e=>{e.preventDefault();let c=check(a.value,want);if(c!=='right'&&q.kind==='recall'&&[...rows,...queue].some(x=>x.meaning===r.meaning&&check(a.value,core(x))==='right'))c='right';if(!a.value.trim()&&!a.dataset.w){a.dataset.w=1;a.placeholder='Write something, or press Check again';return}let form=null;const typed=tidy(a.value).replace(/[.!?]$/,''),target=c==='right'&&q.kind==='recall'?([...rows,...queue].filter(x=>x.meaning===r.meaning).map(core).find(x=>check(typed,x)==='right')||want):want;
+    if(c!=='wrong'){const cut=x=>x.replace(/^(to|a|an|the) /i,''),mine=cut(typed),good=cut(tidy(target)),starts=!!g&&!g.before.trim();let er=[];
+      if(mine!==good){const x=mine.split(' '),y=good.split(' ');if(x.length===y.length)y.forEach((w,i)=>{const z=wordErrors(x[i],w,starts&&i===0);er.push(...(z||[{rule:'spelling: '+low(w),kind:'spelling',wrong:x[i],right:w}]))});else er.push({rule:'spelling: '+low(good),kind:'spelling',wrong:mine,right:good})}
+      if(er.length){c='unsure';form={text:g?tidy(g.before+' '+mine+(/^[\w]/.test(g.after)?' ':'')+g.after):mine,errors:er}}}
+    if(c==='right'&&helped)c='unsure';a.disabled=true;$('#f .row').hidden=true;result(q,c,a.value,target,helped,form)};
 }
-function result(q,c,given,want,helped){
+function result(q,c,given,want,helped,form){
   const r=q.r, again=q.again;
-  if(!again){R.answers.push({item:r.item,result:c,mode:q.first&&!q.idk?'taught':MODE[q.kind]});plates.push(c);store.set('round',{title:R.title,answers:R.answers,date:today(),t:R.t});
-    if(c==='wrong'&&R.redo<5&&R.mode!=='check'){R.redo++;R.steps.push({r,kind:'choose',again:true})}}
+  const fix=q.kind==='fix', er=form?.errors||[];
+  if(!again){R.answers.push({item:fix?r.example:r.item,result:c,mode:q.first&&!q.idk?'taught':MODE[q.kind],...(fix?{fix:1}:{}),...(er.length?{form}:{})});plates.push(c);store.set('round',{title:R.title,answers:R.answers,date:today(),t:R.t});
+    if(R.redo<5&&R.mode!=='check'&&(er.length||c==='wrong')){R.redo++;R.steps.push({r,kind:er.length||fix?q.kind:'choose',again:true})}}
   bar(R.total); say(`${R.answers.length} of ${R.total} done`);
-  const head=c==='right'?['Right.','Yes, exactly.','Good.'][Math.random()*3|0]:c==='unsure'?(helped?'Right, with a hint.':'Almost. Check the spelling.'):'Not this time.';
+  const head=c==='right'?['Right.','Yes, exactly.','Good.'][Math.random()*3|0]:er.length?(er.length===1?'One mistake.':`${er.length} mistakes.`):c==='unsure'?'Right, with a hint.':'Not this time.';
   const d=document.createElement('div');d.className='fb '+(c==='right'?'ok':c==='wrong'?'no':'');
-  d.innerHTML=`<b class="h">${head}</b><p><b>${esc(want||r.item)}</b>${want&&norm(want)!==norm(r.item)?` (${esc(r.item)})`:''}: ${esc(r.meaning)}</p>${r.example?`<p>${esc(r.example)}</p>`:''}${r.parts&&c!=='right'?`<p><b>Built from:</b> ${esc(r.parts)}</p>`:''}${r.watch_out&&c!=='right'?`<p><b>Watch out:</b> ${esc(r.watch_out)}</p>`:''}`;
+  const list=er.length?`<ul class="fix">${er.map(e=>`<li><s>${esc(e.wrong)}</s> <b>${esc(e.right)}</b>: ${esc(e.rule.replace(/^spelling: .*/,'spelling'))}</li>`).join('')}</ul>`:'';
+  if(fix)d.innerHTML=`<b class="h">${head}</b><p><b>${esc(want)}</b></p>${list}`; else
+  d.innerHTML=`<b class="h">${head}</b>${list}<p><b>${esc(want||r.item)}</b>${want&&norm(want)!==norm(r.item)?` (${esc(r.item)})`:''}: ${esc(r.meaning)}</p>${r.example?`<p>${esc(r.example)}</p>`:''}${r.parts&&c!=='right'?`<p><b>Built from:</b> ${esc(r.parts)}</p>`:''}${r.watch_out&&c!=='right'?`<p><b>Watch out:</b> ${esc(r.watch_out)}</p>`:''}`;
   app.append(d);const n=document.createElement('button');n.className='go';n.id='next';n.textContent='Continue';n.onclick=()=>{R.i++;show()};app.append(n);n.focus({preventScroll:true});n.scrollIntoView({block:'nearest'});
-  if(canSpeak&&c!=='wrong'&&q.kind!=='listen')speak(spoken(r));
+  if(canSpeak&&c!=='wrong'&&q.kind!=='listen')speak(fix?r.example:spoken(r));
+}
+// What is saved: words go to the vocabulary, and mistakes when writing go to his list of mistakes.
+function pack(date,round,minutes,all){
+  const s=all.filter(a=>a.fix), written=all.filter(a=>a.form).map(a=>a.form);
+  return {date,round,minutes,answers:all.filter(a=>!a.fix).map(({item,result,mode})=>({item,result,mode})),...(written.length?{written}:{}),...(s.length?{sentences:{right:s.filter(a=>a.result==='right').length,total:s.length}}:{})};
 }
 async function finish(){
   const {answers,title,t}=R, good=answers.filter(a=>a.result==='right').length;R=null;store.del('round');$('#quit').hidden=true;$('#set').hidden=false;$('#title').textContent='Word gym';
   if(!answers.length)return home();
-  const data={date:today(),round:title,minutes:Math.max(1,Math.min(60,Math.round((Date.now()-t)/6e4))),answers}; keep(data); answers.forEach(a=>apply(a,data.date));
+  const data=pack(today(),title,Math.max(1,Math.min(60,Math.round((Date.now()-t)/6e4))),answers); keep(data); data.answers.forEach(a=>apply(a,data.date));
   bar(answers.length); say(`${good} of ${answers.length} right`);
-  app.innerHTML=`<h2>${good===answers.length?'Every plate is on the bar':good>=answers.length*.7?'Strong round':'These are the ones to train'}</h2><p id="sv" role="status">Saving to your progress…</p><ul class="done">${answers.map(a=>`<li><span>${esc(a.item)}</span><span class="soft">${a.result==='right'?'right':a.result==='unsure'?'almost':'again tomorrow'}</span></li>`).join('')}</ul><h2>One more step</h2><p>Say one of these words out loud in a sentence about your day. That is how it becomes yours.</p><div class="row" style="margin-top:16px"><button id="again" class="go">Another round</button><button id="hm">Home</button></div>`;
+  app.innerHTML=`<h2>${good===answers.length?'Every plate is on the bar':good>=answers.length*.7?'Strong round':'These are the ones to train'}</h2><p id="sv" role="status">Saving to your progress…</p><ul class="done">${answers.map(a=>`<li><span>${esc(a.item)}</span><span class="soft">${a.result==='right'?'right':a.fix?'again':a.result==='unsure'?'almost':'again tomorrow'}</span></li>`).join('')}</ul><h2>One more step</h2><p>Say one of these words out loud in a sentence about your day. That is how it becomes yours.</p><div class="row" style="margin-top:16px"><button id="again" class="go">Another round</button><button id="hm">Home</button></div>`;
   $('#again').onclick=()=>start('today');$('#hm').onclick=()=>home(); await save($('#sv'));
 }
 async function save(el){
@@ -245,7 +291,7 @@ function home(note){
   say(demo?'Demo with sample words':st>1?`${st} days in a row`:n?`${n} ${n===1?'word is':'words are'} due today`:'Nothing is due today');
   const T={};for(const r of rows)(T[r.topic||'other']??={s:[],w:0}).s.push(r);for(const r of queue)(T[r.topic||'other']??={s:[],w:0}).w++;
   const tl=Object.entries(T).map(([t,v])=>({t,n:v.s.length,w:v.w,m:v.s.length?Math.round(v.s.reduce((a,r)=>a+SCORE[state(r)],0)/v.s.length):0})).sort((a,b)=>(b.n>0)-(a.n>0)||a.m-b.m||b.w-a.w);
-  app.innerHTML=`${note?`<p class="err">${esc(note)}</p>`:''}<div class="modes"><button class="go" data-m="today">Start today's round</button><button data-m="new"><b>New words</b><small>${queue.length} waiting</small></button><button data-m="weak"><b>Hard ones</b><small>${weak} to train</small></button><button data-m="listen" ${canSpeak?'':'disabled'}><b>Listen and write</b><small>Different voices</small></button><button data-m="check"><b>What do I know?</b><small>Finds your level</small></button></div>
+  app.innerHTML=`${note?`<p class="err">${esc(note)}</p>`:''}<div class="modes"><button class="go" data-m="today">Start today's round</button><button data-m="new"><b>New words</b><small>${queue.length} waiting</small></button><button data-m="weak"><b>Hard ones</b><small>${weak} to train</small></button><button data-m="listen" ${canSpeak?'':'disabled'}><b>Listen and write</b><small>Different voices</small></button><button data-m="check"><b>What do I know?</b><small>Finds your level</small></button><button data-m="write" class="wide"><b>Write it right</b><small>Capitals and punctuation, no excuses</small></button></div>
   <div class="nums"><div><b>${c('mastered')}</b>mastered</div><div><b>${c('getting there')}</b>getting there</div><div><b>${weak}</b>hard</div></div>
   <h2>Save a word or a sentence</h2><form id="w"><textarea id="wi" rows="2" aria-label="Word, phrase or sentence you want to learn" placeholder="true madness, to get rid of, or a whole sentence" maxlength="300" autocomplete="off"></textarea><button class="go">Save it</button></form><p class="small soft" id="wm" role="status">Your tutor takes it apart and keeps what is useful.</p>${saved.length?`<details><summary>${saved.length} waiting for your tutor</summary><ul class="done">${saved.map(x=>`<li><span>${esc(x)}</span></li>`).join('')}</ul></details>`:''}
   <h2>Topics, weakest first</h2><div class="topics">${tl.map(x=>`<button data-t="${slug(x.t)}"><span>${esc(x.t[0].toUpperCase()+x.t.slice(1))}<span>${x.n?x.m+'%':'new'}</span></span><div class="meter"><i style="width:${x.m}%"></i></div><small>${x.n} seen, ${x.w} waiting</small></button>`).join('')}</div>`;
@@ -270,14 +316,14 @@ function remember(){
   navigator.storage?.persist?.().catch(()=>{});
   if(window.PasswordCredential)try{navigator.credentials.store(new PasswordCredential({id:cfg.repo,password:cfg.token,name:'Word gym'})).catch(()=>{})}catch{}
 }
-function route(){const h=location.hash.slice(1);if(/^(today|new|weak|listen|check)$/.test(h))start(h);else if(h.startsWith('topic-'))start('topic',h.slice(6));else home()}
+function route(){const h=location.hash.slice(1);if(/^(today|new|weak|listen|check|write)$/.test(h))start(h);else if(h.startsWith('topic-'))start('topic',h.slice(6));else home()}
 function sample(){
   const S=[['to mitigate','word','to make something harmful less serious','Trees help mitigate the effects of extreme heat.','level 2'],['scarce','word','in very short supply; hard to find','Clean water is becoming scarce.','x'],['although','connector','despite the fact that','Although it was late, we kept walking.','x'],['to come up with','phrasal','to think of an idea or plan','She came up with a better plan.','x'],['to call it a day','expression','to stop working for today',"I'm tired. Let's call it a day.",'q'],['to pose a threat','collocation','to create a serious danger','Rising seas pose a threat to cities.','x'],['deception','word','the act of making someone believe something false','They fell for her deception.','q'],['to seize an opportunity','collocation','to use a chance quickly and well','He seized the opportunity to study abroad.','q'],['therefore','connector','for that reason','It rained; therefore, we stayed home.','x'],['to run out of','phrasal','to have no more left of something','We ran out of petrol.','x'],['commuter','word','a person who travels regularly to work','The commuter waited for the train.','q'],['out of the blue','expression','suddenly and without warning','She called me out of the blue.','q']];
   const t=today();rows=[];queue=[];saved=[];S.forEach(([item,type,meaning,example,x],i)=>{const r={project:'english',item,type,meaning,example,topic:type==='connector'?'connectors':type==='expression'?'everyday':'sample words'};x==='q'?queue.push(r):rows.push({...r,level:i%3,next:t,history:[[plus(t,-2),i%3?'right':'wrong','app','recall']]})});
 }
 $('#set').onclick=()=>setup();$('#quit').onclick=()=>finish();addEventListener('hashchange',()=>{if(!R&&(cfg||demo)&&rows.length)route()});
 (async()=>{bar();
-  const left=store.get('round',null);if(left?.answers?.length){keep({date:left.date,round:left.title,minutes:null,answers:left.answers});store.del('round')} // closed in the middle of a round
+  const left=store.get('round',null);if(left?.answers?.length){keep(pack(left.date,left.title,null,left.answers));store.del('round')} // closed in the middle of a round
   if(!cfg)return setup();
   try{await load();if(unsaved.length)push().catch(()=>{});route()}catch(e){[401,403,404].includes(e.status)?setup(why(e)):away(e)}
 })();
