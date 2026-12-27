@@ -388,7 +388,7 @@ async function gem(rules,text,schema,temperature=0,ms=14000,key=ai,list=MODELS){
   for(const [n,m] of list.entries()){
     if(resting(m)){last=429;continue}
     const left=stop-Date.now();if(left<1000)break;
-    let x;try{x=await fetch(`${AI}/v1beta/models/${m}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body,signal:AbortSignal.timeout(n<list.length-1?left*.55:left)})}catch(e){if(!/Timeout|Abort/.test(e.name))throw e;last='slow';continue} // a slow model: the next one is faster
+    let x;try{x=await fetch(`${AI}/v1beta/models/${m}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body,signal:AbortSignal.timeout(n<list.length-1?left*.55:left)})}catch(e){if(!/Timeout|Abort/.test(e.name))throw e;last='slow';if(n<list.length-1){rest[m]=Date.now()+6e5;store.set('rest',rest)}continue} // a slow model rests ten minutes, and the next one answers
     if(x.status===429){await sleepModel(m,x);last=429;continue}
     if([404,500,503].includes(x.status)){last=x.status;continue}
     if(!x.ok)throw Object.assign(new Error('ai'),{status:x.status});
