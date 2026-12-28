@@ -245,7 +245,7 @@
     "weak_points"
    ],
    "text": "(measure|measured|test|no data|not enough|yet)",
-   "not": "band [4-9]|[1-9][0-9]?%"
+   "not": "band [4-9]|you spend|(at|is) [1-9][0-9]?%"
   }
  ],
  "reader": [

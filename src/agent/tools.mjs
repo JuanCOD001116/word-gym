@@ -45,7 +45,7 @@ export function createTools({memory, contract, skills}) {
       parameters: form({area: ONE(['listening', 'reading', 'writing', 'speaking', 'grammar', 'words', 'sentences', 'sounds'], 'only one area, if he names it')}, []),
       run({area = ''}) { // each number goes in a sentence with its name, so the model cannot give the one of an area to one of its parts
         const say = (name, x) => x.answers ? `${name}: ${x.ready}% of the way to his goal, from ${x.answers} ${x.answers === 1 ? 'answer' : 'answers'}` : `${name}: never measured, there is no number`;
-        return {most_urgent_first: memory.weakPoints().filter(x => !area || x.area === area).map(x => ({area: x.area, all_of_it: say(`${x.area}, as a whole`, x), last_time: x.days_ago === null ? 'never' : `${x.days_ago} days ago`, share_of_his_time: `${x.share_of_time}%`, weakest_parts_first: x.parts.map(p => say(`${x.area}, only ${p.part}`, p))}))};
+        return {most_urgent_first: memory.weakPoints().filter(x => !area || x.area === area).map(x => ({area: x.area, all_of_it: say(`${x.area}, as a whole`, x), last_time: x.days_ago === null ? 'never' : `${x.days_ago} days ago`, next: `the app will give it ${x.share_of_time}% of his next questions`, weakest_parts_first: x.parts.map(p => say(`${x.area}, only ${p.part}`, p))}))};
       },
     },
     {
