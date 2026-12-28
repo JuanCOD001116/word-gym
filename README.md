@@ -9,10 +9,37 @@ Live: https://juancod001116.github.io/word-gym/ ("Try the demo" works without an
 | Path | What it is |
 | :-- | :-- |
 | `src/page.html` | The skeleton of the page |
-| `src/css/`, `src/js/` | The code, in small files by topic. They share one scope and go in the order of their number |
-| `build.mjs` | Joins them into `index.html`, which is what GitHub Pages serves |
+| `src/css/`, `src/js/` | The screens, in small files by topic. They share one scope and go in the order of their number |
+| `src/agent/` | The team of agents: real modules that know nothing about the page |
+| `sw.js`, `manifest.webmanifest`, `icons/` | What makes it an app: reminders, installation and opening without connection |
+| `build.mjs` | Joins everything into `index.html`, which is what GitHub Pages serves |
 | `ipa/` | Pronunciation of 56,000 words, one file per letter ([credits](ipa/CREDITS.md)) |
-| `tests/` | Tests in a real browser, with an invented memory and a pretend GitHub and Gemini |
+| `tests/` | `unit/`: the agents alone. The rest, in a real browser with an invented memory and a pretend GitHub and Gemini |
+| `evals/` | The exam of the agents, with the real Gemini and cases with a known answer |
+
+## The agents
+
+```mermaid
+flowchart LR
+  A[A wrong answer] --> C{Does the code know why?}
+  C -->|yes: spelling, capitals, 15 or 50, same mistake as before| R[The reason, for free]
+  C -->|no| D[Detective]
+  D --> R
+  R --> M[(Memory in GitHub)]
+  M --> K[Coach: talks, looks things up with tools, plans the day]
+```
+
+| File | Its job |
+| :-- | :-- |
+| `gemini.mjs` | The only door to Gemini: one try for each model, rest after a limit, a limit for each agent and one for the day |
+| `known.mjs` | What the code can explain without asking anybody, and when it is worth asking |
+| `diagnosis.mjs` | The question of the detective, and what is accepted as an answer |
+| `loop.mjs` | Think, use a tool, look, answer. With a maximum of steps. What the tools change is saved only if the whole turn went well |
+| `tools.mjs` | What the coach can look up and save. The arguments are always checked |
+| `reader.mjs` | Texts made to measure, checked by a second reader |
+| `coach.mjs` | `Team`: what the screens use |
+
+The instructions are not here. They are in the private vault of the student (`00-System/agent/coach.md`, `contract.json`, `config.json`), so he can change how it teaches without touching the code.
 
 ## Change something
 
@@ -20,7 +47,8 @@ Live: https://juancod001116.github.io/word-gym/ ("Try the demo" works without an
 npm install
 # edit src/…
 node build.mjs     # writes index.html
-npm test           # needs Chromium: npx playwright install chromium
+npm test           # lint, build, unit tests and browser tests. CHROME=/path/to/chrome uses your own browser
+GEMINI_API_KEY=… VAULT=../obsidian-estudio node evals/run.mjs   # only if you changed the agents
 ```
 
-GitHub runs the same tests on each push. They fail if `index.html` was not built again.
+GitHub runs `npm test` on each push.

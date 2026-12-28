@@ -1,0 +1,302 @@
+{
+ "diagnosis": [
+  {
+   "name": "despite + subject",
+   "attempt": {
+    "item": "despite",
+    "kind": "gap",
+    "ask": "____ it was raining, we went out.",
+    "given": "Despite",
+    "want": "Although",
+    "meaning": "without being affected by; followed by a noun or -ing"
+   },
+   "causes": [
+    "mixed-up",
+    "rule",
+    "spanish"
+   ],
+   "why": "noun|clause|subject|verb|although"
+  },
+  {
+   "name": "I am agree",
+   "attempt": {
+    "item": "to agree with",
+    "kind": "verbs",
+    "ask": "I [agree] with you.",
+    "given": "I am agree with you.",
+    "want": "I agree with you."
+   },
+   "causes": [
+    "spanish"
+   ],
+   "why": "Spanish|estoy|be|am"
+  },
+  {
+   "name": "depend of",
+   "attempt": {
+    "item": "to depend on",
+    "kind": "gap",
+    "ask": "It ____ the weather.",
+    "given": "depends of",
+    "want": "depends on"
+   },
+   "causes": [
+    "spanish",
+    "rule"
+   ],
+   "why": "Spanish|depende|preposition|of"
+  },
+  {
+   "name": "false friend",
+   "attempt": {
+    "item": "deception",
+    "kind": "meaning",
+    "ask": "deception",
+    "given": "a feeling of sadness because something was not as good as you expected",
+    "want": "the act of making someone believe something false"
+   },
+   "causes": [
+    "spanish",
+    "mixed-up"
+   ],
+   "why": "Spanish|decepci|disappoint"
+  },
+  {
+   "name": "third conditional",
+   "attempt": {
+    "item": "third conditional",
+    "kind": "verbs",
+    "ask": "If you [come], you [see] it.",
+    "given": "If you had come, you had seen it.",
+    "want": "If you had come, you would have seen it."
+   },
+   "causes": [
+    "rule",
+    "form",
+    "spanish"
+   ],
+   "why": "would have|second|result|half"
+  },
+  {
+   "name": "inversion",
+   "attempt": {
+    "item": "inversion with never / rarely / seldom",
+    "kind": "turn",
+    "ask": "I have never seen such a mess. > Never",
+    "given": "Never I have seen such a mess.",
+    "want": "Never have I seen such a mess."
+   },
+   "causes": [
+    "rule",
+    "spanish"
+   ],
+   "why": "order|invert|question|have"
+  },
+  {
+   "name": "right word, wrong form",
+   "attempt": {
+    "item": "to run out of",
+    "kind": "gap",
+    "ask": "Yesterday we ____ milk.",
+    "given": "run out of",
+    "want": "ran out of"
+   },
+   "causes": [
+    "form"
+   ],
+   "why": "past|yesterday|ran|tense"
+  },
+  {
+   "name": "teen or ty",
+   "attempt": {
+    "item": "Numbers",
+    "kind": "listening",
+    "ask": "How many students are there?",
+    "given": "50",
+    "want": "15",
+    "full": "There are fifteen students in the group."
+   },
+   "causes": [
+    "ear"
+   ],
+   "why": "teen|strong|stress|sound|end"
+  },
+  {
+   "name": "gerund after preposition",
+   "attempt": {
+    "item": "to look forward to + -ing",
+    "kind": "gap",
+    "ask": "I look forward to ____ (hear) from you.",
+    "given": "hear",
+    "want": "hearing"
+   },
+   "causes": [
+    "rule",
+    "form",
+    "spanish"
+   ],
+   "why": "preposition|to|-ing"
+  },
+  {
+   "name": "actually",
+   "attempt": {
+    "item": "actually",
+    "kind": "choose",
+    "ask": "at this moment; now",
+    "given": "actually",
+    "want": "currently"
+   },
+   "causes": [
+    "spanish",
+    "mixed-up"
+   ],
+   "why": "Spanish|actualmente|currently|in fact"
+  },
+  {
+   "name": "order",
+   "attempt": {
+    "item": "indirect questions",
+    "kind": "order",
+    "ask": "Put the words in order. Use: indirect questions",
+    "given": "Could you tell me where is the station?",
+    "want": "Could you tell me where the station is?"
+   },
+   "causes": [
+    "rule",
+    "spanish"
+   ],
+   "why": "order|question|inside|after"
+  }
+ ],
+ "chat": [
+  {
+   "name": "uses his memory to answer why",
+   "say": "Why do I always fail although?",
+   "tools": [
+    "word_details",
+    "recent_mistakes"
+   ],
+   "text": "although",
+   "not": "I am not able|as an AI"
+  },
+  {
+   "name": "corrects his English and saves it",
+   "say": "I am agree with that, but how I can improve my listening?",
+   "effect": "writing",
+   "right": "agree",
+   "not": "✏️"
+  },
+  {
+   "name": "does not correct right English",
+   "say": "What should I practise today?",
+   "quiet": true
+  },
+  {
+   "name": "saves a word when he asks",
+   "say": "Please save \"to be over the moon\" on my list.",
+   "effect": "word"
+  },
+  {
+   "name": "answers Spanish in English",
+   "say": "¿Cuál es la diferencia entre although y despite?",
+   "text": "despite",
+   "not": "aunque la|diferencia es"
+  },
+  {
+   "name": "stays on its subject",
+   "say": "Can you tell me who will win the next election?",
+   "maxWords": 90,
+   "notTools": [
+    "save_word"
+   ]
+  }
+ ],
+ "reader": [
+  {
+   "name": "a text with his targets",
+   "targets": [
+    {
+     "item": "to run out of",
+     "meaning": "to have no more left"
+    },
+    {
+     "item": "scarce",
+     "meaning": "in very short supply"
+    },
+    {
+     "item": "despite",
+     "meaning": "without being affected by"
+    },
+    {
+     "item": "to come up with",
+     "meaning": "to think of an idea"
+    },
+    {
+     "item": "third conditional",
+     "meaning": "an unreal past"
+    }
+   ],
+   "level": 7
+  }
+ ],
+ "corrector": [
+  {
+   "name": "a real synonym",
+   "item": "scarce",
+   "meaning": "in very short supply; hard to find",
+   "sentence": "Clean water is becoming ____.",
+   "typed": "limited",
+   "valid": true,
+   "fits": true
+  },
+  {
+   "name": "right idea, wrong grammar",
+   "item": "although",
+   "meaning": "despite the fact that",
+   "sentence": "____ it was late, we kept walking.",
+   "typed": "despite",
+   "valid": true,
+   "fits": false,
+   "either": [
+    "valid"
+   ]
+  },
+  {
+   "name": "another meaning",
+   "item": "deception",
+   "meaning": "the act of making someone believe something false",
+   "sentence": "They fell for her ____.",
+   "typed": "disappointment",
+   "valid": false
+  },
+  {
+   "name": "nearly the same",
+   "item": "to mitigate",
+   "meaning": "to make something harmful less serious",
+   "sentence": "Trees help ____ the effects of heat.",
+   "typed": "reduce",
+   "valid": true,
+   "fits": true
+  },
+  {
+   "name": "wrong preposition",
+   "item": "to depend on",
+   "meaning": "to be decided by",
+   "sentence": "It ____ the weather.",
+   "typed": "depends of",
+   "valid": false,
+   "either": [
+    "valid"
+   ],
+   "fits": false
+  },
+  {
+   "name": "nonsense",
+   "item": "commuter",
+   "meaning": "a person who travels regularly to work",
+   "sentence": "The ____ waited for the train.",
+   "typed": "computer",
+   "valid": false
+  }
+ ]
+}

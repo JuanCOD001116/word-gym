@@ -97,7 +97,104 @@ test('a normal round can be played to the end', async ({page}) => {
 });
 
 test('nothing is wider than a phone', async ({page}) => {
-  for (const t of ['today', 'practise', 'words', 'progress', 'listening', 'speaking', 'writing', 'weekly', 'ielts']) {
+  for (const t of ['today', 'practise', 'exam', 'full', 'words', 'progress', 'listening', 'speaking', 'writing', 'weekly', 'ielts']) {
     await look(page, `home(null,'','${t}')`); expect(await page.evaluate(() => document.documentElement.scrollWidth), t).toBeLessThanOrEqual(390);
   }
+});
+
+// ---------- the coach ----------
+const fail1 = async (page, item, kind) => { // one exercise, answered wrong on purpose
+  await look(page, `begin({mode:'x',title:'One',steps:[{r:find(${JSON.stringify(item)}),kind:'${kind}'}],plan:[],i:0,answers:[],sent:0,total:1})`);
+};
+
+test('the code explains what it knows, and the detective only what it does not', async ({page, request}) => {
+  await fail1(page, 'scarce', 'recall'); await page.fill('#a', 'scarse'); await page.click('#f .go'); await expect(page.locator('.fb')).toContainText('spelling');
+  await request.get('/mode?is=ok');
+  await look(page, 'outside()'); await fail1(page, 'scarce', 'choose'); await page.locator('.opts button', {hasNotText: 'scarce'}).first().click();
+  await expect(page.locator('.why1')).toContainText('You mixed two words'); expect(await (await request.get('/calls')).json()).toEqual([]);
+  await look(page, "outside(),begin({mode:'x',title:'Two',steps:[{r:find('to run out of'),kind:'recall'},{r:find('commuter'),kind:'recall'}],plan:[],i:0,answers:[],sent:0,total:2})");
+  for (let i = 0; i < 6 && !(await page.locator('#cb').count()); i++) { await page.fill('#a', 'squirrel'); await page.click('#f .go'); await expect(page.locator('.why1 button').first()).toContainText('Why did I get it wrong?'); await page.click('#next'); await page.waitForTimeout(80); if (await page.locator('#idk').count()) { await page.click('#idk'); await page.click('#next'); } }
+});
+
+test('at the end of a round it looks for the pattern, and the reasons are saved', async ({page, request}) => {
+  await look(page, `coachBox((()=>{home();app.insertAdjacentHTML('beforeend','<div id="cb"></div>');return $('#cb')})(), [{id:'a1',item:'scarce',kind:'gap',ask:'q',given:'rare',want:'scarce',result:'wrong',slips:[]},{id:'a2',item:'commuter',kind:'gap',ask:'q',given:'walker',want:'commuter',result:'wrong',slips:[]},{id:'a3',item:'although',kind:'gap',ask:'q',given:'no idea',want:'although',result:'wrong',slips:[]}])`);
+  await expect(page.locator('#cb')).toContainText('You translate.'); await expect(page.locator('#cb')).toContainText('New to you (1)');
+  await page.locator('.opts1 button', {hasText: 'bad'}).first().click(); await expect(page.locator('#cb')).toContainText('Not yet.');
+  await expect.poll(async () => (await inbox(request)).flatMap(d => d.diagnoses || []).map(x => `${x.id} ${x.cause}`).sort()).toEqual(['a1 spanish', 'a2 spanish', 'a3 new']);
+});
+
+test('the coach looks at his memory, saves what it has to save, and nothing gets in as code', async ({page, request}) => {
+  await page.click('.chip.coach'); await expect(page.locator('#cl')).toContainText('You failed it twice.');
+  await page.fill('#ct', 'I am agree with you'); await page.click('#cf .go');
+  await expect(page.locator('.msg.him').last()).toContainText('You failed scarce <img src=x> once.'); expect(await page.locator('.msg img').count()).toBe(0);
+  await expect(page.locator('.msg.him').last()).toContainText('On your list: to be over the moon'); await expect(page.locator('.pencil')).toContainText('I agree');
+  await page.click('.act'); await expect.poll(async () => (await inbox(request)).find(d => d.chat)).toMatchObject({wanted: ['to be over the moon'], written: [{text: 'I am agree with you', errors: [{right: 'I agree'}]}]});
+  expect(await look(page, 'R.title')).toBe('Hard ones');
+});
+
+test('when the coach cannot answer, the message is not lost', async ({page, request}) => {
+  await request.get('/mode?is=down'); await page.click('.chip.coach'); await page.fill('#ct', 'Hello there'); await page.click('#cf .go');
+  await expect(page.locator('.err')).toContainText('It is not your limit'); await expect(page.locator('#ct')).toHaveValue('Hello there');
+});
+
+// ---------- the session and the notes ----------
+test('a session with one section of his notes only asks that section', async ({page}) => {
+  await page.click('[data-tab=practise]'); await page.click('[data-src=notes]'); await page.locator('summary', {hasText: 'C1 notebook'}).click(); await page.click('[data-sh=phrasal]');
+  await expect(page.locator('.shelf')).toContainText('1 section chosen');
+  for (const k of ['grammar', 'listening']) await page.click(`[data-sk=${k}]`);
+  await page.click('[data-min="10"]'); await page.click('#b1'); await expect(page.locator('.path li')).not.toHaveCount(0);
+  await page.locator('[data-step="0"]').click();
+  expect(new Set(await look(page, 'R.steps.map(s=>s.r.topic)'))).toEqual(new Set(['phrasal verbs']));
+  await look(page, "void(R.answers.push({item:'to run out of',of:'to run out of',result:'right',mode:'recall'}),finish())"); await saved(page);
+  await page.click('#again'); await expect(page.locator('.path .done')).toContainText('1 of 1 right');
+});
+
+test('every skill of a session starts, and it can be mixed', async ({page}) => {
+  await page.click('[data-tab=practise]'); await page.click('[data-mix]'); await page.click('[data-min="60"]'); await page.click('#b1');
+  const n = await page.locator('[data-step]').count(); expect(n).toBeGreaterThan(6);
+  for (let i = 0; i < n; i++) { await look(page, "outside(),home(null,'','session')"); await page.locator(`[data-step="${i}"]`).click(); await expect.poll(() => look(page, '!!R')).toBe(true); expect(await look(page, 'flow.i')).toBe(i); }
+});
+
+test('a text made with his words is checked by a second reader', async ({page, request}) => {
+  await look(page, "spec={...SPEC0,skills:['reading'],src:'notes',shelves:['green','phrasal'],min:10},newSession(spec)"); await page.locator('[data-step="0"]').click();
+  await expect(page.locator('article h2')).toHaveText('My text'); expect((await (await request.get('/calls')).json()).length).toBe(2);
+  await page.locator('[data-q="0"] label').first().click(); await page.fill('[data-q="1"] input', 'town'); await page.locator('[data-q="2"] label').first().click(); await page.click('#rq .go');
+  await expect(page.locator('.end h2')).toHaveText('2 of 3'); await expect(page.locator('#cb')).toContainText('You read too fast'); await page.click('#hm'); await expect(page.locator('.path .done')).toHaveCount(1);
+});
+
+test('his note opens in the section, without its code', async ({page}) => {
+  await page.click('[data-tab=practise]'); await page.click('[data-view=notes]'); await page.locator('summary', {hasText: 'C1 notebook'}).click(); await page.click('[data-shelf=phrasal]'); await page.click('#s2');
+  await expect(page.locator('.note')).toContainText('to have no more'); await expect(page.locator('.note')).not.toContainText('NOT THIS');
+});
+
+// ---------- the exam ----------
+test('the full exam says nothing about the marks until the end', async ({page, request}) => {
+  await page.click('[data-tab=exam]'); await page.click('[data-go=full]'); await page.click('[data-full=l1]'); expect(await page.locator('#g2').count()).toBe(0); await listen(page);
+  await page.fill('[data-q="0"] input', 'brathwaite'); await page.click('#rq .go'); if (await page.locator('#ch:visible').count()) await page.click('#rq .go');
+  await expect(page.locator('.end')).toContainText('No marks yet'); await saved(page); await expect(page.locator('main')).not.toContainText('of 3');
+  expect((await inbox(request)).at(-1)).toMatchObject({round: expect.stringMatching(/^Full \S+ l1 one$/), exam: {right: 1, total: 3}, attempts: [{}, {}]});
+  await page.click('#n2'); await expect(page.locator('.path .done')).toHaveCount(1);
+  await page.reload(); await page.waitForFunction(() => window.T('listens.length') === 2); await look(page, "home(null,'','exam')"); await expect(page.locator('main')).toContainText('1 of 10 parts done');
+  await page.click('[data-go=full]'); await page.click('#fe'); await page.click('#wl1'); await expect(page.locator('main')).toContainText('Listening, part 1: 1 of 3');
+  await page.locator('summary').first().click(); await expect(page.locator('.sealed input').first()).toHaveValue('brathwaite'); await expect(page.locator('.sealed')).toContainText('27.50');
+});
+
+// ---------- limits and reminders ----------
+test('his own limit stops the questions, and it says so', async ({page, request}) => {
+  await look(page, "setup()"); await page.locator('summary', {hasText: 'daily limit'}).click(); await expect(page.locator('.tb')).toContainText('Detective'); await page.fill('#ln', '10'); await page.click('#lf .go');
+  await look(page, "store.set('used',{day:dayInCal(),m:{x:{ok:10,busy:0}},stops:[]})".replace('dayInCal()', 'gemini.usage().day')); await request.get('/mode?is=ok');
+  await look(page, "home(),start('learn')"); await expect(page.locator('main')).toContainText('your own limit'); expect(await (await request.get('/calls')).json()).toEqual([]);
+});
+
+test('a reminder arrives and shows its text', async ({page, context, request}) => {
+  await context.grantPermissions(['notifications', 'microphone']);
+  await page.evaluate(() => { // the address comes from Google in real life: here it is invented
+    PushManager.prototype.getSubscription = async () => null;
+    PushManager.prototype.subscribe = async o => (window.keyLength = o.applicationServerKey.length, {endpoint: 'https://push.example/1', toJSON: () => ({endpoint: 'https://push.example/1', keys: {p256dh: 'p', auth: 'a'}}), unsubscribe: async () => true});
+  });
+  await page.click('#ryes'); await expect(page.locator('main')).toContainText('Reminders are on.');
+  expect(await page.evaluate(() => window.keyLength)).toBe(65); expect((await inbox(request)).at(-1).device).toMatchObject({sub: {endpoint: 'https://push.example/1'}});
+  const cdp = await context.newCDPSession(page); let id; cdp.on('ServiceWorker.workerRegistrationUpdated', e => { id = e.registrations.at(-1)?.registrationId || id; }); await cdp.send('ServiceWorker.enable'); await expect.poll(() => id).toBeTruthy();
+  await cdp.send('ServiceWorker.deliverPushMessage', {origin: 'http://127.0.0.1:8124', registrationId: id, data: '{"title":"Your task","body":"Four words","tag":"morning"}'});
+  await expect.poll(() => page.evaluate(async () => (await (await navigator.serviceWorker.ready).getNotifications()).map(n => `${n.title}: ${n.body}`))).toContain('Your task: Four words');
 });

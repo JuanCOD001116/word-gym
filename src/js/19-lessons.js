@@ -19,10 +19,10 @@ function lessonOf(o,text){ // checks what Gemini wrote and turns it into words a
 }
 async function explain(text,known){
   if(demo)return new Promise(r=>setTimeout(()=>r(sortSimilar(lessonOf(SAMPLE_LESSON,text))),900));
-  const L=lessonOf(await gem(teach.explain,`HIS TEXT: ${JSON.stringify(text.slice(0,300))}${known?`\nHe already has it in his notes with this meaning: "${known.meaning}". Explain exactly that meaning, as a ${known.type}, and use this same item: "${known.item}".`:''}`,EXPLAIN,.2,45000,ai,TEACH),text);
+  const L=lessonOf(await gem('teacher',teach.explain,`HIS TEXT: ${JSON.stringify(text.slice(0,300))}${known?`\nHe already has it in his notes with this meaning: "${known.meaning}". Explain exactly that meaning, as a ${known.type}, and use this same item: "${known.item}".`:''}`,EXPLAIN,{temperature:.2,ms:45000}),text);
   // a second reading: what is not surely right does not reach him
   const q=[];L.pieces.forEach(p=>{p.slips.forEach(m=>q.push([m,'MISTAKE',`wrong: "${m[0]}" right: "${m[1]}"`]));p.sim.filter(s=>s.same).forEach(s=>q.push([s,'SWAP',`"${p.r.example}" becomes "${s.gap?p.ex[0].s.replace(GAP,()=>s.gap):s.answer}"`]));p.ex.forEach(e=>q.push([e,'EXAMPLE',`target: "${p.r.item}" (${p.r.meaning}). "${fullOf(e)}"`]))});
-  if(q.length&&teach['explain-check'])try{const v=await gem(teach['explain-check'],q.map(([,k,s],i)=>`${i+1}. ${k}: ${s}`).join('\n'),arr({n:INT,why:TX,ok:BO}),0,24000,ai,[MODELS[2],MODELS[1]]);
+  if(q.length&&teach['explain-check'])try{const v=await gem('reviewer',teach['explain-check'],q.map(([,k,s],i)=>`${i+1}. ${k}: ${s}`).join('\n'),arr({n:INT,why:TX,ok:BO}),{ms:24000});
     const bad=new Set(v.filter(x=>x.ok===false).map(x=>q[x.n-1]?.[0]));for(const p of L.pieces){p.slips=p.slips.filter(m=>!bad.has(m));p.sim.forEach(s=>{if(bad.has(s))s.same=false});const good=p.ex.filter(e=>!bad.has(e));if(good.length){p.ex=good;p.r.example=fullOf(good[0])}}}catch{L.alone=true}
   return sortSimilar(L);
 }

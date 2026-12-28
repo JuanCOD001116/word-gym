@@ -11,9 +11,9 @@ function addBank(l){
 async function loadBank(){
   const get=(f,type='text')=>gh('00-System/'+f,{cache:'no-cache'}).then(r=>r[type]()).catch(e=>{if(e.status===404||!e.status)return null;throw e});
   const [b,s,snd,t,rules,ls,au,tr,pr]=await Promise.all([get('bank.jsonl'),get('seen.json','json'),get('bank-sounds.json','json'),get('readings.jsonl'),get('exercise-rules.md'),get('listenings.jsonl'),get('audio.json','json'),get('teacher-rules.md'),get('prompts.json','json')]);
-  listens=lines(ls||'');sound1=au||{};if(pr)prompts=pr;teach=Object.fromEntries((tr||'').split(/^## /m).slice(1).map(x=>{const i=x.indexOf('\n');return[x.slice(0,i).trim(),x.slice(i).trim()]}));
+  await loadAgents(get);listens=lines(ls||'');sound1=au||{};if(pr)prompts=pr;teach=Object.fromEntries((tr||'').split(/^## /m).slice(1).map(x=>{const i=x.indexOf('\n');return[x.slice(0,i).trim(),x.slice(i).trim()]}));
   bank={};guides={};bankV++;for(const l of lines(b||''))addBank(l);for(const d of later)bankOf(d);
-  seen={...(s||{}),...seen};sounds={...(snd||{}),...sounds};texts=lines(t||'');if(R===null&&document.body.classList.contains('home')&&$('#nav').hidden===false&&!$('dialog[open]')&&!$('#wi')?.value&&['listening','speaking','writing','weekly','ielts'].includes(tab))home(null,'');exRules=(rules||'').split('\n---\n').slice(1).join('\n---\n').trim();
+  seen={...(s||{}),...seen};sounds={...(snd||{}),...sounds};texts=lines(t||'');if(R===null&&document.body.classList.contains('home')&&$('#nav').hidden===false&&!$('dialog[open]')&&!$('#wi')?.value&&tab!=='words')home(null,'');exRules=(rules||'').split('\n---\n').slice(1).join('\n---\n').trim();
 }
 const info=r=>bank[norm(r.item)]||{}, GRAM=r=>['grammar','concept'].includes(r.type), exCache=new WeakMap();
 function exs(r){ // the bank, plus the sentence of his notes

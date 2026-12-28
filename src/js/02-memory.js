@@ -20,7 +20,7 @@ async function load(){
   const optional=async(f,def)=>{try{return await (await gh('00-System/'+f)).text()}catch(e){if(e.status!==404&&e.status)throw e;return def}};
   pend=lines(await optional('pending.jsonl',''));judged=lines(await optional('decided.jsonl',''));aiRules=(await optional('instant-check.md','')).split('\n---\n').slice(1).join('\n---\n').trim();
   kept=lines(await optional('sentences.jsonl',''));
-  bankReady=loadBank().catch(()=>{}); // in the background: the first screen does not wait for it
+  bankReady=loadBank().catch(e=>console.error(e)); // in the background: the first screen does not wait for it
   // rounds that GitHub has not added to the progress yet
   let wait=[]; try{wait=(await (await gh('00-System/app-inbox',{accept:'application/vnd.github+json'})).json()).filter(f=>f.name.endsWith('.json'))}catch(e){if(e.status!==404)throw e}
   const coming=await Promise.all(wait.map(f=>gh('00-System/app-inbox/'+f.name).then(r=>r.json()).catch(()=>null)));
@@ -33,7 +33,7 @@ function bankOf(d){
   for(const x of d.explain||[]){const b=bank[norm(x.item)]??={ex:[]};for(const k of ['form','use'])if(x[k]&&!b[k])b[k]=x[k];const id=y=>low(String(y.answer||y[0]));for(const k of ['slips','near'])if(x[k]?.length)b[k]=[...(b[k]||[]),...x[k].filter(y=>!(b[k]||[]).some(z=>id(z)===id(y)))].slice(0,6)}
 }
 function absorb(d){ // what a round changes, before GitHub adds it
-  for(const [k,v] of Object.entries(d.seen||{}))seen[k]=[d.date,v[0]]; if(d.bank||d.explain){later.push(d);bankOf(d)}
+  for(const [k,v] of Object.entries(d.seen||{}))seen[k]=[d.date,v[0]]; if(d.bank||d.explain||d.attempts||d.diagnoses){later.push(d);bankOf(d);attemptsOf(d)}
   for(const x of d.learned||[])if(!find(x.item))rows.push({...x,project:'english',level:0,next:d.date,history:[]});
   for(const x of d.wake||[]){const i=queue.findIndex(r=>norm(r.item)===norm(x));if(i>=0)rows.push({...queue.splice(i,1)[0],level:0,next:d.date,history:[]})}
   for(const x of d.explain||[]){const q=find(x.item);if(q){for(const a of x.also||[])if(!(q.also||[]).some(y=>norm(y.answer)===norm(a.answer)))q.also=[...(q.also||[]),a];for(const k of ['parts','collocations','watch_out'])if(x[k]&&!q[k])q[k]=x[k]}}
@@ -42,7 +42,7 @@ function absorb(d){ // what a round changes, before GitHub adds it
   for(const x of [d.exam||[]].flat())marks.push({date:d.date,skill:x.skill||'reading',correct:x.right,total:x.total,band:x.band,topic:'app: '+d.round}); if(d.answers?.length)marks.push({date:d.date,skill:'vocabulary',correct:d.answers.filter(a=>a.result==='right').length,total:d.answers.length,topic:'app: '+d.round});
   for(const x of d.also||[]){const r=find(x.item);if(r&&!(r.also||[]).some(a=>norm(a.answer)===norm(x.also.answer)))r.also=[...(r.also||[]),x.also]}
   for(const p of d.pending||[])if(!pend.some(x=>x.id===p.id)&&!judged.some(x=>x.id===p.id))pend.push({...p,date:d.date});
-  for(const a of d.answers||[])apply(a,d.date); addWork(d); if(d.round&&(d.answers?.length||d.sentences||d.pending?.length||d.exam||d.explain?.length))finished(d.date,d.round);
+  for(const a of d.answers||[])apply(a,d.date); addWork(d); if(d.round&&(d.answers?.length||d.sentences||d.pending?.length||d.exam||d.explain?.length||d.chat))finished(d.date,d.round);
 }
 function apply(a,date){ // same rules as progress.py, only to show the right thing until GitHub updates
   let r=rows.find(x=>norm(x.item)===norm(a.item));
@@ -70,5 +70,5 @@ async function push(){ // sends every round that is still on this device
     unsaved=unsaved.filter(x=>x!==u); store.set('unsaved',unsaved);
   }
 }
-function keep(data){if(demo)return;if(Object.keys(seenOut).length){data.seen={...data.seen,...seenOut};seenOut={};store.del('seenOut')}const n=new Date().toISOString().replace(/\D/g,'').slice(0,17)+'-'+Math.random().toString(36).slice(2,6);unsaved.push({name:n+'.json',data});store.set('unsaved',unsaved)}
+function keep(data){if(demo)return;if(ai&&gemini.asked())data.usage=usageNow();if(Object.keys(seenOut).length){data.seen={...data.seen,...seenOut};seenOut={};store.del('seenOut')}const n=new Date().toISOString().replace(/\D/g,'').slice(0,17)+'-'+Math.random().toString(36).slice(2,6);unsaved.push({name:n+'.json',data});store.set('unsaved',unsaved)}
 

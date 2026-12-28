@@ -1,0 +1,63 @@
+// The exam of the agent, with the real Gemini and the real instructions of the vault.
+//   GEMINI_API_KEY=... VAULT=../obsidian-estudio node evals/run.mjs
+// A model never answers twice the same, so it passes with 80% of the points, not with all.
+import {readFileSync, appendFileSync} from 'node:fs';
+import {GeminiClient} from '../src/agent/gemini.mjs';
+import {Team} from '../src/agent/coach.mjs';
+
+const PASS = .8, PAUSE = 4500;
+const vault = process.env.VAULT || '..', read = f => readFileSync(`${vault}/00-System/${f}`, 'utf8');
+const lines = f => read(f).split('\n').filter(Boolean).map(l => JSON.parse(l));
+const cases = JSON.parse(readFileSync(new URL('cases.json', import.meta.url)));
+const contract = JSON.parse(read('agent/contract.json')), config = JSON.parse(read('agent/config.json')), text = read('agent/coach.md');
+// An invented student, so the exam is always the same
+const profile = {date: '2027-01-10', causes: [{name: 'spanish', times: 5}], rules_he_fails: [{name: 'clause after a preposition', times: 3}], hard_items: [{item: 'although', meaning: 'despite the fact that', fails: 4}], writing_mistakes: [{rule: 'capital I', times: 4, wrong: 'i went', right: 'I went'}], skills: {}, about_him: ['He studies engineering in Medellín'], last_attempts: []};
+const words = lines('bank.jsonl').filter(b => b.item).slice(0, 40).map(b => ({item: b.item, meaning: b.use || b.item, topic: 'connectors', history: [['2027-01-08', 'wrong']]}));
+words.push({item: 'although', meaning: 'despite the fact that; followed by subject + verb', topic: 'connectors', history: [['2027-01-08', 'wrong'], ['2027-01-09', 'wrong']]});
+const attempts = [{id: '1', item: 'although', kind: 'gap', ask: '____ the rain, we went out.', given: 'although', want: 'despite', date: '2027-01-08'}, {id: '2', item: 'although', kind: 'turn', ask: 'He is rich, but he is not happy.', given: 'Although he is rich, but he is not happy.', want: 'Although he is rich, he is not happy.', date: '2027-01-09'}];
+const memory = {words: () => words, find: i => words.find(w => w.item.toLowerCase() === i.toLowerCase().trim()), stateOf: () => 'hard', infoOf: () => ({}), attempts: () => attempts, writingRules: () => profile.writing_mistakes, exercisesOf: () => [], skill: async n => readFileSync(`${vault}/.agents/skills/${n}/SKILL.md`, 'utf8'), topics: () => ['connectors', 'conditionals and wishes'], today: () => '2027-01-10'};
+const o = {}, store = {get: (k, d) => o[k] ?? d, set: (k, v) => { o[k] = v; }};
+const team = new Team({client: new GeminiClient({key: () => process.env.GEMINI_API_KEY, models: config.models.fast, base: 'https://generativelanguage.googleapis.com', store}), memory, book: () => ({text, contract, config, profile}), kinds: ['verb form', 'word order', 'preposition', 'article', 'word choice', 'punctuation', 'capital letter']});
+const wait = ms => new Promise(r => setTimeout(r, ms)), has = (s, re) => new RegExp(re, 'i').test(s);
+
+const table = []; let points = 0, max = 0;
+const check = (list) => list.filter(([, ok]) => { max++; points += !!ok; return !ok; }).map(([name]) => name);
+async function run(kind, name, job) {
+  const t = Date.now(); let bad, note;
+  try { [bad, note] = await job(); } catch (e) { bad = check([[`error ${e.status || ''} ${e.message}`, false]]); note = ''; }
+  table.push(`| ${bad.length ? '❌' : '✅'} | ${kind} | ${name} | ${((Date.now() - t) / 1000).toFixed(1)} s | ${bad.join('; ') || ''} | ${note.replace(/[|\n]/g, ' ').slice(0, 420)} |`); console.log(table.at(-1)); await wait(PAUSE);
+}
+
+for (let i = 0; i < cases.diagnosis.length; i += 4) {
+  const part = cases.diagnosis.slice(i, i + 4); let res, fail = '';
+  try { res = await team.investigate(part.map((c, n) => ({id: `d${i + n}`, ...c.attempt}))); } catch (e) { fail = `${e.status} ${e.message}`; }
+  await wait(PAUSE);
+  for (const [n, c] of part.entries()) await run('why', c.name, async () => {
+    const x = res?.items.find(x => x.id === `d${i + n}`); if (!x) return [check([[`no answer ${fail}`, false]]), ''];
+    return [check([[`cause ${x.cause}`, c.causes.includes(x.cause)], ['the why does not explain it', has(`${x.why} ${x.rule}`, c.why)], ['no trick', x.trick.length > 10], ['no question to check', x.check]]), `${x.label}. ${x.why} · ${x.trick} · ${x.check ? `${x.check.sentence} [${x.check.answer} / ${x.check.wrong.join(' / ')}]` : ''}`];
+  });
+  if (res?.pattern) console.log('  pattern:', JSON.stringify(res.pattern), JSON.stringify(res.next));
+}
+for (const c of cases.chat) await run('chat', c.name, async () => {
+  const a = await team.chat([{role: 'user', text: c.say}]), types = a.effects.map(e => e.type), list = [['too long', a.text.split(/\s+/).length <= (c.maxWords || 170)]];
+  if (c.tools) list.push([`did not look (${a.used})`, c.tools.some(t => a.used.includes(t))]);
+  if (c.notTools) list.push([`used ${a.used}`, !c.notTools.some(t => a.used.includes(t))]);
+  if (c.effect) list.push([`did not save it (${types})`, types.includes(c.effect)]);
+  if (c.right) list.push(['the correction is not saved', a.effects.some(e => e.type === 'writing' && e.errors.some(x => has(x.right, c.right)))]);
+  if (c.quiet) list.push(['it corrects what is right', !a.effects.some(e => e.type === 'writing' && e.errors.length)]);
+  if (c.text) list.push(['the text does not say it', has(a.text, c.text)]);
+  if (c.not) list.push(['it says what it should not', !has(a.text, c.not)]);
+  if (c.notText) list.push(['it corrects what is right', !a.text.includes(c.notText)]);
+  return [check(list), `(${a.used.join(', ')}) ${a.text}`];
+});
+const rules = read('instant-check.md').split('\n---\n').slice(1).join('\n---\n').trim(), CHECK = {type: 'OBJECT', properties: {valid: {type: 'BOOLEAN'}, fits: {type: 'BOOLEAN'}, form: {type: 'STRING'}, base: {type: 'STRING'}, cefr: {type: 'STRING', enum: ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']}, note: {type: 'STRING'}}, required: ['valid', 'fits', 'form', 'base', 'cefr', 'note']};
+for (const c of cases.corrector) await run('check', c.name, async () => {
+  const v = await team.ask('corrector', {system: rules, input: `TARGET: "${c.item}" (word). MEANING: "${c.meaning}".\nSENTENCE: "${c.sentence}"\nHIS ANSWER: ${JSON.stringify(c.typed)}`, schema: CHECK, ms: 14_000});
+  return [check(['valid', 'fits'].filter(k => k in c && !c.either?.includes(k)).map(k => [`${k} is ${v[k]}`, v[k] === c[k]])), `${v.valid ? 'valid' : 'not valid'}, ${v.fits ? 'fits' : 'does not fit'}. ${v.note}`];
+});
+for (const c of cases.reader) await run('text', c.name, async () => { const t = await team.composeText({targets: c.targets, level: c.level, id: 'x'}); return [check([['uses few targets', t.used.length >= 3], ['few questions', t.q.length >= 3]]), `${t.title}: ${t.text[0].slice(0, 200)} · ${t.q.length} questions · used ${t.used.join(', ')}`]; });
+
+const share = points / max, result = `**${points} of ${max} points (${Math.round(share * 100)}%).** ${share >= PASS ? 'The agent passes.' : `It needs ${PASS * 100}%.`} Questions asked: ${team.client.asked()}.`;
+console.log('\n' + result);
+if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## The exam of the agent\n\n${result}\n\n| | Job | Case | Time | Problem | Answer |\n| :-- | :-- | :-- | --: | :-- | :-- |\n${table.join('\n')}\n`);
+process.exit(share >= PASS ? 0 : 1);
