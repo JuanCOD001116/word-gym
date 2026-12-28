@@ -108,7 +108,14 @@ export async function loadMemory() {
   state.decidedAnswers = await readLines('decided.jsonl');
   state.checkRules = instructionsOf(await readText('instant-check.md'));
   state.sentences = await readLines('sentences.jsonl');
-  state.bankReady = loadMaterial().catch(noteError); // the first screen does not wait for it
+  state.isMaterialHere = false;
+  // the first screen does not wait for it, and if something fails, he studies with the rest
+  state.bankReady = loadMaterial()
+    .catch(noteError)
+    .then(() => {
+      state.isMaterialHere = true;
+      whenLoaded();
+    });
   await applyNewRounds();
   if (!state.isOffline) localStore.set('syncedAt', Date.now());
 }
@@ -188,5 +195,4 @@ async function loadCoach() {
 
 async function loadMaterial() {
   await Promise.all([loadBank(), loadExamMaterial(), loadCoach(), loadStory()]);
-  whenLoaded();
 }

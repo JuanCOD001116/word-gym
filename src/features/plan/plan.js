@@ -44,7 +44,9 @@ function taskView({ name, done, total }) {
   const isDone = done >= total;
   return html`<li class="${isDone ? 'done' : ''}">
     <span class="dot">${icon(isDone ? 'check' : picture)}</span
-    ><button ${where}><b>${label}</b><small>${done} of ${total} ${unit}</small></button>
+    ><button ${where}>
+      <b>${label}</b><small>${done} of ${total} ${total === 1 ? unit.slice(0, -1) : unit}</small>
+    </button>
   </li>`;
 }
 

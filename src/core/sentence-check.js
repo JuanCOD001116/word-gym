@@ -286,7 +286,7 @@ export const isSameWord = (typed, want, word) => {
   );
 };
 
-const IRREGULAR_PAST = {
+export const IRREGULAR_PAST = {
   get: 'got',
   cut: 'cut',
   make: 'made',

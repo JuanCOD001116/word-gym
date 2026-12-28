@@ -80,7 +80,15 @@ function boxNode(missions) {
   return nodeView({ ...base, title: "Today's box", text, look: 'shut' });
 }
 
+/** The missions come from everything that he has done. Showing them before it is here would change them in front of him. */
+const waitingView = () =>
+  html`<p class="soft" role="status">Choosing your missions…</p>
+    <ol class="path missions" aria-hidden="true">
+      ${'<li class="wait"><span class="dot"></span><div></div></li>'.repeat(3)}
+    </ol>`;
+
 export function pathView(steps) {
+  if (!state.isMaterialHere) return waitingView();
   const missions = missionsOf(steps);
   const more = steps.filter((step) => !step.isMission);
   const now = steps.find((step) => !step.done);

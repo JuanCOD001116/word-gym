@@ -267,3 +267,9 @@
     animation: none;
   }
 }
+
+.path .wait div {
+  height: 64px;
+  border-radius: 16px;
+  background: var(--card);
+}

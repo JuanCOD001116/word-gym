@@ -109,6 +109,7 @@ function sampleDays() {
 export function loadDemo() {
   Object.assign(state, {
     isDemo: true,
+    isMaterialHere: true,
     ...sampleWords(),
     savedWords: ['You gotta face up'],
     pronunciations: structuredClone(pronunciations),

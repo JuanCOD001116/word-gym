@@ -1,10 +1,10 @@
 // The words of the text: his own ones are marked, and any other can be heard and saved with one touch.
-import { gapOf } from '../../core/exercises.js';
+import { findItem } from '../../core/find-item.js';
 import { isGrammar } from '../../core/word-state.js';
 import { today } from '../../lib/dates.js';
 import { $ } from '../../lib/dom.js';
 import { html } from '../../lib/html.js';
-import { escapeHtml, lower } from '../../lib/text.js';
+import { escapeHtml, lower, plain } from '../../lib/text.js';
 import { queueRound, saveAndReport } from '../../services/outbox.js';
 import { findWord } from '../../store/answers.js';
 import { state } from '../../store/state.js';
@@ -17,11 +17,10 @@ const MOST_MARKS = 3; // in one paragraph: more would be a wall of colour
 export function hisWordsIn(text) {
   const found = [];
   for (const word of [...state.words, ...state.waitingWords]) {
-    if (isGrammar(word) || word.item.length < 5) continue;
-    const gap = gapOf({ item: word.item, type: word.type, example: text });
-    if (!gap) continue;
-    const start = gap.before.length;
-    const end = start + gap.answer.length;
+    if (isGrammar(word) || !plain(word) || word.item.length < 5) continue;
+    const place = findItem(word, text);
+    if (!place) continue;
+    const { start, end } = place;
     if (!found.some((other) => start < other.end && end > other.start)) found.push({ item: word.item, start, end });
   }
   return found

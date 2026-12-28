@@ -28,7 +28,7 @@ const SCENES = {
 
 const beam = (x, y, colour) =>
   html`<g class="beam" style="transform-origin:${x}px ${y}px">
-    <path d="M${x} ${y}L${x - 290} ${y - 30}v70z" fill="${colour}" opacity=".16" />
+    <path d="M${x} ${y}L${x - 350} ${y - 38}v88z" fill="${colour}" opacity=".16" />
   </g>`;
 
 const lampAt = (x, y) =>

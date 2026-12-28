@@ -6,7 +6,7 @@ A web app to learn English for the IELTS: spaced repetition, listening, speaking
 
 **[Try the demo](https://juancod001116.github.io/word-gym/)**: press "Try the demo". It needs no key and saves nothing.
 
-![Four screens: the path of the day, the plan until the exam, what to train next, and an exercise](docs/screens.png)
+![Four screens: the three missions of the day, the plan until the exam, what to train next, and a chapter of the story](docs/screens.png)
 
 **This repository has no personal data.** The study memory is in another repository, which is private.
 

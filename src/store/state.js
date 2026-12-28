@@ -34,6 +34,7 @@ export const state = {
   bankVersion: 0,
   lexicon: null, // every word he has met, made the first time it is needed
   bankReady: Promise.resolve(),
+  isMaterialHere: false, // before it, nobody can say what he needs most
   guides: {},
   readings: [],
   listenings: [],

@@ -122,7 +122,7 @@ export function todayTab({ streak }) {
         </div>
       </div>
     </section>
-    ${state.isDemo ? '<p class="soft small">Demo with sample words. Nothing is saved.</p>' : ''}${planCard()}${coachCard()}${pausedCards()}${decisionNews()}${
+    ${state.isDemo ? '<p class="soft small">Demo with sample words. Nothing is saved.</p>' : ''}${planCard()}${pausedCards()}${decisionNews()}${
       currentSession()
         ? html`<section class="pause">
             <p>
@@ -134,9 +134,9 @@ export function todayTab({ streak }) {
             <button class="go" data-go="session" style="margin-top:12px">Continue</button>
           </section>`
         : ''
-    }${reminderCard()}
+    }
     <h2>Your three missions</h2>
-    ${dayOptionsView()}${pathView(steps)}
+    ${dayOptionsView()}${pathView(steps)}${coachCard()}${reminderCard()}
     ${todayWords()}${
       state.isDemo
         ? ''
