@@ -35,3 +35,8 @@ select{font:inherit;color:inherit;min-height:50px;border:2px solid var(--line);b
 .well{color:var(--green)}
 .opts button:not([data-n])::before{display:none}
 .plan .big{font-size:19px;font-weight:800}
+.weak1{display:flex;align-items:center;gap:12px;margin:14px 0;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--card)}.weak1>svg{flex:none;width:30px;height:30px}.weak1>div{flex:1;min-width:0}.weak1 small{display:block;color:var(--soft)}.weak1 .go{flex:none;width:auto;margin:0;padding:12px 16px}
+.day1{margin:0 0 12px}.ten1{display:flex;align-items:center;gap:10px}.ten1 svg{width:26px;height:26px}
+.need summary span{display:flex;align-items:center;gap:10px}.need summary span svg,.ten1 svg,.weak1>svg{border-radius:8px}.need summary span svg{width:24px;height:24px}.need summary i{background:var(--go)}.need .wide1{margin-top:4px}
+.mini2{max-height:none}.text.mini2 p{margin:0}
+.flip1{position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:5;width:auto;background:var(--talk);color:var(--on-go);border-color:transparent;font-weight:700;box-shadow:0 6px 20px #0008}

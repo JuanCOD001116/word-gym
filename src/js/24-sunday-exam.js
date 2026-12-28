@@ -12,7 +12,7 @@ function weeklyTab(){
 }
 function sundayPart(k){
   if(k==='listening'||k==='talk'){const f=t=>k==='listening'?t.part===1:t.part>1, t=nextEar(f)||pick1(listens.filter(f));return t?listening(t,'sunday'):home('The listenings are not here yet. Try in a minute.','fb mid','weekly')}
-  if(k==='reading'){const l=texts.filter(t=>!readDone(t)), t=l.sort((a,b)=>Math.abs(a.band-7)-Math.abs(b.band-7))[0]||pick1(texts);return t?reading(t,'sunday'):home('The texts are not here yet. Try in a minute.','fb mid','weekly')}
+  if(k==='reading'){const t=nextText()||pick1(texts);return t?reading(t,'sunday'):home('The texts are not here yet. Try in a minute.','fb mid','weekly')}
   if(k==='language')return start('test','sunday');if(!ai&&!demo){setup();return}
   if(k==='writing')return desk('sunday');speaking('sunday');
 }

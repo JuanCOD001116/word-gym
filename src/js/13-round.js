@@ -1,11 +1,11 @@
 /* ---------- a round ---------- */
 let R=null;
 const lateDays=r=>Math.min(10,Math.max(0,(new Date(today())-new Date(r.next))/864e5));
-const weight1=r=>NEED[state(r)]*3+lateDays(r)*.2+(inFocus(r)?1.2:0), rank=a=>[...a].sort((x,y)=>weight1(y)-weight1(x));
+const weight1=r=>NEED[state(r)]*3+lateDays(r)*.2+(inFocus(r)?1.2:0)+topicNeed(r)*1.5, rank=a=>[...a].sort((x,y)=>weight1(y)-weight1(x));
 const due=()=>rows.filter(r=>r.next<=today()&&!held(r)), doneToday=r=>(r.history||[]).at(-1)?.[0]===today();
 const target1=()=>{const l=rows.flatMap(r=>r.history).filter(x=>x[0]>=plus(today(),-10)).map(x=>x[1]), a=l.length<20?.7:l.filter(x=>x==='right').length/l.length;return a>=.8?4:a<.5?2:3}; // the level of the new words follows his results
 function fresh(n,f=()=>true){ // new items: what is already waiting for today, then his own material and new material, near his level
-  const t=target1(), near=l=>l.map(r=>[Math.abs((LV.indexOf(r.cefr)+1||4)-t)+Math.random()*1.6,r]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]), q=[near(queue.filter(q=>q.source)),near(queue.filter(q=>!q.source))], two=q[0].concat(q[1]).map((_,i)=>[q[0][i],q[1][i]]).flat().filter(Boolean);
+  const t=target1(), near=l=>l.map(r=>[Math.abs((LV.indexOf(r.cefr)+1||4)-t)-topicNeed(r)+Math.random()*1.6,r]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]), q=[near(queue.filter(q=>q.source)),near(queue.filter(q=>!q.source))], two=q[0].concat(q[1]).map((_,i)=>[q[0][i],q[1][i]]).flat().filter(Boolean);
   const a=[...rows.filter(r=>!r.history.length&&!held(r)),...two].filter(f),out=[],c={};
   for(const cap of [2,99])for(const r of a){if(out.length>=n)break;if(out.includes(r)||(c[r.type]||0)>=cap)continue;out.push(r);c[r.type]=(c[r.type]||0)+1}
   return out;
@@ -13,24 +13,26 @@ function fresh(n,f=()=>true){ // new items: what is already waiting for today, t
 // Sentences to repair or to write from the audio. They train his writing and his ear, so any word is good for them.
 function sentences(n,kind,f=()=>true){
   const has=(r,k)=>ways(r).some(w=>w.kind===k), known=mix(rows.filter(r=>r.history.length&&!held(r))), know=[...known.filter(f),...mix([...rows,...queue].filter(f)),...known], more=mix([...rows,...queue]).slice(0,120), pool=[...know,...more], out=[], used=new Set(), hard=repair1()>=2.4;
+  if(kind!=='dictate')pool.sort((a,b)=>verbNeed(b)-verbNeed(a)); // first, the tenses that he fails
   for(let i=0;out.length<n&&i<pool.length*2;i++){const r=pool[i%pool.length], k=kind||(hard?(out.length%3===2?'fix':'verbs'):(out.length%3===2?'verbs':'fix'));if(used.has(r)||!has(r,k))continue;used.add(r);out.push({r,kinds:[k]})}
   return out;
 }
 async function start(mode,topic,push=0){
-  if(mode==='coach')return coachPage();
+  if(mode==='coach')return coachPage();if(mode==='ten'){if(R&&!R.page)return;if(R)outside();return ten()}
   if(!Object.keys(bank).length&&!demo){const el=$('#wait1')||document.createElement('p');el.id='wait1';el.className='soft';el.textContent='Getting your exercises…';app.prepend(el);await bankReady;el.remove()}
+  if(/^best:/.test(mode)){if(R&&!R.page)return;const [,a,m]=mode.split(':');return trainBest(a,+m||0)}
   if(R&&!R.page||mode==='fresh')return mode==='fresh'?freshRound():0;if(R)outside(); if(['ielts','listening','speaking','writing','weekly','practise','exam','words','progress','session','full','sounds','mistakes'].includes(mode)){scrollTo(0,0);return home(null,'',mode)}
   if(mode==='learn')return teachList(saved,'words');if(mode==='numbers')return numbers();if(mode==='hear'){await bankReady;const t=nextEar()||pick1(listens);return t?listening(t):home('The listenings are not here yet. Try in a minute.','fb mid')}
   if(/^talk-/.test(mode)||mode==='desk'){await bankReady;if(!prompts.part1.length)return home('The topics are not here yet. Try in a minute.','fb mid');return mode==='desk'?desk('para'):speaking(mode.slice(5))}
   let list=[],cards=[],more=[],title='',kinds=null,exam=false,head=null; const old=R;R={push,heat:0};
   const seen=rows.filter(r=>r.history.length&&!held(r)), lab=r=>(GRAM(r)&&r.type!=='concept'||r.type==='connector')&&exs(r).length>1;
-  if(mode==='today'){list=rank(due().filter(r=>r.history.length)).slice(0,8);const extra=mix(seen.filter(r=>r.next>today()&&!doneToday(r))).slice(0,1);cards=fresh(Math.max(2,9-list.length-extra.length));list=[...list,...extra];more=[...sentences(1),...(canSpeak?sentences(1,'dictate'):[])];title="Today's round"}
+  if(mode==='today'){list=rank(due().filter(r=>r.history.length)).slice(0,8);const extra=mix(seen.filter(r=>r.next>today()&&!doneToday(r))).slice(0,1);cards=fresh(Math.max(Agent.newOfTen(rows,today()),9-list.length-extra.length));list=[...list,...extra];more=[...sentences(1),...(canSpeak?sentences(1,'dictate'):[])];title="Today's round"}
   if(mode==='new'){cards=fresh(6);title='New words'}
   if(mode==='weak'){list=rank(seen.filter(r=>['not clear','struggling'].includes(state(r)))).slice(0,12);title='Hard ones'}
   if(mode==='listen'){list=mix(rank(seen.filter(typable)).slice(0,24)).slice(0,5);kinds=['listen'];more=canSpeak?sentences(5,'dictate'):[];title='Listen and write'}
   if(mode==='write'){more=sentences(8);title='Repair shop'}
   if(mode==='lab'){list=rank(seen.filter(lab)).slice(0,7);cards=fresh(Math.max(2,10-list.length),lab);kinds=['order','turn','pick','why','gap','verbs','use'];title='Grammar lab'}
-  if(mode==='set'){const {f,n=10}=topic;kinds=topic.kinds||null;list=mix(rank(seen.filter(f)).slice(0,Math.ceil(n*1.6))).slice(0,n);cards=fresh(Math.max(Math.min(3,n),n-list.length),f);if(list.length+cards.length<4&&!topic.more)list=seen.filter(f);more=(topic.more||[]).flatMap(k=>sentences(k.n,k.kind,f));title=topic.title}
+  if(mode==='set'){const {f,n=10}=topic;kinds=topic.kinds||null;list=mix(rank(seen.filter(f)).slice(0,Math.ceil(n*1.6))).slice(0,n);if(topic.news)list=list.slice(0,n-topic.news);cards=fresh(Math.max(Math.min(3,n),n-list.length),f);if(list.length+cards.length<4&&!topic.more)list=seen.filter(f);more=(topic.more||[]).flatMap(k=>sentences(k.n,k.kind,f));title=topic.title}
   if(mode==='test'){list=mix(rank(seen.filter(r=>exs(r).length>1)).slice(0,30)).slice(0,12);exam=true;title=topic==='sunday'?'Sunday language':'No-help test'}
   if(mode==='check'){list=mix(queue).slice(0,12);title='What do I know?'}
   if(mode==='topic'){const f=r=>slug(r.topic||'other')===topic;list=rank(seen.filter(f)).slice(0,8);cards=fresh(Math.max(2,10-list.length),f);title=[...rows,...queue].find(f)?.topic||'Topic';title=cap(title)}
@@ -142,7 +144,7 @@ function show(){
       const b=best(given,q.kind==='verbs'?wants(x):[want0],r.item.slice(0,60),false);
       if(b.odd.length&&!a.dataset.w)return warn(a,'Some words are missing or different. Keep the same words, and change only the form of the verbs, the spelling, the capitals and the punctuation. Then check again.');
       a.disabled=true;$('#bt').hidden=true;if($('#ch'))$('#ch').remove();const er=b.er.filter(e=>e.wrong!==e.right), n=todo.length;
-      result(q,er.length?'wrong':helped?'unsure':'right',{given,want:b.want,whole:1,helped,why:x.why,task:'Write the sentence with the right verbs, spelling, capitals and punctuation.',hisFull:given,wantFull:b.want,score:er.length?`${Math.max(0,n-new Set(er.map(e=>e.kind==='verb tense'?'v'+e.v:e.kind+e.rule)).size)} of ${n} repaired`:'',form:{text:given,errors:er.map(({v,...e})=>e)}})};return;
+      result(q,er.length?'wrong':helped?'unsure':'right',{given,want:b.want,whole:1,helped,why:x.why,task:'Write the sentence with the right verbs, spelling, capitals and punctuation.',hisFull:given,wantFull:b.want,score:er.length?`${Math.max(0,n-new Set(er.map(e=>e.kind==='verb tense'?'v'+e.v:e.kind+e.rule)).size)} of ${n} repaired`:'',form:{text:given,errors:er.map(({v,...e})=>e)},lost:er.filter(e=>e.kind==='verb tense').map(e=>e.v)})};return;
   }
   if(q.kind==='dictate'){
     const want=fullOf(x), v=anyVoice(Math.random()+'');
@@ -216,8 +218,13 @@ const small=(t,s=t)=>lazy(small,t,[t,s],`<span class="mini">${soundOf(t,0)||soun
 const contrast=(r,skip)=>{const l=(r.also||[]).filter(a=>a.answer!==skip);return l.length?`<details><summary>Other ways to say it (${l.length})</summary><ul class="alts">${l.map(a=>`<li><b>${esc(a.answer)}</b>${lv(a.cefr)}${small(a.answer)}${esc(a.note)}</li>`).join('')}</ul></details>`:''};
 const slipList=er=>er.length?`<ul class="fix">${er.map(e=>`<li><s>${esc(e.wrong)}</s> <b>${esc(e.right)}</b>: ${esc(e.kind==='verb tense'?'verb':e.rule.replace(/^spelling: .*/,'spelling').replace(/^verb or word form.*/,'right word, but the sentence needs this form'))}</li>`).join('')}</ul>`:'';
 const about1=r=>`<div class="goal"><p><b>${esc(r.item)}</b>${lv(r.cefr)}</p>${GRAM(r)?'':sound(r.item,spoken(r))}<p>${esc(r.meaning)}</p>${lesson(r)}</div>`;
+/** What this answer says about a part of a skill: his ear, or each tense of the sentence. */
+function detOf(q,c,lost){
+  if(q.kind==='dictate')return[['listening','dictation',c!=='wrong']];if(q.kind==='listen')return[['listening','single words',c!=='wrong']];
+  if(q.kind==='verbs'&&q.ex)return[...q.ex.s.matchAll(VERB)].map((m,i)=>['sentences',tenseOf(m[1],m[2]),!lost.includes(i)]);
+}
 function result(q,c,o={}){
-  const {given='',want,helped,form,alt,picked}=o, r=q.r, fix=SENT(q), er=form?.errors||[], practice=R.practice, right=q.ex?fullOf(q.ex):'';
+  const lost=o.lost||[], {given='',want,helped,form,alt,picked}=o, r=q.r, fix=SENT(q), er=form?.errors||[], practice=R.practice, right=q.ex?fullOf(q.ex):'';
   const newId=()=>new Date().toISOString().replace(/\D/g,'')+'-'+Math.random().toString(36).slice(2,6);
   const waiting1=(tutor)=>({item:r.item,of:r.item,result:'wait',given,want,wait:1,pend:{id:newId(),at:new Date().toISOString(),item:r.item,typed:o.hisFull||given,gap:o.gap&&!o.wantFull?{before:o.gap.before,answer:o.gap.answer,after:o.gap.after}:null,then:null,...(o.wantFull?{want:o.wantFull,task:o.task||'',counts:!fix}:{}),...(tutor?{tutor:true,note:o.no||''}:{})}});
   const paused1=o.wait&&!q.again&&!practice&&!R.exam;
@@ -228,7 +235,7 @@ function result(q,c,o={}){
   const slip1=c!=='right'&&!paused1&&!works&&(c==='wrong'||er.length||alt)&&!practice, log=slip1?attemptOf(q,c,o,er,newId()):null; // his wrong answer, for the coach
   if(R.exam){ // no help and no answers until the end. Any mistake counts, as in the real one
     const ok=works||c==='right'||(c==='unsure'&&er.length&&er.every(e=>e.kind==='capital letter'));
-    R.answers.push({item:fix?right||want:r.item,of:r.item,result:ok?'right':'wrong',mode:MODE[q.kind],given,want,full:right,why:o.why,task:o.task,hisFull:o.hisFull,wantFull:o.wantFull,noAsk:o.noAsk,reasons:o.reasons,ask1:app.querySelector('.ask')?.textContent||'',...(fix?{fix:1}:{}),...(log&&!ok?{log}:{}),...(er.length&&!o.silent?{form}:{})});saw(q,ok?'right':'wrong');autosave(1);R.i++;return show();
+    R.answers.push({item:fix?right||want:r.item,of:r.item,result:ok?'right':'wrong',mode:MODE[q.kind],given,want,full:right,why:o.why,...(detOf(q,c,lost)?{det:detOf(q,c,lost)}:{}),task:o.task,hisFull:o.hisFull,wantFull:o.wantFull,noAsk:o.noAsk,reasons:o.reasons,ask1:app.querySelector('.ask')?.textContent||'',...(fix?{fix:1}:{}),...(log&&!ok?{log}:{}),...(er.length&&!o.silent?{form}:{})});saw(q,ok?'right':'wrong');autosave(1);R.i++;return show();
   }
   if(paused1){
     const w=waiting1();R.answers.push(w);plates.push('wait');R.steps.push(back1({goal:true,waits:w.pend.id}));
@@ -245,7 +252,7 @@ function result(q,c,o={}){
     R.steps.push(back1({goal:true,practice}));
   }else{
     const count=!practice&&(!q.again||(q.goal&&!q.counted));
-    if(count){const res=q.goal&&c==='wrong'?'unsure':c;R.answers.push({item:fix?o.own?given:right||want:r.item,of:r.item,result:res,mode:q.first||q.goal?'taught':MODE[q.kind],given,...(want?{want}:{}),...(fix?{fix:1}:{}),...(er.length&&!o.silent?{form}:{}),...(o.also?{also:{item:r.item,also:o.also}}:{}),full:right,why:o.why});plates.push(res)}
+    if(count){const res=q.goal&&c==='wrong'?'unsure':c;R.answers.push({item:fix?o.own?given:right||want:r.item,of:r.item,result:res,mode:q.first||q.goal?'taught':MODE[q.kind],given,...(want?{want}:{}),...(fix?{fix:1}:{}),...(er.length&&!o.silent?{form}:{}),...(o.also?{also:{item:r.item,also:o.also}}:{}),full:right,why:o.why,...(detOf(q,c,lost)?{det:detOf(q,c,lost)}:{})});plates.push(res)}
     if(R.mode!=='check'&&(c==='wrong'||(er.length&&!o.own)||(alt&&!works))&&(q.n||0)<3)R.steps.push(back1({n:(q.n||0)+1,was:given||undefined,practice,...(q.goal?{goal:true,counted:true}:{})}));
   }
   if(log){const last=R.answers.at(-1);if(last&&last.of===r.item&&!last.log&&!last.bonus&&!q.again)last.log=log;else R.answers.push({bonus:1,log})}
@@ -310,7 +317,7 @@ function result(q,c,o={}){
 // What is saved: words go to the vocabulary, and mistakes when writing go to his list of mistakes.
 function pack(date,round,minutes,all){
   const s=all.filter(a=>a.fix), written=all.filter(a=>a.form).map(a=>a.form);
-  return {date,round,minutes,answers:all.filter(a=>a.item&&!a.fix&&!a.wait).map(({item,result,mode})=>({item,result,mode})),...(written.length?{written}:{}),...(all.some(a=>a.pend)?{pending:all.filter(a=>a.pend).map(a=>a.pend)}:{}),...(all.some(a=>a.log)?{attempts:all.filter(a=>a.log).map(a=>attemptOut(a.log)),diagnoses:all.filter(a=>a.log?.cause).map(a=>diagnosisOut(a.log))}:{}),...(all.some(a=>a.then)?{then:all.filter(a=>a.then).map(a=>a.then)}:{}),...(all.some(a=>a.learned)?{learned:all.filter(a=>a.learned).map(a=>a.learned)}:{}),...(all.some(a=>a.also)?{also:all.filter(a=>a.also).map(a=>a.also)}:{}),...(s.length?{sentences:{right:s.filter(a=>a.result==='right').length,total:s.length}}:{})};
+  return {date,round,minutes,answers:all.filter(a=>a.item&&!a.fix&&!a.wait).map(({item,result,mode})=>({item,result,mode})),...(written.length?{written}:{}),...(all.some(a=>a.pend)?{pending:all.filter(a=>a.pend).map(a=>a.pend)}:{}),...(all.some(a=>a.log)?{attempts:all.filter(a=>a.log).map(a=>attemptOut(a.log)),diagnoses:all.filter(a=>a.log?.cause).map(a=>diagnosisOut(a.log))}:{}),...(all.some(a=>a.then)?{then:all.filter(a=>a.then).map(a=>a.then)}:{}),...(all.some(a=>a.learned)?{learned:all.filter(a=>a.learned).map(a=>a.learned)}:{}),...(all.some(a=>a.also)?{also:all.filter(a=>a.also).map(a=>a.also)}:{}),...(all.some(a=>a.det)?{skills:all.filter(a=>a.det).reduce((D,a)=>{for(const [k,n,ok] of a.det)tally(D[k]??={},n,ok);return D},{})}:{}),...(s.length?{sentences:{right:s.filter(a=>a.result==='right').length,total:s.length}}:{})};
 }
 const when=d=>{const n=Math.round((new Date(d)-new Date(today()))/864e5);return n<=0?'today':n===1?'tomorrow':n<7?'on '+new Date(d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long'}):`in ${n} days`};
 async function finish(){

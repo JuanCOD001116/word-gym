@@ -41,6 +41,11 @@ export function createTools({memory, contract, skills}) {
       },
     },
     {
+      name: 'weak_points', description: 'What he needs most now, already calculated by the app: each area with how near his goal it is (100 is band 7, or 85% right), how many answers prove it, how many days ago, the share of his time that it gets, and its weakest parts. Use it when he asks what to practise, what his level is, what he is bad at, or when you plan a lesson.',
+      parameters: form({area: ONE(['listening', 'reading', 'writing', 'speaking', 'grammar', 'words', 'sentences', 'sounds'], 'only one area, if he names it')}, []),
+      run({area = ''}) { const l = memory.weakPoints(); return {areas: area ? l.filter(x => x.area === area) : l}; },
+    },
+    {
       name: 'count_mistakes', description: 'The exact count of his mistakes when he writes: capitals, punctuation, spelling, verbs, articles... by kind, by rule and by exercise, with what he wrote. ALWAYS use it when he asks how many, how often, which are the most common, or about his mistakes in an exercise. "Find the mistake", "correct the sentence" and "repair" are the exercise "Fix the sentence".',
       parameters: form({days: {type: 'INTEGER', description: '1 for today or "now", 7 for this week, 30 for the month, 365 for everything. 7 if he does not say it'}, exercise: ONE(['Fix the sentence', 'Dictation', 'Fill the gap', 'Speaking', 'Writing desk', 'With your tutor'], 'only one exercise, if he names it'), kind: TEXT('only one kind, if he names it: capital, comma, spelling, verb...')}, []),
       run({days = 7, exercise = '', kind = ''}) { return memory.countMistakes({days: Math.max(1, days), exercise, kind}); },

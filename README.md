@@ -15,6 +15,7 @@ Live: https://juancod001116.github.io/word-gym/ ("Try the demo" works without an
 | `build.mjs` | Joins everything into `index.html`, which is what GitHub Pages serves |
 | `ipa/` | Pronunciation of 56,000 words from dictionaries. `ipa/more/` has 228,000 rare words, calculated with rules and shown with ≈ ([credits](ipa/CREDITS.md)) |
 | `tests/` | `unit/`: the agents alone. The rest, in a real browser with an invented memory and a pretend GitHub and Gemini |
+| `tools/weak-points.mjs` | The same weights, for the vault: GitHub runs it after each round |
 | `evals/` | The exam of the agents, with the real Gemini and cases with a known answer |
 
 ## The agents
@@ -36,6 +37,7 @@ flowchart LR
 | `diagnosis.mjs` | The question of the detective, and what is accepted as an answer |
 | `loop.mjs` | Think, use a tool, look, answer. With a maximum of steps. What the tools change is saved only if the whole turn went well |
 | `tools.mjs` | What the coach can look up and save. The arguments are always checked. Mistakes are counted here, by the code: the model only reads the number |
+| `mastery.mjs` | **What he needs most.** Arithmetic only: a mean with memory and doubt for each skill and each of its parts, the share of time and of questions that each one gets, and `tune`, which adjusts the model to his answers when there are enough. No AI writes these numbers: the coach only reads them |
 | `reader.mjs` | Texts made to measure, checked by a second reader |
 | `coach.mjs` | `Team`: what the screens use. In the chat, one agent answers and another corrects the message, at the same time |
 

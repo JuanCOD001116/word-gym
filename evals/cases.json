@@ -225,6 +225,24 @@
    ],
    "text": "(4|four)",
    "not": "third conditional"
+  },
+  {
+   "name": "plans a lesson from the calculated weights",
+   "say": "I finished ten questions. Look at my weak points, teach me the first one in a few lines and tell me what to do now.",
+   "tools": [
+    "weak_points"
+   ],
+   "text": "listening",
+   "not": "reading is your weakest|writing is your weakest"
+  },
+  {
+   "name": "does not invent a level that nobody has measured",
+   "say": "How good is my speaking? Give me a number.",
+   "tools": [
+    "weak_points"
+   ],
+   "text": "(measure|measured|test|no data|not enough|yet)",
+   "not": "band [4-9]|[1-9][0-9]?%"
   }
  ],
  "reader": [

@@ -16,7 +16,7 @@ async function load(){
   try{sounds=await (await gh('00-System/pronunciation.json')).json()}catch(e){if(e.status!==404&&e.status)throw e}
   try{const far=await (await gh(PAUSE)).json();if(far.at>paused.at){paused=far;store.set('paused',paused);store.set('pausedAt',far.at)}}catch(e){if(e.status&&e.status!==404)throw e}
   try{goal=await (await gh('00-System/goal.json')).json()}catch(e){if(e.status!==404&&e.status)throw e}
-  work={};did={};marks=[];try{for(const x of lines(await (await gh('00-System/sessions.jsonl')).text())){if(x.project==='english')marks.push({date:x.date,skill:x.skill,correct:x.correct,total:x.total,band:x.band,topic:x.topic||''});const w=work[x.date]??=[0,0,0];const n=(x.total||0)+(x.pending||0);w[0]+=n;w[1]+=x.minutes||0;w[2]+=kgOf(x.correct||0,n-(x.correct||0))+(x.total?0:(x.minutes||0)*10);finished(x.date,/^app: /.test(x.topic||'')?x.topic.slice(5):'tutor')}}catch(e){if(e.status!==404&&e.status)throw e}
+  work={};did={};marks=[];try{for(const x of lines(await (await gh('00-System/sessions.jsonl')).text())){if(x.project==='english')marks.push({date:x.date,skill:x.skill,correct:x.correct,total:x.total,band:x.band,topic:x.topic||'',skills:x.skills});const w=work[x.date]??=[0,0,0];const n=(x.total||0)+(x.pending||0);w[0]+=n;w[1]+=x.minutes||0;w[2]+=kgOf(x.correct||0,n-(x.correct||0))+(x.total?0:(x.minutes||0)*10);finished(x.date,/^app: /.test(x.topic||'')?x.topic.slice(5):'tutor')}}catch(e){if(e.status!==404&&e.status)throw e}
   const optional=async(f,def)=>{try{return await (await gh('00-System/'+f)).text()}catch(e){if(e.status!==404&&e.status)throw e;return def}};
   pend=lines(await optional('pending.jsonl',''));judged=lines(await optional('decided.jsonl',''));aiRules=(await optional('instant-check.md','')).split('\n---\n').slice(1).join('\n---\n').trim();
   kept=lines(await optional('sentences.jsonl',''));
@@ -40,8 +40,9 @@ function absorb(d){ // what a round changes, before GitHub adds it
   for(const x of d.explain||[]){const q=find(x.item);if(q){for(const a of x.also||[])if(!(q.also||[]).some(y=>norm(y.answer)===norm(a.answer)))q.also=[...(q.also||[]),a];for(const k of ['parts','collocations','watch_out'])if(x[k]&&!q[k])q[k]=x[k]}}
   for(const x of d.sentences_kept||[])kept=[...kept.filter(k=>low(k.text)!==low(x.text)),{...x,date:d.date}];
   if(d.unwanted)saved=saved.filter(w=>!d.unwanted.some(x=>low(tidy(x))===low(tidy(w)))); if(d.goal)goal=d.goal;
-  if(d.sentences?.total)marks.push({date:d.date,skill:'use of English',correct:d.sentences.right,total:d.sentences.total,topic:'app: capitals and punctuation'});
+  const before=marks.length;if(d.sentences?.total)marks.push({date:d.date,skill:'use of English',correct:d.sentences.right,total:d.sentences.total,topic:'app: capitals and punctuation'});
   for(const x of [d.exam||[]].flat())marks.push({date:d.date,skill:x.skill||'reading',correct:x.right,total:x.total,band:x.band,topic:'app: '+d.round}); if(d.answers?.length)marks.push({date:d.date,skill:'vocabulary',correct:d.answers.filter(a=>a.result==='right').length,total:d.answers.length,topic:'app: '+d.round});
+  if(d.skills){const first=marks[before];if(first)first.skills=d.skills;else marks.push({date:d.date,skill:'',topic:'app: '+d.round,skills:d.skills})} // how each part of a skill went
   for(const x of d.also||[]){const r=find(x.item);if(r&&!(r.also||[]).some(a=>norm(a.answer)===norm(x.also.answer)))r.also=[...(r.also||[]),x.also]}
   for(const p of d.pending||[])if(!pend.some(x=>x.id===p.id)&&!judged.some(x=>x.id===p.id))pend.push({...p,date:d.date});
   for(const a of d.answers||[])apply(a,d.date); addWork(d); if(d.round&&(d.answers?.length||d.sentences||d.pending?.length||d.exam||d.explain?.length||d.chat))finished(d.date,d.round);

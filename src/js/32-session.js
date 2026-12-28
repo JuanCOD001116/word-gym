@@ -1,6 +1,6 @@
 /* ---------- a session made by him: which skills, with which words, how hard and how long ----------
    It is all code. It costs no questions, except what each activity needs. */
-const SKILLS=[['words','cards','Words'],['grammar','branch','Grammar'],['sentences','wrench','Fix sentences'],['listening','ear','Listening'],['reading','book','Reading'],['speaking','chat','Speaking'],['writing','pen','Writing']];
+const SKILLS=[['words','cards','Words'],['grammar','branch','Grammar'],['sentences','wrench','Fix sentences'],['listening','ear','Listening'],['reading','book','Reading'],['speaking','chat','Speaking'],['writing','pen','Writing'],['sounds','sound','Pronunciation']];
 const SOURCES=[['all','Everything'],['notes','My notes'],['hard','Hard ones'],['new','New ones'],['saved','What I saved']], HOW=[[-1,'Easier'],[0,'My level'],[1,'Harder']], MINUTES=[10,20,30,45,60];
 const SPEC0={skills:['words','grammar','listening'],src:'all',shelves:[],push:0,min:20};
 let spec={...SPEC0,...store.get('spec',{})};
@@ -21,11 +21,17 @@ function planSession(s){
     sentences:()=>({k:'sentences',t:'Fix the sentences',m:4}),
     listening:n=>!canSpeak&&!listens.length?null:own&&has(typable)||n%2?(canSpeak?{k:'dictation',t:'Listen and write',m:5}:null):{k:'audio',t:'IELTS listening',m:6},
     reading:n=>own&&voice&&!allResting()&&has(()=>true)>2&&n%2===0?{k:'mytext',t:'A text with these words',m:7}:{k:'text',t:'IELTS reading',m:15},
-    speaking:n=>own&&has(typable)>1||n%2===0?{k:'talk',t:'Talk with these words',m:4}:{k:'talk-p2',t:'Two minutes, one topic',m:6},
+    speaking:n=>own&&has(typable)>1||n%2===0?{k:'talk',t:'Talk with these words',m:4}:{k:'talk-p2',t:'Speaking, your weakest part',m:6},
     writing:()=>({k:'desk',t:'One good paragraph',m:12}),
+    sounds:()=>canSpeak&&lab1.pairs.length?{k:'sounds',t:'Sounds, stress and linking',m:4}:null,
   };
+  if(!own){ // from everything: the time goes where he needs it
+    const M=weakMap().filter(x=>s.skills.includes(x.area)), top=Math.max(1,Math.round(s.min/25),s.skills.length<3?6:0), l=Agent.spread(M,s.min,(a,n)=>n>=(['reading','writing'].includes(a)?Math.max(1,s.min/30|0):top)?null:kinds[a](n));
+    return l.map((a,i)=>{const same=l.slice(0,i).filter(x=>x.k===a.k).length;return{...a,t:same?`${a.t}, round ${same+1}`:a.t,skill:a.area}});
+  }
+  const order=weakMap().map(x=>x.area), skills=[...s.skills].sort((a,b)=>order.indexOf(a)-order.indexOf(b));
   let left=s.min;for(let n=0;n<8&&left>0;n++){let more=false;
-    for(const k of s.skills){const a=kinds[k](n);if(!a||n&&a.m>left||n&&['reading','writing'].includes(k))continue;const same=L.filter(x=>x.k===a.k).length;L.push({...a,t:same?`${a.t}, round ${same+1}`:a.t,skill:k});left-=a.m;more=true;if(n&&left<=0)break}
+    for(const k of skills){const a=kinds[k](n);if(!a||n&&a.m>left||n&&['reading','writing'].includes(k))continue;const same=L.filter(x=>x.k===a.k).length;L.push({...a,t:same?`${a.t}, round ${same+1}`:a.t,skill:k});left-=a.m;more=true;if(n&&left<=0)break}
     if(!more)break}
   return L;
 }
@@ -70,11 +76,12 @@ function runStep(i){
   if(x.k==='sentences')return set('My session: sentences',()=>false,0,null,[{n:7}]);
   if(x.k==='dictation')return set('My session: listen and write',typable,5,['listen'],[{n:4,kind:'dictate'}]);
   if(x.k==='audio'){const t=nextEar()||pick1(listens);return t?listening(t,'session'):home('The listenings are not here yet. Try in a minute.','fb mid','session')}
-  if(x.k==='text'){const t=texts.filter(t=>!readDone(t)).sort((a,b)=>Math.abs(a.band-6.5-push1)-Math.abs(b.band-6.5-push1))[0]||pick1(texts);return t?reading(t,'session'):home('The texts are not here yet. Try in a minute.','fb mid','session')}
+  if(x.k==='text'){const t=nextText()||pick1(texts);return t?reading(t,'session'):home('The texts are not here yet. Try in a minute.','fb mid','session')}
+  if(x.k==='sounds')return trainBest('sounds');
   const pool=[...rows,...queue].filter(f);
   if(x.k==='mytext')return myText(mix(rank(pool.map(r=>({...r,next:r.next||today(),level:r.level||0,history:r.history||[]})))).slice(0,9),7+push1*.5);
   const some=mix(rank(pool.filter(r=>r.history?.length&&typable(r)))).slice(0,4), four=some.length>1?some:mix(pool.filter(typable)).slice(0,4);
-  if(x.k==='talk')return speaking('words','session',four); if(x.k==='talk-p2')return speaking('p2','session');
+  if(x.k==='talk')return speaking('words','session',four); if(x.k==='talk-p2')return speaking({'part 1':'p1','part 3':'p3'}[weakPart(areaOf('speaking'))?.sub]||'p2','session');
   if(x.k==='desk')return desk('para',null,'session',s.spec.src==='all'?[]:mix(pool.filter(r=>r.type!=='concept')).slice(0,5));
 }
 /** A part is finished: the session or the exam writes it down. */

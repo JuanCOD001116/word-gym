@@ -30,7 +30,7 @@ function resolve(q){ // chosen at the last moment, so it can follow how he is do
   if(q.kind){q.ex=q.x?exs(q.r).find(x=>x.id===q.x):null;if((!q.x||q.ex)&&!(q.kind==='use'&&(!ai||allResting()))){R.kinds.push(q.kind);return}delete q.kind;delete q.x}
   const g=Math.max(1,q.first?1:(q.kinds?.[0]==='fix'||q.kinds?.includes('verbs')&&!q.r.history?.length?Math.round(repair1()):grade(q.r))-(q.again?1:0)), L=R.kinds, want=q.kinds||(R.exam?['pick','gap','turn','verbs','why']:TESTS);
   const old=w=>{if(!w.x)return .5;const a=seen[w.x.id+':'+w.kind], b=seenAny(w.x.id);return(w.x.own?.9:0)+(w.x.id===q.not?5:0)+(a?2.5+(ago(a[0])<7?2:ago(a[0])<21?1:0):b?.7+(ago(b)<1?2:0):0)};
-  const score=w=>Math.abs(w.l-g)*1.1+(w.l>g+1?2:0)+old(w)+(L.at(-1)===w.kind?.8:0)+(L.at(-2)===w.kind?.4:0)+(['meaning','choose'].includes(w.kind)?.9:0)+(w.kind==='use'&&L.filter(k=>k==='use').length>1?9:0)+Math.random()*.9;
+  const score=w=>Math.abs(w.l-g)*1.1+(w.l>g+1?2:0)+old(w)+(L.at(-1)===w.kind?.8:0)+(L.at(-2)===w.kind?.4:0)+(['meaning','choose'].includes(w.kind)?.9:0)-(w.kind==='verbs'?exNeed(w.x):0)+(w.kind==='use'&&L.filter(k=>k==='use').length>1?9:0)+Math.random()*.9;
   const all=ways(q.r); let l=all.filter(w=>want.includes(w.kind)&&(!q.first||w.l<=2&&!['use','recall','listen'].includes(w.kind)));
   if(!l.length)l=all.filter(w=>TESTS.includes(w.kind)&&!(R.exam&&w.kind==='use'));if(!l.length)l=all;
   const w=l.map(w=>[score(w),w]).sort((a,b)=>a[0]-b[0])[0][1];

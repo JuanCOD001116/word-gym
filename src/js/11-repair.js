@@ -11,6 +11,16 @@ function typo(text){ // one slip that people really make: never another word tha
     const ok=t.filter(x=>x!==b&&!lexicon().has(x));if(ok.length){out.push([i,ok[Math.random()*Math.min(ok.length,3)|0]+end]);break}}
   return out[0]||null;
 }
+/** The name of a verb form, to know which tenses he fails: "had left" is the past perfect. */
+function tenseOf(base,right){
+  const v=low(right.split('/')[0]).replace(/n't\b/g,' not').replace(/^(not|never) /,'').replace(/ (not|never|already|just|always|still|also|you|i|he|she|it|we|they)(?= )/g,'').trim(), b=low(base).replace(/^(not|never) /,'').replace(/^to /,''), be=/^(is|are|am|was|were)\b/, part=/(ed|en|t|d|wn|ne|un|ung|ade|ept|ut)$/;
+  if(/^(would|could|should|might|must|may|can|ought to|need) have\b/.test(v))return'would / should have done';if(/^will have\b/.test(v))return'future perfect';if(/^will be .*ing$/.test(v))return'future continuous';
+  if(/ be \w+$/.test(' '+v)&&part.test(v)||/ (been|being) \w+$/.test(v)&&part.test(v)&&!/ing$/.test(v))return'passive';if(/^would\b/.test(v))return'would + verb';if(/^will\b/.test(v))return'future';if(/^(could|should|might|must|may|can)\b/.test(v))return'modals';
+  if(/^had\b/.test(v)&&v!=='had')return/ing$/.test(v)?'past perfect continuous':'past perfect';if(/^(has|have)\b./.test(v))return/ing$/.test(v)?'present perfect continuous':'present perfect';if(/^having\b/.test(v))return'-ing form';
+  if(be.test(v)&&/ used to$/.test(v))return'used to';if(be.test(v)&&/ \w+ing$/.test(v))return/^was|^were/.test(v)?'past continuous':'present continuous';if(be.test(v)&&/ \w/.test(v)&&part.test(v))return'passive';if(/^(did|do|does)\b./.test(v))return/^did/.test(v)?'past simple':'present simple';
+  if(/^to /.test(v))return'to + verb';if(/ing$/.test(v)&&!/ing$/.test(b))return'-ing form';if(v===b)return'base form';if(/^(is|are|am)$/.test(v)||/s$/.test(v)&&!/(ss|was)$/.test(v)&&v.startsWith(b.slice(0,2)))return'present simple';return'past simple';
+}
+const tensesOf=e=>e.k==='v'?[...e.s.matchAll(VERB)].map(m=>tenseOf(m[1],m[2])):[], exNeed=e=>Math.max(0,...tensesOf(e).map(t=>needOf('sentences',t))), verbNeed=r=>Math.max(0,...exs(r).filter(e=>e.k==='v').map(exNeed));
 const bareW=x=>low(x).replace(/[^a-z0-9]/g,'');
 function longer(s){ // I'd, haven't: every way to write them in full
   let l=[s.replace(/\bwon't\b/g,'will not').replace(/\bWon't\b/g,'Will not').replace(/\b(c|C)an't\b/g,'$1annot').replace(/\bcan not\b/g,'cannot').replace(/n't\b/g,' not').replace(/'ve\b/g,' have').replace(/'ll\b/g,' will').replace(/'re\b/g,' are').replace(/\bI'm\b/g,'I am')];

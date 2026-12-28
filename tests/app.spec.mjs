@@ -245,3 +245,35 @@ test('five minutes to plan an essay, and the drawings of Task 1', async ({page})
   await expect(page.locator('main')).toContainText('In my town, the bus is free.'); await saved(page);
   await look(page, "(outside(),desk('chart',{id:'x',title:'How tea is made',kind:'process',steps:['Pick it','Dry it']}),0)"); await expect(page.locator('.steps1 li')).toHaveCount(2); await expect(page.locator('.ask')).toContainText('The diagram shows how tea is made');
 });
+
+// ---------- weakest first ----------
+test('ten questions: every kind can be answered, and the round says how each part went', async ({page, request, context}) => {
+  await context.grantPermissions(['microphone']);
+  await look(page, "start('ten'),0"); await expect(page.locator('main')).toContainText('2 new things'); await page.click('#g1');
+  for (let i = 0; i < 10; i++) {
+    await expect(page.locator('#tq')).toBeVisible(); if (await page.locator('#kn').count()) await page.click('#kn');
+    await expect(page.locator('#tq .opts button, #tq #a, #tq #mic').first()).toBeVisible();
+    if (await page.locator('#wr').count()) await page.click('#wr');
+    if (await page.locator('#tq #a').count()) { await page.fill('#tq #a', 'I think it is a good idea because it helps people.'); await page.click('#f .go'); } else await page.locator('#tq .opts button').first().click();
+    await page.click('#next');
+  }
+  await expect(page.locator('.end h2')).toContainText(' of '); await saved(page); const d = (await inbox(request)).at(-1);
+  expect(d.round).toBe('Ten questions'); expect(Object.keys(d.skills).length).toBeGreaterThan(1); expect(d.exam.every(x => x.total > 0 || x.band > 0)).toBe(true); await expect(page.locator('.weak1')).toContainText('Next,');
+});
+for (const a of ['listening', 'reading', 'speaking', 'writing', 'sounds', 'sentences', 'grammar', 'words']) test(`the button of the weakest ${a} opens something`, async ({page}) => {
+  await look(page, `start('best:${a}')`); await expect.poll(() => look(page, "!!R&&(R.title||R.mode)")).toBeTruthy(); await expect(page.locator('main')).not.toContainText('nothing here yet');
+});
+test('the day changes with the time that he has, and it does not move while he trains', async ({page}) => {
+  const steps = () => page.locator('.path li').count(); await page.click('[data-day="15"]'); const few = await steps(); await page.click('[data-day="120"]'); expect(await steps()).toBeGreaterThan(few);
+  const names = await page.locator('.path b').allTextContents(); await look(page, "absorb({date:today(),round:'Listening one',minutes:4,answers:[],exam:{skill:'listening',right:1,total:3},skills:{listening:{'part 1':[1,3]}}}),home(null,'','today')");
+  expect(await page.locator('.path b').allTextContents()).toEqual(names);
+});
+test('he sees what is weakest and why, and a whole session starts with it', async ({page}) => {
+  await page.click('[data-tab=progress]'); await expect(page.locator('.need summary')).toHaveCount(8); await expect(page.locator('main')).toContainText('of your time');
+  await page.click('[data-tab=practise]'); await page.click('[data-allweak]'); await expect(page.locator('.path li').first()).toBeVisible(); await expect(page.locator('main')).toContainText('Your session');
+});
+test('a text of the real length: one button goes to the questions and comes back to the same line', async ({page}) => {
+  await look(page, "texts.push({id:'big',title:'Big',band:7,minutes:20,long:true,text:Array.from({length:7},()=>'A long paragraph about something. '.repeat(30)),q:[{t:'gap',s:'It is {long}.',why:''},{t:'tfn',s:'It is short.',a:'False',why:''}]}),reading(texts.at(-1))");
+  await page.evaluate(() => scrollTo(0, 400)); await expect(page.locator('#flip')).toHaveText('Questions'); await page.click('#flip'); await expect(page.locator('[data-q="0"] input')).toBeInViewport(); await page.waitForTimeout(100);
+  await expect(page.locator('#flip')).toHaveText('Back to the text'); await page.click('#flip'); await expect.poll(() => page.evaluate(() => scrollY)).toBe(400);
+});

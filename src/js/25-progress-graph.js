@@ -1,7 +1,7 @@
 /* ---------- his progress in the four skills, week by week, and the day of the exam ---------- */
 const FOUR1=[['listening','Listening'],['reading','Reading'],['writing','Writing'],['speaking','Speaking']];
 function weekly1(skill){ // one point for each week: the marks of the exam zone, or the band that somebody gave
-  const W={};for(const m of marks){if(m.skill!==skill||/Numbers and names|capitals/.test(m.topic||''))continue;const w=W[monday(m.date)]??={r:0,t:0,b:[]};if(m.band)w.b.push(m.band);else if(m.total>=5){w.r+=m.correct;w.t+=m.total}}
+  const W={};for(const m of marks){if(m.skill!==skill||/Numbers and names|capitals|Ten questions/.test(m.topic||''))continue;const w=W[monday(m.date)]??={r:0,t:0,b:[]};if(m.band)w.b.push(m.band);else if(m.total>=5){w.r+=m.correct;w.t+=m.total}}
   return Object.entries(W).map(([w,x])=>({w,v:x.b.length?x.b.reduce((a,b)=>a+b)/x.b.length:x.t?markOf(skill,x.r,x.t):null,n:x.b.length?`${x.b.length} ${x.b.length===1?'piece':'pieces'}`:`${x.r} of ${x.t} right`})).filter(x=>x.v).sort((a,b)=>a.w<b.w?-1:1);
 }
 function skillsHTML(){

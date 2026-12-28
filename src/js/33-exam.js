@@ -33,7 +33,7 @@ function fullTab(){
 function fullPart(k){
   const F=fullNow(), id=F.id||newFull(), usedT=new Set(Object.values(F.all).flatMap(P=>Object.values(P).map(x=>x.text)));flow={type:'full',k,id};
   if(k[0]==='l'){const part=+k[1], l=listens.filter(t=>t.part===part), t=l.filter(t=>!heardDone(t)&&!usedT.has(t.id)).sort((a,b)=>!sound1[a.id]-!sound1[b.id])[0]||l.filter(t=>!usedT.has(t.id))[0]||pick1(l);return t?listening(t,'full'):home('The listenings are not here yet. Try in a minute.','fb mid','full')}
-  if(k[0]==='r'){const want=[6.5,7,7.5][k[1]-1], l=texts.filter(t=>!t.mine), t=l.filter(t=>!readDone(t)&&!usedT.has(t.id)).sort((a,b)=>Math.abs(a.band-want)-Math.abs(b.band-want))[0]||l.filter(t=>!usedT.has(t.id))[0]||pick1(l);return t?reading(t,'full'):home('The texts are not here yet. Try in a minute.','fb mid','full')}
+  if(k[0]==='r'){const want=[6.5,7,7.5][k[1]-1], l=texts.filter(t=>!t.mine), t=l.filter(t=>!readDone(t)&&!usedT.has(t.id)).sort((a,b)=>!a.long-!b.long||Math.abs(a.band-want)-Math.abs(b.band-want))[0]||l.filter(t=>!usedT.has(t.id))[0]||pick1(l);return t?reading(t,'full'):home('The texts are not here yet. Try in a minute.','fb mid','full')}
   if(!ai&&!demo)return setup();
   if(k==='w1')return desk('chart',null,'full');if(k==='w2')return desk('essay',null,'full');speaking('full','full');
 }
@@ -46,13 +46,13 @@ async function fullSaved(){
 }
 function results(id){
   const P=fullNow().all[id]||{}, {B,all,four}=bandsFull(P), rev=reviews()[id]||{};page('Results',()=>home(null,'','exam'));
-  app.innerHTML=`<div class="end">${kilo(all>=6.5?'cheer':'happy')}<h2>${all?`Around band ${all}`:'No marks yet'}</h2><p class="soft">${four?'':'Only with the parts that you did. '}An estimate: the texts here are shorter than the real ones.</p></div>${Object.keys(B).length?bandsHTML(B):''}
+  app.innerHTML=`<div class="end">${kilo(all>=6.5?'cheer':'happy')}<h2>${all?`Around band ${all}`:'No marks yet'}</h2><p class="soft">${four?'':'Only with the parts that you did. '}An estimate: the audios here are shorter than the real ones.</p></div>${Object.keys(B).length?bandsHTML(B):''}
   ${FULL.filter(([k])=>P[k]).map(([k,i,t])=>`<details><summary>${t}: ${P[k].total?`${P[k].correct} of ${P[k].total}`:`band ${P[k].band}`}</summary>${rev[k]?`<div class="sealed">${rev[k]}</div>`:'<p class="soft">The correction of this part is on the device where you did it.</p>'}</details>`).join('')}
   <button class="go" id="c1">Ask the coach what to do now</button><button id="c2" class="wide1">Back to the exam zone</button>`;
   $('#c2').onclick=()=>home(null,'','exam');$('#c1').onclick=()=>{const t=`I finished a full IELTS test. My bands: ${Object.entries(B).map(([k,v])=>`${k} ${v}`).join(', ')}. What should I do this week, and why?`;outside();coachPage(t)};if(four){ping('end');rain()}
 }
 function examEvents(){
   app.querySelectorAll('[data-full]').forEach(b=>b.onclick=()=>fullPart(b.dataset.full));app.querySelectorAll('[data-res]').forEach(b=>b.onclick=()=>results(b.dataset.res));
-  app.querySelectorAll('[data-one]').forEach(b=>b.onclick=()=>{flow=null;if(b.dataset.one==='listening')return start('hear');const t=texts.filter(t=>!readDone(t)).sort((a,b)=>Math.abs(a.band-7)-Math.abs(b.band-7))[0]||pick1(texts);t?reading(t):home('The texts are not here yet. Try in a minute.','fb mid','exam')});
+  app.querySelectorAll('[data-one]').forEach(b=>b.onclick=()=>{flow=null;if(b.dataset.one==='listening')return start('hear');const t=nextText({long:true})||pick1(texts);t?reading(t):home('The texts are not here yet. Try in a minute.','fb mid','exam')});
   if($('#fe'))$('#fe').onclick=()=>sure('Finish the test now?','The parts that you have not done stay empty. You cannot go back to this test.','Finish it',()=>{const id=fullNow().id;store.set('full-closed',[...store.get('full-closed',[]),id].slice(-9));results(id)});
 }

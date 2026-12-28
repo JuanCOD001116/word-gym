@@ -3,7 +3,7 @@ let lab1={pairs:[],endings:[],stress:[],links:[],aloud:[]}; // 00-System/sounds-
 const LAB=[['pairs','ear','Two sounds','Ship or sheep? 10 questions'],['endings','sound','The end of the word','Worked, asked, months'],['stress','weight','The strong syllable','Photograph, photography'],['links','link','Words that join','An apple sounds like "a napple"'],['aloud','chat','Read it aloud','Gemini listens to your sounds']];
 const slashed=w=>{const s=soundOf(w,1)||soundOf(w,0);return s?`<span class="ipa">/${esc(clean(s))}/</span>`:''};
 function soundsTab(){
-  return `${backTo}<h2 style="margin-top:10px">Sounds lab</h2><p>You cannot say a sound that you do not hear. First train your ear, and then your mouth. In IELTS, pronunciation is a quarter of your speaking mark.</p><div class="modes">${LAB.map(([k,i,t,s])=>`<button data-lab="${k}" ${!lab1[k]?.length||k!=='aloud'&&!canSpeak?'disabled':''}>${icon(i,1)}<span><b>${t}</b><small>${s}</small></span></button>`).join('')}</div>${lab1.pairs.length?'':'<p class="soft">The sounds are not here yet. Try in a minute.</p>'}`;
+  return `${backTo}<h2 style="margin-top:10px">Sounds lab</h2><p>You cannot say a sound that you do not hear. First train your ear, and then your mouth. In IELTS, pronunciation is a quarter of your speaking mark.</p>${lab1.pairs.length&&canSpeak?weakCard('sounds'):''}<div class="modes">${LAB.map(([k,i,t,s])=>`<button data-lab="${k}" ${!lab1[k]?.length||k!=='aloud'&&!canSpeak?'disabled':''}>${icon(i,1)}<span><b>${t}</b><small>${s}</small></span></button>`).join('')}</div>${lab1.pairs.length?'':'<p class="soft">The sounds are not here yet. Try in a minute.</p>'}`;
 }
 /** One question of each kind: what it plays, what he can choose, and what he learns after. */
 const LABQ={
@@ -26,7 +26,7 @@ async function soundsRound(kind){
     else app.querySelectorAll('.opts button').forEach((b,k)=>b.onclick=()=>{const good=q.byPlace?k===q.good:q.opts[k]===q.good;app.querySelectorAll('.opts button').forEach((x,j)=>{x.disabled=true;if(q.byPlace?j===q.good:q.opts[j]===q.good)x.classList.add('ok')});if(!good)b.classList.add('no');done(good)});
   };
   async function end(){
-    const lv0=level(), data={date:today(),round:'Sounds: '+LAB.find(([k])=>k===kind)[2].toLowerCase(),minutes:minutes(),answers:[],exam:{skill:'pronunciation',right,total:list.length}};if(!demo)keep(data);absorb(data);dots(list.length,list.length);say('');scrollTo(0,0);
+    const lv0=level(), data={date:today(),round:'Sounds: '+LAB.find(([k])=>k===kind)[2].toLowerCase(),minutes:minutes(),answers:[],exam:{skill:'pronunciation',right,total:list.length},skills:{sounds:{[kind]:[right,list.length]}}};if(!demo)keep(data);absorb(data);dots(list.length,list.length);say('');scrollTo(0,0);
     app.innerHTML=`<div class="end">${kilo(right>=list.length*.7?'cheer':'happy')}<h2>${right} of ${list.length}</h2><p>${right===list.length?'Perfect ear.':'Repeat these aloud, exaggerating the difference.'}</p><p id="sv" role="status">Saving to your progress…</p>${party1(lv0)}</div>${lost.map(q=>`<div class="rev">${(q.words.length?q.words:[q.say]).map(w=>`<p><b>${esc(w)}</b> ${slashed(w)} <button class="mini1" data-ipa data-say="${esc(w)}">Hear it</button></p>`).join('')}<p class="soft">${esc(q.why||'')}</p></div>`).join('')}<button class="go" id="e1">Another round</button><button id="e2" class="wide1">Back to the sounds lab</button>`;
     $('#e1').onclick=()=>soundsRound(kind);$('#e2').onclick=()=>home(null,'','sounds');ping('end');if(right===list.length)rain();await save($('#sv'));
   }
