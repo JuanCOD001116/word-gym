@@ -1,26 +1,56 @@
 # Word gym
 
-A web app to learn English: spaced repetition, IELTS listening, speaking, writing and reading. No server and no framework: one page that reads and writes files in the private repository of each person, with their own key, which stays in their browser. **This repository has no personal data.**
+[![Tests](https://github.com/JuanCOD001116/word-gym/actions/workflows/tests.yml/badge.svg)](https://github.com/JuanCOD001116/word-gym/actions/workflows/tests.yml)
 
-Live: https://juancod001116.github.io/word-gym/ ("Try the demo" works without any key)
+A web app to learn English for the IELTS: spaced repetition, listening, speaking, writing and reading, with a small team of AI agents that explains mistakes. It has no server and no framework. Each person reads and writes files in their own private GitHub repository, with their own key, which stays in their browser.
 
-**[How it works inside, step by step (in Spanish)](docs/ARQUITECTURA.md)**: the parts, the agents, the statistical model with an example, and where each thing is.
+**[Try the demo](https://juancod001116.github.io/word-gym/)**: press "Try the demo". It needs no key and saves nothing.
 
-## How it is made
+**This repository has no personal data.** The study memory is in another repository, which is private.
 
-| Path | What it is |
-| :-- | :-- |
-| `src/page.html` | The skeleton of the page |
-| `src/css/`, `src/js/` | The screens, in small files by topic. They share one scope and go in the order of their number |
-| `src/agent/` | The team of agents: real modules that know nothing about the page |
-| `sw.js`, `manifest.webmanifest`, `icons/` | What makes it an app: reminders, installation and opening without connection |
-| `build.mjs` | Joins everything into `index.html`, which is what GitHub Pages serves |
-| `ipa/` | Pronunciation of 56,000 words from dictionaries. `ipa/more/` has 228,000 rare words, calculated with rules and shown with ≈ ([credits](ipa/CREDITS.md)) |
-| `tests/` | `unit/`: the agents alone. The rest, in a real browser with an invented memory and a pretend GitHub and Gemini |
-| `tools/weak-points.mjs` | The same weights, for the vault: GitHub runs it after each round |
-| `evals/` | The exam of the agents, with the real Gemini and cases with a known answer |
+## What is interesting here
 
-## The agents
+- **The code decides, the AI explains.** What to practise next comes from [a small statistical model](src/agent/mastery.js), with tests. No number on the screen is written by a language model.
+- **Agents with limits.** Before asking Gemini, [the code explains what it can](src/agent/known.js). Each agent has one job, a daily limit and a fallback model, and a second reader checks what the first one writes.
+- **Works on several devices without a database.** Each round is a new file in an inbox, so two devices never write the same file.
+- **Layers that are checked, not only drawn.** An import in the wrong direction fails the lint, and a circular import fails the tests.
+
+## Architecture
+
+Each layer can use only the ones below it.
+
+```mermaid
+flowchart TD
+  M[main.js: connects everything] --> F
+  F[features: one folder for each thing the app does] --> U[ui: shared visual parts]
+  U --> S[services: GitHub, Gemini, voice, microphone, push]
+  S --> T[store: the state, and what is decided with it]
+  T --> C[core: rules of English and of the IELTS]
+  C --> A[agent: the agents and the weights]
+  A --> L[lib: helpers without a topic]
+```
+
+| Path            | What it is                                                                                                                                              |
+| :-------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `src/features/` | The screens: `round`, `speaking`, `coach`, `exam`, `home`…                                                                                              |
+| `src/ui/`       | Icons, charts, clock, header, and the register of screens                                                                                               |
+| `src/services/` | Everything that talks to the outside                                                                                                                    |
+| `src/store/`    | One state object, the streak, and which exercise comes next                                                                                             |
+| `src/core/`     | Checks a sentence, names a verb tense, gives a band. It does not know the page                                                                          |
+| `src/agent/`    | The agents and the model of weights. It does not know the page either                                                                                   |
+| `src/demo/`     | Invented data for the demo                                                                                                                              |
+| `src/lib/`      | Text, dates, random, safe HTML                                                                                                                          |
+| `tests/`        | `unit/` runs in Node in a second. `e2e/` uses a real browser with an invented GitHub and Gemini (`support/`)                                            |
+| `tools/`        | The build, and the weights for the scheduled jobs of the vault                                                                                          |
+| `evals/`        | The exam of the agents: the real Gemini, with cases whose answer is known                                                                               |
+| `ipa/`          | Pronunciation of 56,000 words from dictionaries. `ipa/more/` has 228,000 rare words, calculated with rules and shown with ≈ ([credits](ipa/CREDITS.md)) |
+
+More detail:
+
+- [How it works inside, step by step](docs/ARQUITECTURA.md), in Spanish: the agents, the statistical model with an example, and where each thing is.
+- [Decisions](docs/decisions): why there is no server, no framework and no machine learning model yet, and what each choice costs.
+
+## A wrong answer, step by step
 
 ```mermaid
 flowchart LR
@@ -32,27 +62,25 @@ flowchart LR
   M --> K[Coach: talks, looks things up with tools, plans the day]
 ```
 
-| File | Its job |
-| :-- | :-- |
-| `gemini.mjs` | The only door to Gemini: one try for each model, rest after a limit, a limit for each agent and one for the day |
-| `known.mjs` | What the code can explain without asking anybody, and when it is worth asking |
-| `diagnosis.mjs` | The question of the detective, and what is accepted as an answer |
-| `loop.mjs` | Think, use a tool, look, answer. With a maximum of steps. What the tools change is saved only if the whole turn went well |
-| `tools.mjs` | What the coach can look up and save. The arguments are always checked. Mistakes are counted here, by the code: the model only reads the number |
-| `mastery.mjs` | **What he needs most.** Arithmetic only: a mean with memory and doubt for each skill and each of its parts, the share of time and of questions that each one gets, and `tune`, which adjusts the model to his answers when there are enough. No AI writes these numbers: the coach only reads them |
-| `reader.mjs` | Texts made to measure, checked by a second reader |
-| `coach.mjs` | `Team`: what the screens use. In the chat, one agent answers and another corrects the message, at the same time |
+The instructions of the agents are not here. They are text files in the vault of the student, who can change how the coach teaches without touching the code.
 
-The instructions are not here. They are in the private vault of the student (`00-System/agent/coach.md`, `contract.json`, `config.json`), so he can change how it teaches without touching the code.
+## Work on it
 
-## Change something
+It needs Node 22 or newer.
 
 ```bash
 npm install
-# edit src/…
-node build.mjs     # writes index.html
-npm test           # lint, build, unit tests and browser tests. CHROME=/path/to/chrome uses your own browser
-GEMINI_API_KEY=… VAULT=../obsidian-estudio node evals/run.mjs   # only if you changed the agents
+npm run build      # writes index.html, the page that GitHub Pages serves
+npm run format     # Prettier
+npm test           # lint, format, build, unit tests and browser tests
 ```
 
-GitHub runs `npm test` on each push.
+`CHROME=/path/to/chrome npm test` uses a browser that you already have. GitHub runs `npm test` on each push.
+
+If you change the agents, run their exam too:
+
+```bash
+GEMINI_API_KEY=… VAULT=../obsidian-estudio node evals/run.mjs
+```
+
+To add a kind of question, write one file in `src/features/round/questions/` and add it to the table in `src/features/round/question.js`.

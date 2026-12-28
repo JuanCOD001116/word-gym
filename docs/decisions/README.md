@@ -1,0 +1,10 @@
+# Decisions
+
+One page for each choice that shapes the project: what the problem was, what was chosen, and what it costs.
+
+| #   | Decision                                                                                        |
+| :-- | :---------------------------------------------------------------------------------------------- |
+| 1   | [The memory is files in GitHub, without a server](0001-github-as-storage.md)                    |
+| 2   | [Weights calculated with statistics, not a trained model](0002-weights-not-machine-learning.md) |
+| 3   | [Small agents with limits, and the code goes first](0003-agents-with-limits.md)                 |
+| 4   | [Layers of plain modules, without a framework](0004-layers-without-a-framework.md)              |
