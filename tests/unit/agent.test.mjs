@@ -209,3 +209,9 @@ test('the model learns only with enough answers, and only if it guesses better',
   assert.ok(m.learnt && m.halfLife < 45 && m.error < m.usual, JSON.stringify(m));
   const still = Array.from({length: 60}, (_, i) => ({area: 'words', sub: 'x', date: day(i), share: 0.7, n: 6})); assert.ok(tune(still).halfLife >= 45);
 });
+test('the explanation that comes next to a button is not lost, and a button alone is not an answer', async () => {
+  const long = 'Your weakest point is part 3 of listening, at 22%. Two people talk, they change their minds, and you write the first idea.', go = () => call('suggest_activity', {activity: 'hear', why: 'x'}), one = l => clientWith(l);
+  const all = createTools({memory: memory(), contract: {...contract, activities: {hear: 'x'}}, skills: []}), turn = client => runTurn({client, system: 's', history: [{role: 'user', text: 'teach me'}], tools: all});
+  assert.equal((await turn(one([say({text: long}, go()), say({text: 'Press the button.'})]).client)).text, long);
+  const {client, calls} = one([say(go()), say({text: 'Press the button.'}), say({text: long})]), o = await turn(client); assert.equal(o.text, long); assert.equal(o.effects.length, 1); assert.equal(calls.length, 3);
+});

@@ -542,10 +542,14 @@ ${JSON.stringify(list)}`, schema: schemaOf(contract, "diagnosis"), temperature: 
       return { error: String(e.message || e).slice(0, 200) };
     }
   }
+  var wordsOf = (text) => text.split(/\s+/).filter(Boolean).length;
+  var SHORT = 12;
+  var whole = (said, last) => [...said, ...said.length && wordsOf(last) < SHORT ? [] : [last]].join("\n\n");
   function runTurn({ client, system, history, tools, maxSteps = 5, models, who, ms = 45e3 }) {
     const declarations = tools.map(({ name, description, parameters }) => ({ name, description, ...Object.keys(parameters.properties || {}).length ? { parameters } : {} }));
     return client.withFallback(async (model, left) => {
-      const contents = history.map((m) => ({ role: m.role, parts: [{ text: m.text }] })), effects = [], used = [], stop = Date.now() + left;
+      const contents = history.map((m) => ({ role: m.role, parts: [{ text: m.text }] })), effects = [], used = [], said = [], stop = Date.now() + left;
+      let asked = false;
       for (let step = 1; step <= maxSteps; step++) {
         const lastStep = step === maxSteps, rest = stop - Date.now();
         if (rest < 500) throw new GeminiError("slow");
@@ -560,8 +564,15 @@ ${JSON.stringify(list)}`, schema: schemaOf(contract, "diagnosis"), temperature: 
         if (!calls.length) {
           const text = textOf(answer).trim();
           if (!text) throw new GeminiError("bad", "An answer with no words");
-          return { text, effects, used };
+          if (!said.length && wordsOf(text) < SHORT && used.includes("suggest_activity") && !asked && !lastStep) {
+            asked = true;
+            contents.push({ role: "model", parts: answer.parts }, { role: "user", parts: [{ text: "(From the app: he sees the button, but no answer. Write now the complete answer to his question, with what you saw and why. Do not use more tools.)" }] });
+            continue;
+          }
+          return { text: whole(said, text), effects, used };
         }
+        const now = textOf(answer).trim();
+        if (wordsOf(now) >= SHORT && !said.includes(now)) said.push(now);
         contents.push({ role: "model", parts: answer.parts });
         const results = [];
         for (const call of calls.slice(0, 6)) {
@@ -585,14 +596,14 @@ LEVEL: band ${level}
 TOPIC: ${topic}`
   });
   function readText(o, { level, id }) {
-    const text = (o?.text || []).map(tidy).filter(Boolean), whole = text.join(" ").toLowerCase(), n = words(whole).length, q = [];
+    const text = (o?.text || []).map(tidy).filter(Boolean), whole2 = text.join(" ").toLowerCase(), n = words(whole2).length, q = [];
     if (text.length < 2 || n < 110 || n > 330) throw new Error("the length of the text");
     for (const x of o.questions || []) {
       const s = tidy(x.question), a = tidy(x.answer), quote = tidy(x.quote).replace(/^["“]|["”]$/g, ""), proof = quote.toLowerCase().replace(/[ .]+$/, "");
-      if (quote && !whole.includes(proof)) continue;
+      if (quote && !whole2.includes(proof)) continue;
       const why = `${quote ? `"${quote}" ` : ""}${tidy(x.why)}`;
       if (x.type === "tfn" && ["True", "False", "Not given"].includes(a) && a === "Not given" === !quote) q.push({ t: "tfn", s, a, why });
-      else if (x.type === "gap" && s.split("____").length === 2 && whole.includes(a.toLowerCase()) && words(a).length <= 2 && a) q.push({ t: "gap", s: s.replace("____", `{${a}}`), max: 2, why });
+      else if (x.type === "gap" && s.split("____").length === 2 && whole2.includes(a.toLowerCase()) && words(a).length <= 2 && a) q.push({ t: "gap", s: s.replace("____", `{${a}}`), max: 2, why });
       else if (x.type === "mc" && new Set([a, ...(x.wrong || []).map(tidy)].map((w) => w.toLowerCase())).size >= 4) q.push({ t: "mc", s, a, no: x.wrong.slice(0, 3).map(tidy), why });
     }
     if (q.length < 3) throw new Error("too few clear questions");
@@ -735,9 +746,9 @@ ${t.q.map((q, i) => `${i + 1}. ${q.t === "tfn" ? `True, False or Not given? ${q.
   var MEMORY_OF_THE_CHAT = 14;
   var onlyStyle = (e) => /,\s*because\b/i.test(`${e.wrong} ${e.right}`) && e.wrong.replace(/\W+/g, " ").trim() === e.right.replace(/\W+/g, " ").trim();
   function readCorrection(o, text, kinds) {
-    const whole = tidy(text), all = (o?.errors || []).map((e) => ({ wrong: tidy(e?.wrong), right: tidy(e?.right), rule: tidy(e?.rule).slice(0, 60), kind: kinds.includes(e?.kind) ? e.kind : "word choice" }));
-    const errors = all.filter((e, i) => e.wrong && e.right && e.rule && e.wrong !== e.right && whole.includes(e.wrong) && !onlyStyle(e) && all.findIndex((x) => x.wrong === e.wrong && x.right === e.right) === i);
-    const better = tidy(o?.better), same2 = better === whole || !errors.length && all.some(onlyStyle);
+    const whole2 = tidy(text), all = (o?.errors || []).map((e) => ({ wrong: tidy(e?.wrong), right: tidy(e?.right), rule: tidy(e?.rule).slice(0, 60), kind: kinds.includes(e?.kind) ? e.kind : "word choice" }));
+    const errors = all.filter((e, i) => e.wrong && e.right && e.rule && e.wrong !== e.right && whole2.includes(e.wrong) && !onlyStyle(e) && all.findIndex((x) => x.wrong === e.wrong && x.right === e.right) === i);
+    const better = tidy(o?.better), same2 = better === whole2 || !errors.length && all.some(onlyStyle);
     return { english: o?.english !== false, errors, better: same2 ? "" : better };
   }
   var Team = class {
