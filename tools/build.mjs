@@ -1,6 +1,7 @@
 // Makes the page: one index.html with the styles and the program inside, which is what GitHub Pages serves.
 //   node tools/build.mjs          writes index.html
 //   node tools/build.mjs --check  fails if index.html is not up to date
+import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -42,16 +43,37 @@ function testEntry() {
     window.T = (code) => new Function('scope', 'code', 'with (scope) { return eval(code) }')(scope, code);`;
 }
 
+const VERSION = '__VERSION__'; // in services/error-log.js
+
+/** The version is a number made from the program itself. It has the same length, so nothing moves in the page. */
+function withVersion(js) {
+  const version = createHash('sha256').update(js).digest('hex').slice(0, VERSION.length);
+  return js.replaceAll(VERSION, version);
+}
+
 const program = ({ test }) =>
   test
     ? bundle({ stdin: { contents: testEntry(), resolveDir: source } })
     : bundle({ entryPoints: [join(source, 'main.js')], minify: true });
 
+/** Where each piece of the program comes from, to read the errors of the published page. */
+export function sourceMap() {
+  const files = buildSync({
+    ...OPTIONS,
+    entryPoints: [join(source, 'main.js')],
+    minify: true,
+    sourcemap: 'external',
+    outfile: join(root, 'app.js'),
+  }).outputFiles;
+  return JSON.parse(files.find((file) => file.path.endsWith('.map')).text);
+}
+
 export function build({ test = false } = {}) {
   const css = STYLES.map((name) => readFileSync(join(source, 'styles', `${name}.css`), 'utf8')).join('');
+  const js = withVersion(program({ test }));
   const parts = {
     css: `<style>\n${css}</style>`,
-    js: `<script>\n${program({ test }).replaceAll('</script', '<\\/script')}</script>`,
+    js: `<script>\n${js.replaceAll('</script', '<\\/script')}</script>`,
   };
   const page = readFileSync(join(source, 'page.html'), 'utf8').replace(/<!-- (css|js) -->/g, (_, part) => parts[part]);
   if (!page.includes(parts.css) || !page.includes(parts.js)) {

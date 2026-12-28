@@ -8,6 +8,7 @@ import { $, app } from '../../lib/dom.js';
 import { html } from '../../lib/html.js';
 import { shuffle } from '../../lib/random.js';
 import { escapeHtml } from '../../lib/text.js';
+import { noteError } from '../../services/error-log.js';
 import { loadLessonSounds } from '../../services/dictionary.js';
 import { explainGeminiError } from '../../services/gemini.js';
 import { recordRound, saveAndReport, sendOutbox } from '../../services/outbox.js';
@@ -184,7 +185,7 @@ class Lessons {
       lesson = await this.lessonAt(i);
       view = lessonView(lesson);
     } catch (error) {
-      console.error(error);
+      noteError(error);
       if (isStillHere()) this.showError(error, text);
       return;
     }

@@ -1,6 +1,7 @@
 // The settings: how it looks and sounds, the reminders, his repository and his Gemini key.
 import { reminderEvents, remindersView } from '../reminders/reminders.js';
 import { connectConnection, connectionView } from './connection.js';
+import { errorNotes } from './error-notes.js';
 import { connectGemini, geminiView } from './gemini-key.js';
 import { $, app, onClick } from '../../lib/dom.js';
 import { html } from '../../lib/html.js';
@@ -72,7 +73,7 @@ export function openSettings(error, typedRepository) {
   ${connectionView(typedRepository)}
   ${
     isConnected
-      ? html`${geminiView()}
+      ? html`${geminiView()}${errorNotes()}
           <button id="bk" style="margin-top:20px;width:100%;text-align:center">Back to the gym</button>`
       : ''
   }`;

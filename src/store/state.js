@@ -8,6 +8,7 @@ export const state = {
   connection: localStore.get('cfg', null),
   geminiKey: localStore.get('ai', ''),
   isDemo: false,
+  isOffline: false, // what he sees is the last copy of this device
 
   // His vocabulary and everything he has done
   words: [],

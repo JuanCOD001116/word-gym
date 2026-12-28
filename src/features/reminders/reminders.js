@@ -3,6 +3,7 @@ import { today } from '../../lib/dates.js';
 import { $ } from '../../lib/dom.js';
 import { html } from '../../lib/html.js';
 import { localStore } from '../../lib/local-store.js';
+import { noteError } from '../../services/error-log.js';
 import { explainGithubError } from '../../services/github.js';
 import { queueRound, sendOutbox } from '../../services/outbox.js';
 import { areRemindersOn, calendarLink, pushSupported, turnRemindersOff, turnRemindersOn } from '../../services/push.js';
@@ -64,7 +65,7 @@ export function reminderEvents() {
         $('#rem')?.scrollIntoView();
       }
     } catch (error) {
-      console.error(error);
+      noteError(error);
       show1(error.status ? explainGithubError(error) : 'It did not work. Try again.', true);
     }
     button.disabled = false;

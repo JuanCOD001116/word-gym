@@ -4,6 +4,7 @@ import { stateOf } from '../../core/word-state.js';
 import { beginSuggested } from '../coach/diagnosis.js';
 import { examEvents, examTab, fullTab } from '../exam/full-exam.js';
 import { sundayPart, sundayTab } from '../exam/sunday-exam.js';
+import { offlineNote } from './offline-note.js';
 import { todayTab } from './today.js';
 import { listeningTab } from '../listening/listening.js';
 import { planTab } from '../plan/plan.js';
@@ -43,6 +44,7 @@ import {
   openSettings,
   openSoundsRound,
   openWordCard,
+  reconnect,
   startActivity,
 } from '../../ui/navigation.js';
 import { closeActivity, copyForTutor } from '../../ui/page.js';
@@ -159,6 +161,7 @@ function endSession() {
 /** The data-* of a button says what it does, so any tab can use any of these. */
 const BUTTONS = {
   '#gear': () => openSettings(),
+  '#again': () => reconnect(),
   '#rd': markNewsAsRead,
   '#tutor': ({ copy }, button) => copyForTutor($('small', button), copy),
   '[data-go]': ({ go }) => openTab(go),
@@ -208,7 +211,10 @@ export function goHome(note, look = 'err', tab) {
   drawNavigation();
   const numbers = summary();
   app.innerHTML =
-    stripView(numbers) + (note ? html`<p class="${look}">${escapeHtml(note)}</p>` : '') + TABS[state.tab](numbers);
+    stripView(numbers) +
+    offlineNote() +
+    (note ? html`<p class="${look}">${escapeHtml(note)}</p>` : '') +
+    TABS[state.tab](numbers);
   connectButtons();
 }
 

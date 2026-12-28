@@ -29,11 +29,10 @@ export const openExercise = (page, item, kind) =>
     `beginRound({mode:'x',title:'One',steps:[{r:findWord(${JSON.stringify(item)}),kind:'${kind}'}],plan:[],i:0,answers:[],sent:0,total:1})`,
   );
 
-/** No voices, and no fonts from the internet: each text "sounds" for a moment. */
+/** No voices: each text "sounds" for a moment. */
 async function quietPage(page) {
-  await page.route('**/fonts.googleapis.com/**', (route) => route.abort());
   await page.addInitScript(() => {
-    window.WG_API = window.WG_AI = location.origin;
+    window.WG_API = window.WG_AI = 'http://localhost:8124'; // another origin, like the real ones
     speechSynthesis.speak = (utterance) => {
       window.said = utterance.text;
       setTimeout(() => utterance.onend?.(), 15);

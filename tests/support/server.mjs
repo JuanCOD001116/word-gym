@@ -17,6 +17,7 @@ const TYPES = {
   js: 'text/javascript',
   json: 'application/json',
   png: 'image/png',
+  woff2: 'font/woff2',
   webmanifest: 'application/manifest+json',
 };
 
@@ -92,7 +93,7 @@ const PAGES = {
   '/calls': () => json(calls),
   '/inbox': () => json(inbox()),
 };
-const PUBLIC_FILES = /^\/(sw\.js|manifest\.webmanifest|icons\/[a-z0-9]+\.png|ipa\/[\w./-]+)$/;
+const PUBLIC_FILES = /^\/(sw\.js|manifest\.webmanifest|icons\/[a-z0-9]+\.png|fonts\/lexend\.woff2|ipa\/[\w./-]+)$/;
 
 function respond(request, url, body) {
   const path = decodeURIComponent(url.pathname);

@@ -9,6 +9,7 @@ import { $, app } from '../../lib/dom.js';
 import { html } from '../../lib/html.js';
 import { pickOne, shuffle } from '../../lib/random.js';
 import { escapeHtml } from '../../lib/text.js';
+import { noteError } from '../../services/error-log.js';
 import { team } from '../../services/coach-team.js';
 import { sampleAnswer } from '../../services/examiner.js';
 import { explainGeminiError } from '../../services/gemini.js';
@@ -181,7 +182,7 @@ async function openCustomText(words, level) {
       : await team.composeText({ targets: words, level, id: `mine-${Date.now().toString(36)}` });
     if (state.activity === page) openReading(text, 'session');
   } catch (error) {
-    console.error(error);
+    noteError(error);
     if (state.activity !== page) return;
     app.innerHTML = notWrittenView(error);
     $('#r1').onclick = () => openCustomText(words, level);

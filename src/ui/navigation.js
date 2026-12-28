@@ -25,4 +25,5 @@ export const openLink = (...args) => screens.openLink(...args);
 export const openNumbers = (...args) => screens.openNumbers(...args);
 export const openEssayPlan = (...args) => screens.openEssayPlan(...args);
 export const openSessionStep = (...args) => screens.openSessionStep(...args);
+export const reconnect = (...args) => screens.reconnect(...args);
 export const openFullPart = (...args) => screens.openFullPart(...args);

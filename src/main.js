@@ -30,11 +30,13 @@ import { openHelp } from './ui/help.js';
 import { registerScreens } from './ui/navigation.js';
 import { playOnClick } from './ui/pronunciation.js';
 import { setTone, tone } from './ui/theme.js';
+import { listenToErrors, noteError } from './services/error-log.js';
 import { isGeminiResting } from './services/gemini.js';
 import { explainGithubError } from './services/github.js';
 import { loadMemory, onBankLoaded } from './services/memory.js';
 import { queueRound, savePausedRounds, sendOutbox, syncPausedRounds } from './services/outbox.js';
 import { checkReminders } from './services/push.js';
+import { canWorkOffline, serviceWorkerReady } from './services/service-worker.js';
 import { canSpeak, startVoices } from './services/speech.js';
 import { abilities } from './store/abilities.js';
 import { state } from './store/state.js';
@@ -61,6 +63,7 @@ function connectPage() {
   addEventListener('visibilitychange', () => {
     if (document.hidden && state.connection) flushChat();
   });
+  addEventListener('online', reconnect);
   addEventListener('hashchange', () => {
     if (!state.activity && location.hash && (state.connection || state.isDemo) && state.words.length) openLink();
   });
@@ -82,6 +85,14 @@ function recoverLastRound() {
   }
 }
 
+/** The connection is back: what waits goes to GitHub, and the last copy gives way to the real memory. */
+async function reconnect() {
+  if (state.isDemo || !state.connection) return;
+  if (state.outbox.length) await sendOutbox().catch(() => {});
+  if (!state.isOffline || state.activity) return;
+  await loadMemory().then(refreshHome).catch(noteError);
+}
+
 async function openApp() {
   if (!state.connection) return openSettings();
   const start = performance.now();
@@ -91,7 +102,7 @@ async function openApp() {
     await loadMemory();
     state.bankReady.then(rememberTime).catch(() => {});
     flushChat();
-    state.bankReady.then(checkReminders).catch((error) => console.error(error));
+    state.bankReady.then(checkReminders).catch(noteError);
     if (state.outbox.length) sendOutbox().catch(() => {});
     syncPausedRounds();
     wakeWaitingWords();
@@ -101,6 +112,7 @@ async function openApp() {
   }
 }
 
+listenToErrors();
 registerScreens({
   goHome,
   startActivity,
@@ -124,6 +136,7 @@ registerScreens({
   openEssayPlan,
   openSessionStep,
   openFullPart,
+  reconnect,
 });
 Object.assign(abilities, {
   canSpeak,
@@ -137,3 +150,4 @@ connectLeaveDialog();
 drawBar();
 recoverLastRound();
 openApp();
+if (canWorkOffline) serviceWorkerReady().catch(() => {}); // some browsers do not allow it in private windows

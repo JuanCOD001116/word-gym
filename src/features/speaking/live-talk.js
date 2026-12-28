@@ -3,6 +3,7 @@ import * as Agent from '../../agent/index.js';
 import { NEXT_QUESTION_SCHEMA } from '../../core/schemas.js';
 import { pickOne } from '../../lib/random.js';
 import { tidy } from '../../lib/text.js';
+import { noteError } from '../../services/error-log.js';
 import { askGemini } from '../../services/coach-team.js';
 import { audioPart } from '../../services/examiner.js';
 import { state } from '../../store/state.js';
@@ -54,7 +55,7 @@ async function askNextQuestion(questions) {
     questions.at(-1).heard = tidy(reply.heard);
     return tidy(reply.question) || 'Tell me more about that.';
   } catch (error) {
-    console.error(error);
+    noteError(error);
     return SAFE_QUESTIONS[questions.length % SAFE_QUESTIONS.length];
   }
 }

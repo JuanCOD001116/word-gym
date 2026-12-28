@@ -3,6 +3,7 @@
 import { correctedText } from '../../core/sentence-check.js';
 import { html } from '../../lib/html.js';
 import { escapeHtml, tidy } from '../../lib/text.js';
+import { noteError } from '../../services/error-log.js';
 import { correctTalk, correctWriting } from '../../services/examiner.js';
 import { sentenceWithIpa } from '../../ui/pronunciation.js';
 import { mistakeList } from '../../ui/word-parts.js';
@@ -70,7 +71,7 @@ async function markWriting(questions) {
 export async function correctLateAnswers(questions) {
   const talk = questions.filter((question) => question.tag === 'Speaking');
   const text = questions.filter((question) => question.tag !== 'Speaking');
-  const report = (error) => console.error(error);
+  const report = noteError;
   const [speaking, writing] = await Promise.all([
     talk.length ? markSpeaking(talk).catch(report) : null,
     text.length ? markWriting(text).catch(report) : null,

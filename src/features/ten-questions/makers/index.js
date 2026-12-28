@@ -12,6 +12,7 @@ import { makeSounds } from './sounds.js';
 import { makeSpeaking } from './speaking.js';
 import { makeWord } from './words.js';
 import { makeWriting } from './writing.js';
+import { noteError } from '../../../services/error-log.js';
 
 const MAKERS = {
   listening: makeListening,
@@ -35,7 +36,7 @@ export async function makeQuestion(place, used) {
   try {
     question = isNew ? makeWord(area, used, true) || makeWord(otherArea(area), used, true) : await MAKERS[area](used);
   } catch (error) {
-    console.error(error); // a question that fails never stops the round
+    noteError(error); // a question that fails never stops the round
   }
   const made = question || makeWord('words', used) || makeWord('grammar', used);
   if (!made) return null;

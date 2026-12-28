@@ -2,9 +2,11 @@
 // First only what the first screen needs, and then the rest in the background.
 import { localStore } from '../lib/local-store.js';
 import { parseJsonLines } from '../lib/text.js';
+import { noteError } from './error-log.js';
 import { gemini } from './gemini.js';
 import { githubFile } from './github.js';
-import { PAUSED_FILE } from './outbox.js';
+import { forgetOldRounds } from './offline-copy.js';
+import { INBOX, PAUSED_FILE } from './outbox.js';
 import { addAttempts, addRoundToBank, addSavedSession, addWritings, applyRound } from '../store/apply-round.js';
 import { addToBank } from '../store/bank.js';
 import { state } from '../store/state.js';
@@ -18,7 +20,8 @@ async function readIfExists(path, type = 'text', options = undefined) {
     const response = await githubFile(path, options);
     return await response[type]();
   } catch (error) {
-    if (error.status && error.status !== 404) throw error;
+    const wasNeverThere = error.status === 404 || state.isOffline; // with the copy, nobody can say it again
+    if (error.status && !wasNeverThere) throw error;
     return null;
   }
 }
@@ -81,10 +84,10 @@ async function loadSessions() {
 
 /** The rounds that GitHub has not added to the progress yet: the ones in its inbox and the ones on this device. */
 async function applyNewRounds() {
-  const inbox = `${FOLDER}app-inbox`;
-  const listing = (await readIfExists(inbox, 'json', LISTING)) || [];
+  const listing = (await readIfExists(INBOX, 'json', LISTING)) || [];
   const names = listing.map((file) => file.name).filter((name) => name.endsWith('.json'));
-  const sent = await Promise.all(names.map((name) => readIfExists(`${inbox}/${name}`, 'json').catch(() => null)));
+  if (!state.isOffline) forgetOldRounds(state.connection.repo, INBOX, names);
+  const sent = await Promise.all(names.map((name) => readIfExists(`${INBOX}/${name}`, 'json').catch(() => null)));
   const unsent = state.outbox.filter((round) => !names.includes(round.name)).map((round) => round.data);
   for (const round of [...sent.filter(Boolean), ...unsent]) {
     applyRound(round);
@@ -93,6 +96,8 @@ async function applyNewRounds() {
 }
 
 export async function loadMemory() {
+  state.isOffline = false;
+  state.recentRounds = [];
   await loadWords();
   state.pronunciations = (await readJson('pronunciation.json')) || state.pronunciations;
   await loadPausedRounds();
@@ -102,8 +107,9 @@ export async function loadMemory() {
   state.decidedAnswers = await readLines('decided.jsonl');
   state.checkRules = instructionsOf(await readText('instant-check.md'));
   state.sentences = await readLines('sentences.jsonl');
-  state.bankReady = loadMaterial().catch((error) => console.error(error)); // the first screen does not wait for it
+  state.bankReady = loadMaterial().catch(noteError); // the first screen does not wait for it
   await applyNewRounds();
+  if (!state.isOffline) localStore.set('syncedAt', Date.now());
 }
 
 // ---------- in the background ----------

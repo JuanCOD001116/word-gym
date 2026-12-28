@@ -6,6 +6,7 @@ import { localStore } from '../../lib/local-store.js';
 import { escapeHtml } from '../../lib/text.js';
 import { explainGithubError, pagesOwner } from '../../services/github.js';
 import { loadMemory } from '../../services/memory.js';
+import { forgetAllCopies } from '../../services/offline-copy.js';
 import { sendOutbox } from '../../services/outbox.js';
 import { state } from '../../store/state.js';
 import { drawBar, setStatus } from '../../ui/header.js';
@@ -65,6 +66,7 @@ async function connect(event) {
   button.textContent = 'Connecting…';
   button.disabled = true;
   try {
+    if (previous && previous.repo !== state.connection.repo) await forgetAllCopies();
     state.isDemo = false;
     state.pausedRounds = localStore.get('paused', { at: 0, list: [] });
     await loadMemory();
@@ -88,6 +90,7 @@ export function connectConnection() {
   if (!$('#out')) return;
   $('#out').onclick = () => {
     localStore.del('cfg');
+    forgetAllCopies();
     state.connection = null;
     openSettings();
   };

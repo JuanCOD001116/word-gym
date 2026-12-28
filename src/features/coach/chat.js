@@ -7,6 +7,7 @@ import { $, app, onClick } from '../../lib/dom.js';
 import { html } from '../../lib/html.js';
 import { inlineMarkdown } from '../../lib/markdown.js';
 import { capitalize, countWords, escapeHtml } from '../../lib/text.js';
+import { noteError } from '../../services/error-log.js';
 import { team } from '../../services/coach-team.js';
 import { sampleAnswer } from '../../services/examiner.js';
 import { explainGeminiError } from '../../services/gemini.js';
@@ -181,7 +182,7 @@ class CoachChat {
       isPrepared || countWords(text) <= 2
         ? null
         : team.correct(text).catch((error) => {
-            console.error(error); // without the correction, the conversation goes on
+            noteError(error); // without the correction, the conversation goes on
             return null;
           });
     return Promise.all([team.chat(this.chat.list), correction]);
@@ -197,7 +198,7 @@ class CoachChat {
       const [answer, correction] = await this.ask(text, isPrepared);
       this.receive(answer, correction?.english ? correction : null);
     } catch (error) {
-      console.error(error);
+      noteError(error);
       this.chat.list.pop();
       if (this.isOpen) this.showError(error, text);
     }

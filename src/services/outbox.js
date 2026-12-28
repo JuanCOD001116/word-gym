@@ -1,8 +1,10 @@
 // What leaves this device: one new file for each round, so two devices never write on each other.
 import { localStore } from '../lib/local-store.js';
 import { toBase64 } from '../lib/text.js';
+import { takeErrors } from './error-log.js';
 import { gemini } from './gemini.js';
 import { explainGithubError, githubFile } from './github.js';
+import { addSentRound } from './offline-copy.js';
 import { usageOfToday } from './usage.js';
 import { snapshot } from '../store/activity.js';
 import { applyRound } from '../store/apply-round.js';
@@ -10,6 +12,8 @@ import { state } from '../store/state.js';
 
 // Rounds he left half done. They live in his repository, so any device can continue them.
 export const PAUSED_FILE = '00-System/app-paused.json';
+/** One file for each round, until GitHub adds it to his progress. */
+export const INBOX = '00-System/app-inbox';
 
 let pausedQueue = Promise.resolve();
 
@@ -61,7 +65,7 @@ export async function sendOutbox() {
   for (const upload of [...state.outbox]) {
     const body = JSON.stringify({ message: 'App round', content: toBase64(upload.data), branch: 'main' });
     try {
-      await githubFile(`00-System/app-inbox/${upload.name}`, {
+      await githubFile(`${INBOX}/${upload.name}`, {
         method: 'PUT',
         body,
         accept: 'application/vnd.github+json',
@@ -69,6 +73,7 @@ export async function sendOutbox() {
     } catch (error) {
       if (error.status !== 422) throw error;
     } // 422: that file already exists, so it was saved
+    await addSentRound(state.connection.repo, INBOX, upload.name, upload.data);
     state.outbox = state.outbox.filter((one) => one !== upload);
     localStore.set('unsaved', state.outbox);
   }
@@ -76,6 +81,8 @@ export async function sendOutbox() {
 
 export function queueRound(data) {
   if (state.isDemo) return;
+  const errors = takeErrors();
+  if (errors.length) data.errors = errors;
   if (state.geminiKey && gemini.asked()) data.usage = usageOfToday();
   if (Object.keys(state.seenUnsaved).length) {
     data.seen = { ...data.seen, ...state.seenUnsaved };

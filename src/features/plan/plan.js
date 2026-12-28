@@ -1,6 +1,5 @@
 // The plan until the exam: this week with what is left to do, how each skill goes, and the weeks that come.
 import { AREAS_UI } from '../../core/areas.js';
-import { roundToHalf } from '../../core/ielts-bands.js';
 import { PHASES } from '../../core/week-plan.js';
 import { addDays } from '../../lib/dates.js';
 import { html } from '../../lib/html.js';
@@ -52,7 +51,7 @@ function taskView({ name, done, total }) {
 function skillView({ skill, now, target, status }) {
   const [label, picture] = STATUS[status];
   const numbers = target
-    ? html`Now around ${roundToHalf(now)}. Goal of this week: ${target.toFixed(1)}`
+    ? html`Now around ${now.toFixed(1)}. Goal of this week: ${target.toFixed(1)}`
     : 'One practice is enough to start';
   return html`<li class="${status.replace(' ', '-')}">
     <b>${AREAS_UI[skill][0]}</b><span class="status">${icon(picture)}${label}</span><small>${numbers}</small>

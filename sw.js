@@ -1,6 +1,8 @@
 // The part that works with the app closed: it shows the reminders, and it opens the app without connection.
-const CACHE = 'word-gym-2';
-const SHELL = ['./', 'manifest.webmanifest', 'icons/192.png'];
+const CACHE = 'word-gym-3';
+const VAULT = 'word-gym-vault'; // the copy of his files, from src/services/offline-copy.js
+const SHELL = ['./', 'manifest.webmanifest', 'icons/192.png', 'fonts/lexend.woff2'];
+const PATIENCE = 6000; // with a bad connection, the copy opens the page instead of a white screen
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
@@ -15,7 +17,11 @@ self.addEventListener('activate', (e) =>
   e.waitUntil(
     caches
       .keys()
-      .then((l) => Promise.all(l.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((l) =>
+        Promise.all(
+          l.filter((k) => k.startsWith('word-gym') && ![CACHE, VAULT].includes(k)).map((k) => caches.delete(k)),
+        ),
+      )
       .then(() => self.clients.claim()),
   ),
 );
@@ -30,16 +36,18 @@ self.addEventListener('fetch', (e) => {
   ) {
     return;
   }
+  const name = e.request.mode === 'navigate' ? './' : e.request;
+  const copy = () => caches.match(name, { cacheName: CACHE });
+  const network = fetch(e.request).then((res) => {
+    if (res.ok) {
+      const last = res.clone();
+      caches.open(CACHE).then((c) => c.put(name, last));
+    }
+    return res;
+  });
+  const slow = new Promise((resolve) => setTimeout(resolve, PATIENCE)).then(async () => (await copy()) || network);
   e.respondWith(
-    fetch(e.request)
-      .then((res) => {
-        if (res.ok) {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put(e.request.mode === 'navigate' ? './' : e.request, copy));
-        }
-        return res;
-      })
-      .catch(() => caches.match(e.request.mode === 'navigate' ? './' : e.request).then((r) => r || Response.error())),
+    (name === './' ? Promise.race([network, slow]) : network).catch(async () => (await copy()) || Response.error()),
   );
 });
 

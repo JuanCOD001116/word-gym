@@ -2,13 +2,13 @@
 import { addDays, today } from '../lib/dates.js';
 import { localStore } from '../lib/local-store.js';
 import { base64ToBytes } from '../lib/text.js';
+import { noteError } from './error-log.js';
 import { queueRound, sendOutbox } from './outbox.js';
+import { serviceWorkerReady } from './service-worker.js';
 import { deviceId } from './usage.js';
 import { state } from '../store/state.js';
 
 export const pushSupported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
-
-const serviceWorkerReady = () => navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready);
 
 const deviceName = () => {
   const agent = navigator.userAgent;
@@ -59,7 +59,7 @@ export async function turnRemindersOn() {
       applicationServerKey: base64ToBytes(state.pushInfo.key),
     });
   } catch (error) {
-    console.error(error);
+    noteError(error);
     return navigator.brave
       ? 'Brave blocks this by default. Open brave://settings/privacy, turn on "Use Google services for push messaging", close Brave completely, open it and try again.'
       : 'The browser did not give an address for the notifications. Check your connection and try again.';

@@ -42,6 +42,7 @@ export default [
     languageOptions: { globals: globals.browser },
     rules: {
       complexity: ['error', 20],
+      'no-console': ['error', { allow: ['warn'] }], // services/error-log.js: noteError
       'id-length': [
         'error',
         { min: 2, properties: 'never', exceptions: ['$', '_', 'a', 'b', 'i', 'j', 'n', 'x', 'y'] },
@@ -52,6 +53,7 @@ export default [
       'max-params': ['error', 5],
     },
   },
+  { files: ['src/services/error-log.js'], rules: { 'no-console': 'off' } },
   { files: ['sw.js'], languageOptions: { globals: globals.serviceworker } },
   {
     files: ['tests/**', 'evals/**', 'tools/**', '*.mjs'],

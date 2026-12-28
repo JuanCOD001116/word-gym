@@ -2,6 +2,7 @@
 // Both have the same methods, so the screens do not need to know which one it is.
 import { shuffle } from '../lib/random.js';
 import { countWords } from '../lib/text.js';
+import { noteError } from './error-log.js';
 import { githubFile } from './github.js';
 import { canSpeak, regionOf, voices } from './speech.js';
 import { state } from '../store/state.js';
@@ -196,7 +197,7 @@ export async function loadAudio(listening) {
       const response = await githubFile(`00-System/audio/${listening.id}.mp3?v=${info.secs}`, { cache: 'force-cache' });
       return new RecordedAudio(await response.arrayBuffer(), info, listening.lines);
     } catch (error) {
-      console.error(error); // the voices of the browser read it
+      noteError(error); // the voices of the browser read it
     }
   }
   return canSpeak ? new BrowserVoices(listening) : null;
