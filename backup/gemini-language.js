@@ -15,9 +15,13 @@ export function plainSchema(schema) {
   );
 }
 
+/** These models only promise an object, so a list travels inside one. */
+const inObject = (schema) =>
+  schema.type === 'ARRAY' ? { type: 'OBJECT', properties: { list: schema }, required: ['list'] } : schema;
+
 /** The strict mode of these models gets stuck writing spaces, so the form goes with the instructions. */
 const formRules = (schema) =>
-  `\n\nAnswer only with one JSON object, with no other text. It has every required field, and it follows this JSON schema:\n${JSON.stringify(plainSchema(schema))}`;
+  `\n\nAnswer only with one JSON object, with no other text. It has every required field, and it follows this JSON schema:\n${JSON.stringify(plainSchema(inObject(schema)))}`;
 
 function messagesOf({ role, parts }) {
   const results = parts.filter((part) => part.functionResponse);
@@ -84,13 +88,17 @@ const withoutFence = (text) =>
     .replace(/\s*```\s*$/, '')
     .trim();
 
+function readForm(text, schema) {
+  const answer = JSON.parse(withoutFence(text));
+  return JSON.stringify(schema.type === 'ARRAY' ? (answer.list ?? answer) : answer);
+}
+
 /** The answer, as Gemini gives it. It fails if a form was asked and this is not JSON. */
-export function fromChat(result, { isForm }) {
+export function fromChat(result, form) {
   const message = result?.choices?.[0]?.message || { content: result?.response, tool_calls: result?.tool_calls };
   const content =
     typeof message.content === 'object' && message.content ? JSON.stringify(message.content) : message.content;
-  const text = isForm ? withoutFence(content || '') : content || '';
-  if (isForm) JSON.parse(text);
+  const text = form ? readForm(content || '', form) : content || '';
   const calls = (message.tool_calls || []).map((call, i) => ({
     functionCall: {
       id: call.id || `call-${i}`,

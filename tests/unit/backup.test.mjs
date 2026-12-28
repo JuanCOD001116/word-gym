@@ -29,9 +29,9 @@ const realLog = [console.log, console.error];
 beforeEach(() => (console.log = console.error = () => {}));
 afterEach(() => ([console.log, console.error] = realLog));
 
-async function ask(run, { body = question, token, name = 'backup', ...options } = {}) {
+async function ask(run, { body = question, token, path = '/v1beta/models/backup:generateContent', ...options } = {}) {
   const text = JSON.stringify(body);
-  const request = new Request(`https://backup.example/v1beta/models/${name}:generateContent`, {
+  const request = new Request(`https://backup.example${path}`, {
     method: 'POST',
     headers: { authorization: `Bearer ${token ?? (await pass())}`, 'content-length': text.length, origin: APP_ORIGIN },
     body: text,
@@ -48,10 +48,24 @@ test('it answers in the way of Gemini, with the same instructions and the same f
     asked = chat;
     return says({ content: '```json\n{"ok": true}\n```' })();
   });
-  assert.deepEqual((await response.json()).candidates[0].content.parts, [{ text: '{"ok": true}' }]);
+  assert.deepEqual((await response.json()).candidates[0].content.parts, [{ text: '{"ok":true}' }]);
   assert.match(asked.messages[0].content, /^You are strict\.[\s\S]*"type":"object"[\s\S]*"boolean"/);
   assert.equal(asked.messages[1].content, 'Is it right?');
   assert.equal(response.headers.get('access-control-allow-origin'), APP_ORIGIN);
+});
+
+test('a list travels inside an object, and it comes back as a list', async () => {
+  const body = { ...question, generationConfig: { responseSchema: { type: 'ARRAY', items: FORM } } };
+  const response = await ask(says({ content: '{"list":[{"ok":true}]}' }), { body });
+  assert.equal((await response.json()).candidates[0].content.parts[0].text, '[{"ok":true}]');
+});
+
+test('one model corrects and another one talks', async () => {
+  const asked = [];
+  const run = async (model) => (asked.push(model), says({ content: '{}' })());
+  await ask(run);
+  await ask(run, { body: { contents: question.contents } });
+  assert.equal(new Set(asked).size, 2);
 });
 
 test('nobody enters without a good pass', async () => {
@@ -85,7 +99,7 @@ test('it does not hear, and it only knows its own addresses', async () => {
   const voice = { ...question, contents: [{ role: 'user', parts: [{ inlineData: { data: 'x' } }] }] };
   const never = () => assert.fail('it asked');
   assert.equal((await ask(never, { body: voice })).status, 415);
-  assert.equal((await ask(never, { name: 'constructor' })).status, 404);
+  assert.equal((await ask(never, { path: '/v1beta/models/other:generateContent' })).status, 404);
   assert.equal((await ask(never, { body: 'x'.repeat(200_001) })).status, 413);
 });
 
@@ -108,6 +122,6 @@ test('the tools go and come back', () => {
   assert.equal(chat.messages[2].tool_calls[0].id, chat.messages[3].tool_call_id);
   assert.deepEqual(chat.tools[0].function.parameters, { type: 'object' });
   const [message] = [{ content: null, tool_calls: [{ id: 'c1', function: { name: 'x', arguments: '{"a":1}' } }] }];
-  const { parts } = fromChat({ choices: [{ message }] }, { isForm: false }).candidates[0].content;
+  const { parts } = fromChat({ choices: [{ message }] }, undefined).candidates[0].content;
   assert.deepEqual(parts, [{ functionCall: { id: 'c1', name: 'x', args: { a: 1 } } }]);
 });

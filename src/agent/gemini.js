@@ -6,7 +6,6 @@ const BUSY = [404, 500, 502, 503, 504];
 
 /** The other models, in Cloudflare (backup/). They understand the same questions, but they cannot hear. */
 export const BACKUP = 'backup';
-const isBackup = (model) => model.startsWith(BACKUP); // the exam compares several
 const BACKUP_TIME = 40_000;
 const BACKUP_HELPS = [429, 'slow', 'bad', ...BUSY];
 
@@ -95,7 +94,7 @@ export class GeminiClient {
 
   // ---------- one question ----------
   #doorOf(model, key) {
-    if (!isBackup(model)) return { base: this.base, headers: { 'x-goog-api-key': key } };
+    if (model !== BACKUP) return { base: this.base, headers: { 'x-goog-api-key': key } };
     const { base, pass } = this.backup();
     return { base, headers: { authorization: `Bearer ${pass}` } };
   }
@@ -142,7 +141,7 @@ export class GeminiClient {
     }
     const wholeDay = /PerDay|per day/i.test(text);
     const max = +(text.match(/quotaValue"\s*:\s*"(\d+)"/) || text.match(/limit: (\d+)/) || [])[1] || 0;
-    const nextDay = isBackup(model) ? nextUtcDay : nextFreeDay;
+    const nextDay = model === BACKUP ? nextUtcDay : nextFreeDay;
     this.#rest(model, wholeDay ? nextDay(this.now()) : this.now() + MINUTE + 5000);
     this.#count(model, wholeDay ? 'day' : 'minute', { max });
   }
