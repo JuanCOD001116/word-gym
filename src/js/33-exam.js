@@ -40,7 +40,7 @@ function fullPart(k){
 const fullName=text=>`Full ${flow.id} ${flow.k}${text?' '+text:''}`;
 /** After a part of the full test: nothing about the marks, only what comes next. */
 async function fullSaved(){
-  app.querySelectorAll('input').forEach(x=>{x.setAttribute('value',x.value);x.toggleAttribute('checked',x.checked)});sealPart(flow.k,app.innerHTML);const F=fullNow(), left=FULL.filter(([k])=>!F.parts[k]);document.body.classList.remove('reading');scrollTo(0,0);dots(FULL.length,FULL.length-left.length);say('');
+  app.querySelectorAll('option:checked').forEach(x=>x.setAttribute('selected',''));app.querySelectorAll('input').forEach(x=>{x.setAttribute('value',x.value);x.toggleAttribute('checked',x.checked)});sealPart(flow.k,app.innerHTML);const F=fullNow(), left=FULL.filter(([k])=>!F.parts[k]);document.body.classList.remove('reading');scrollTo(0,0);dots(FULL.length,FULL.length-left.length);say('');
   app.innerHTML=`<div class="end">${kilo('cheer')}<h2>${left.length?'Part saved':'You finished the exam'}</h2><p>${left.length?'No marks yet, as in the real one. Breathe, drink water and go on when you are ready.':'Now, your marks and every correction.'}</p><p id="sv" role="status">Saving…</p></div><button class="go" id="n1">${left.length?`Next: ${left[0][2]}`:'See my results'}</button>${left.length?'<button id="n2" class="wide1">Stop here for now</button>':''}`;
   const id=flow.id;$('#n1').onclick=()=>{if(left.length){outside();fullPart(left[0][0])}else results(id)};if($('#n2'))$('#n2').onclick=()=>home(null,'','full');await save($('#sv'));
 }

@@ -180,16 +180,14 @@
    "not": "I am not able|as an AI"
   },
   {
-   "name": "corrects his English and saves it",
+   "name": "answers, and leaves the correction to the corrector",
    "say": "I am agree with that, but how I can improve my listening?",
-   "effect": "writing",
-   "right": "agree",
-   "not": "✏️"
+   "not": "I am agree|✏️"
   },
   {
-   "name": "does not correct right English",
+   "name": "says what to practise today",
    "say": "What should I practise today?",
-   "quiet": true
+   "text": "[a-z]"
   },
   {
    "name": "saves a word when he asks",
@@ -209,6 +207,24 @@
    "notTools": [
     "save_word"
    ]
+  },
+  {
+   "name": "counts the mistakes of one exercise, with numbers",
+   "say": "You can tell me. In the exercises when I need to find the mistake which are most common mistakes?",
+   "tools": [
+    "count_mistakes"
+   ],
+   "text": "(4|four)",
+   "not": "third conditional|quite a pretty"
+  },
+  {
+   "name": "counts only today",
+   "say": "How many mistakes with capitals did I make now?",
+   "tools": [
+    "count_mistakes"
+   ],
+   "text": "(4|four)",
+   "not": "third conditional"
   }
  ],
  "reader": [
@@ -297,6 +313,50 @@
    "sentence": "The ____ waited for the train.",
    "typed": "computer",
    "valid": false
+  }
+ ],
+ "correct": [
+  {
+   "name": "his message of the 27th of December",
+   "say": "You can tell me. In the exercises when I need to find the mistake which are most common mistakes?",
+   "find": [
+    "my"
+   ],
+   "min": 2
+  },
+  {
+   "name": "small letters and no marks",
+   "say": "i finished the round tell me if did you see it",
+   "find": [
+    "I finished",
+    "saw"
+   ],
+   "min": 3
+  },
+  {
+   "name": "spanish in the way",
+   "say": "Yesterday I have went to the doctor and he said me that I depend of the coffee.",
+   "find": [
+    "went",
+    "told",
+    "on"
+   ],
+   "min": 3
+  },
+  {
+   "name": "well written, informal",
+   "say": "Yeah, I'd love to try that. What do you suggest?",
+   "clean": true
+  },
+  {
+   "name": "well written, long",
+   "say": "I usually study at night, because I work in the morning, but today I'm really tired.",
+   "clean": true
+  },
+  {
+   "name": "in Spanish",
+   "say": "¿Cómo se dice me da pena?",
+   "spanish": true
   }
  ]
 }

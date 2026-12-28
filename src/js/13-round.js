@@ -19,7 +19,7 @@ function sentences(n,kind,f=()=>true){
 async function start(mode,topic,push=0){
   if(mode==='coach')return coachPage();
   if(!Object.keys(bank).length&&!demo){const el=$('#wait1')||document.createElement('p');el.id='wait1';el.className='soft';el.textContent='Getting your exercises…';app.prepend(el);await bankReady;el.remove()}
-  if(R&&!R.page||mode==='fresh')return mode==='fresh'?freshRound():0;if(R)outside(); if(['ielts','listening','speaking','writing','weekly','practise','exam','words','progress','session','full'].includes(mode)){scrollTo(0,0);return home(null,'',mode)}
+  if(R&&!R.page||mode==='fresh')return mode==='fresh'?freshRound():0;if(R)outside(); if(['ielts','listening','speaking','writing','weekly','practise','exam','words','progress','session','full','sounds','mistakes'].includes(mode)){scrollTo(0,0);return home(null,'',mode)}
   if(mode==='learn')return teachList(saved,'words');if(mode==='numbers')return numbers();if(mode==='hear'){await bankReady;const t=nextEar()||pick1(listens);return t?listening(t):home('The listenings are not here yet. Try in a minute.','fb mid')}
   if(/^talk-/.test(mode)||mode==='desk'){await bankReady;if(!prompts.part1.length)return home('The topics are not here yet. Try in a minute.','fb mid');return mode==='desk'?desk('para'):speaking(mode.slice(5))}
   let list=[],cards=[],more=[],title='',kinds=null,exam=false,head=null; const old=R;R={push,heat:0};
@@ -212,7 +212,7 @@ function formErrors(typed,want,starts,alone){ // what is wrong in the way he wro
   y.forEach((w,i)=>er.push(...(wordErrors(x[i],w,starts&&i===0)||[{rule:'spelling: '+low(w),kind:'spelling',wrong:x[i],right:w}])));return er;
 }
 const extra=r=>`${r.parts?`<p><b>Built from:</b> ${esc(r.parts)}</p>`:''}${r.collocations?`<p><b>Goes with:</b> ${esc(r.collocations)}</p>`:''}${r.watch_out?`<p><b>Watch out:</b> ${esc(r.watch_out)}</p>`:''}`;
-const small=(t,s=t)=>`<span class="mini">${soundOf(t,0)||soundOf(t,1)?`<span class="ipa">${both(us=>{const s=soundOf(t,us);return s?`/${esc(clean(s))}/`:''})}</span>`:''}${canSpeak?`<button data-ipa data-say="${esc(s)}" aria-label="Hear ${esc(t)}">${icon('sound')}</button>`:''}</span>`;
+const small=(t,s=t)=>lazy(small,t,[t,s],`<span class="mini">${soundOf(t,0)||soundOf(t,1)?`<span class="ipa">${both(us=>{const s=soundOf(t,us);return s?`${guess(t)}/${esc(clean(s))}/`:''})}</span>`:''}${canSpeak?`<button data-ipa data-say="${esc(s)}" aria-label="Hear ${esc(t)}">${icon('sound')}</button>`:''}</span>`);
 const contrast=(r,skip)=>{const l=(r.also||[]).filter(a=>a.answer!==skip);return l.length?`<details><summary>Other ways to say it (${l.length})</summary><ul class="alts">${l.map(a=>`<li><b>${esc(a.answer)}</b>${lv(a.cefr)}${small(a.answer)}${esc(a.note)}</li>`).join('')}</ul></details>`:''};
 const slipList=er=>er.length?`<ul class="fix">${er.map(e=>`<li><s>${esc(e.wrong)}</s> <b>${esc(e.right)}</b>: ${esc(e.kind==='verb tense'?'verb':e.rule.replace(/^spelling: .*/,'spelling').replace(/^verb or word form.*/,'right word, but the sentence needs this form'))}</li>`).join('')}</ul>`:'';
 const about1=r=>`<div class="goal"><p><b>${esc(r.item)}</b>${lv(r.cefr)}</p>${GRAM(r)?'':sound(r.item,spoken(r))}<p>${esc(r.meaning)}</p>${lesson(r)}</div>`;
@@ -223,7 +223,7 @@ function result(q,c,o={}){
   const paused1=o.wait&&!q.again&&!practice&&!R.exam;
   const works=!!alt?.fits&&!q.goal, a=alt?.a; // works: another valid answer. The word of the lesson comes back at the end.
   if(alt&&!works)c='unsure';
-  R.answered=true; let raised='';
+  R.answered=true; let raised='';if(form&&EXERCISE[q.kind])form.exercise=EXERCISE[q.kind];
   const back1=more=>({r,kinds:fix&&q.kind==='verbs'?['verbs','fix']:RETRY[q.kind],not:q.x,again:true,...more}); // the same word in another sentence
   const slip1=c!=='right'&&!paused1&&!works&&(c==='wrong'||er.length||alt)&&!practice, log=slip1?attemptOf(q,c,o,er,newId()):null; // his wrong answer, for the coach
   if(R.exam){ // no help and no answers until the end. Any mistake counts, as in the real one
@@ -263,7 +263,7 @@ function result(q,c,o={}){
       :alt.fits?`<p>${w} is valid, but this time the goal is ${target}.</p>`:alt.form?`<p>${w} is valid. In this sentence it has to be <b>${esc(alt.good)}</b>.</p>`:`<p>${w} has the right meaning, but it does not fit in this sentence.</p>`;
     body+=`<div class="goal"><p><b>The goal:</b> ${target}${lv(r.cefr)}</p>${sound(r.item,spoken(r))}<p>${esc(r.meaning)}</p>${a.note?`<p><b>The difference:</b> ${esc(a.note)}</p>`:''}${line?`<p><b>The sentence</b></p>${line}`:''}</div>`;
   }else if(paused1)body=`<p><b>${esc(given)}</b> could also be right, but I cannot check it now: ${allResting()?'the free limit of Gemini is used up':'Gemini did not answer'}. It does not count as right or wrong yet. ${tomorrow()} it is decided, and your progress changes only then.</p><div class="goal"><p><b>The goal:</b> ${target}${lv(r.cefr)}</p>${sound(r.item,spoken(r))}<p>${esc(r.meaning)}</p>${line}</div>`;
-  else if(o.own)body=`<p>You wrote: ${esc(given)}</p>${slipList(er)}<p>${esc(tidy(o.use.note))}</p>${tidy(o.use.better)&&tidy(o.use.better)!==given?`<div class="goal"><p><b>How a Band 8 student would say it</b></p><p>${esc(tidy(o.use.better))}</p>${hearAll(tidy(o.use.better))}</div>`:''}${c==='right'?'':about1(r)}`;
+  else if(o.own)body=`<p>You wrote: ${esc(given)}</p>${slipList(er)}<p>${esc(tidy(o.use.note))}</p>${tidy(o.use.better)&&tidy(o.use.better)!==given?`<div class="goal"><p><b>How a Band 8 student would say it</b></p>${reader(tidy(o.use.better))}${hearAll(tidy(o.use.better))}</div>`:''}${c==='right'?'':about1(r)}`;
   else if(o.reasons)body=`${q.kind==='why'?(c!=='right'?`<p><b>The reason:</b> ${esc(want)}.</p>`:''):''}${line||`<p><b>${esc(q.ex.a)}</b></p>`}<ul class="alts why">${[...o.reasons].sort((x,y)=>(y[0]===given)-(x[0]===given)).map(([w,y])=>`<li><s>${esc(w)}</s>: ${esc(y)}.</li>`).join('')}</ul>${about1(r)}`;
   else if(q.kind==='say')body=`${c==='right'?'':given==='no idea'?'':`<p>You chose: ${esc(given)}</p>`}<p>${target}${lv(r.cefr)}</p>${sound(r.item,spoken(r))}<p>${esc(r.meaning)}</p>${lesson(r)}${r.example?reader(r.example)+hearAll(r.example):''}`;
   else if(o.whole)body=`${c!=='right'&&given&&!fix&&q.kind!=='verbs'?`<p>You wrote: ${esc(given)}</p>`:''}${o.silent?`<p>You wrote: ${esc(given||'nothing')}</p>`:slipList(er)}${o.also1?`<p>${esc(o.also1)}</p>`:''}${o.no?`<p><b>Why not:</b> ${esc(o.no)}</p>`:''}${line||reader(want)}${o.why?`<p><b>The verbs:</b> ${esc(o.why)}</p>`:''}${q.kind==='order'||q.kind==='verbs'?about1(r):''}`;

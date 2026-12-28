@@ -27,18 +27,20 @@ async function load(){
   const names=wait.map(f=>f.name);
   for(const d of [...coming.filter(Boolean),...unsaved.filter(u=>!names.includes(u.name)).map(u=>u.data)]) {absorb(d);for(const w of d.wanted||[]) if(!saved.includes(w)) saved.push(w)}
 }
+const wroteOf=d=>{for(const x of d.written||[])if(!wrote.some(y=>y===x))wrote.push(Object.assign(x,{date:d.date}))};
 let later=[]; // rounds that GitHub has not added yet: their exercises and explanations
 function bankOf(d){
   for(const x of d.bank||[])addBank({item:x.item,ex:[x.ex]});
   for(const x of d.explain||[]){const b=bank[norm(x.item)]??={ex:[]};for(const k of ['form','use'])if(x[k]&&!b[k])b[k]=x[k];const id=y=>low(String(y.answer||y[0]));for(const k of ['slips','near'])if(x[k]?.length)b[k]=[...(b[k]||[]),...x[k].filter(y=>!(b[k]||[]).some(z=>id(z)===id(y)))].slice(0,6)}
 }
 function absorb(d){ // what a round changes, before GitHub adds it
-  for(const [k,v] of Object.entries(d.seen||{}))seen[k]=[d.date,v[0]]; if(d.bank||d.explain||d.attempts||d.diagnoses){later.push(d);bankOf(d);attemptsOf(d)}
+  for(const [k,v] of Object.entries(d.seen||{}))seen[k]=[d.date,v[0]]; if(d.bank||d.explain||d.attempts||d.diagnoses||d.written){later.push(d);bankOf(d);attemptsOf(d);wroteOf(d)}
   for(const x of d.learned||[])if(!find(x.item))rows.push({...x,project:'english',level:0,next:d.date,history:[]});
   for(const x of d.wake||[]){const i=queue.findIndex(r=>norm(r.item)===norm(x));if(i>=0)rows.push({...queue.splice(i,1)[0],level:0,next:d.date,history:[]})}
   for(const x of d.explain||[]){const q=find(x.item);if(q){for(const a of x.also||[])if(!(q.also||[]).some(y=>norm(y.answer)===norm(a.answer)))q.also=[...(q.also||[]),a];for(const k of ['parts','collocations','watch_out'])if(x[k]&&!q[k])q[k]=x[k]}}
   for(const x of d.sentences_kept||[])kept=[...kept.filter(k=>low(k.text)!==low(x.text)),{...x,date:d.date}];
   if(d.unwanted)saved=saved.filter(w=>!d.unwanted.some(x=>low(tidy(x))===low(tidy(w)))); if(d.goal)goal=d.goal;
+  if(d.sentences?.total)marks.push({date:d.date,skill:'use of English',correct:d.sentences.right,total:d.sentences.total,topic:'app: capitals and punctuation'});
   for(const x of [d.exam||[]].flat())marks.push({date:d.date,skill:x.skill||'reading',correct:x.right,total:x.total,band:x.band,topic:'app: '+d.round}); if(d.answers?.length)marks.push({date:d.date,skill:'vocabulary',correct:d.answers.filter(a=>a.result==='right').length,total:d.answers.length,topic:'app: '+d.round});
   for(const x of d.also||[]){const r=find(x.item);if(r&&!(r.also||[]).some(a=>norm(a.answer)===norm(x.also.answer)))r.also=[...(r.also||[]),x.also]}
   for(const p of d.pending||[])if(!pend.some(x=>x.id===p.id)&&!judged.some(x=>x.id===p.id))pend.push({...p,date:d.date});

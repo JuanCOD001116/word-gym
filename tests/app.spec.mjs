@@ -11,7 +11,7 @@ test.beforeEach(async ({page, request}) => {
     speechSynthesis.speak = u => { window.said = u.text; setTimeout(() => u.onend?.(), 15); };
     if (!localStorage['wg.cfg']) { localStorage['wg.cfg'] = '{"repo":"me/vault","token":"key"}'; localStorage['wg.ai'] = '"AI"'; }
   });
-  await page.goto('/app'); await page.waitForFunction(() => window.T('listens.length') === 2);
+  await page.goto('/app'); await page.waitForFunction(() => window.T('listens.length') === 3);
 });
 test.afterEach(() => expect(errors).toEqual([]));
 const saved = async page => { await expect(page.locator('#sv')).toContainText('Saved'); };
@@ -78,7 +78,7 @@ test('Sunday exam: the parts are kept, also on another device', async ({page}) =
     for (const q of await page.locator('.rq').all()) (await q.locator('label').count()) ? await q.locator('label').first().click() : await q.locator('input').fill('sand');
     await page.click('#rq .go'); await saved(page); await page.click('#hm');
   }
-  await page.reload(); await page.waitForFunction(() => window.T('listens.length') === 2); await look(page, "home(null,'','weekly')");
+  await page.reload(); await page.waitForFunction(() => window.T('listens.length') === 3); await look(page, "home(null,'','weekly')");
   await expect(page.locator('.path .done')).toHaveCount(3); await expect(page.locator('.path .now')).toContainText('Language');
 });
 
@@ -97,7 +97,7 @@ test('a normal round can be played to the end', async ({page}) => {
 });
 
 test('nothing is wider than a phone', async ({page}) => {
-  for (const t of ['today', 'practise', 'exam', 'full', 'words', 'progress', 'listening', 'speaking', 'writing', 'weekly', 'ielts']) {
+  for (const t of ['today', 'practise', 'exam', 'full', 'sounds', 'mistakes', 'words', 'progress', 'listening', 'speaking', 'writing', 'weekly', 'ielts']) {
     await look(page, `home(null,'','${t}')`); expect(await page.evaluate(() => document.documentElement.scrollWidth), t).toBeLessThanOrEqual(390);
   }
 });
@@ -174,7 +174,7 @@ test('the full exam says nothing about the marks until the end', async ({page, r
   await expect(page.locator('.end')).toContainText('No marks yet'); await saved(page); await expect(page.locator('main')).not.toContainText('of 3');
   expect((await inbox(request)).at(-1)).toMatchObject({round: expect.stringMatching(/^Full \S+ l1 one$/), exam: {right: 1, total: 3}, attempts: [{}, {}]});
   await page.click('#n2'); await expect(page.locator('.path .done')).toHaveCount(1);
-  await page.reload(); await page.waitForFunction(() => window.T('listens.length') === 2); await look(page, "home(null,'','exam')"); await expect(page.locator('main')).toContainText('1 of 10 parts done');
+  await page.reload(); await page.waitForFunction(() => window.T('listens.length') === 3); await look(page, "home(null,'','exam')"); await expect(page.locator('main')).toContainText('1 of 10 parts done');
   await page.click('[data-go=full]'); await page.click('#fe'); await page.click('#wl1'); await expect(page.locator('main')).toContainText('Listening, part 1: 1 of 3');
   await page.locator('summary').first().click(); await expect(page.locator('.sealed input').first()).toHaveValue('brathwaite'); await expect(page.locator('.sealed')).toContainText('27.50');
 });
@@ -197,4 +197,50 @@ test('a reminder arrives and shows its text', async ({page, context, request}) =
   const cdp = await context.newCDPSession(page); let id; cdp.on('ServiceWorker.workerRegistrationUpdated', e => { id = e.registrations.at(-1)?.registrationId || id; }); await cdp.send('ServiceWorker.enable'); await expect.poll(() => id).toBeTruthy();
   await cdp.send('ServiceWorker.deliverPushMessage', {origin: 'http://127.0.0.1:8124', registrationId: id, data: '{"title":"Your task","body":"Four words","tag":"morning"}'});
   await expect.poll(() => page.evaluate(async () => (await (await navigator.serviceWorker.ready).getNotifications()).map(n => `${n.title}: ${n.body}`))).toContain('Your task: Four words');
+});
+
+// ---------- the kinds of question, the sounds and the count ----------
+test('headings, yes and no, and a box of words', async ({page}) => {
+  await look(page, "reading(texts.find(t=>t.id==='kinds'))"); await expect(page.locator('.bank2 li')).toHaveCount(3); await expect(page.locator('article .pl').first()).toHaveText('A');
+  await page.locator('[data-q="0"] select').selectOption('i'); await page.locator('[data-q="1"] select').selectOption('iii'); await page.locator('[data-q="2"] label', {hasText: 'Not given'}).click(); await page.click('#rq .go');
+  await expect(page.locator('.end h2')).toHaveText('2 of 3'); await expect(page.locator('[data-q="1"] .ans')).toContainText('ii. Second idea');
+  await look(page, "outside(),reading(texts.find(t=>t.id==='box'))"); await page.locator('select').selectOption('sun'); await page.click('#rq .go'); await expect(page.locator('.end h2')).toHaveText('1 of 1');
+});
+
+test('a map and a list of people in a listening', async ({page}) => {
+  await look(page, "listening(listens.find(t=>t.id==='plan'))"); await expect(page.locator('#g1')).toBeEnabled(); await listen(page); await expect(page.locator('.plan rect')).toHaveCount(2);
+  await page.locator('[data-q="0"] select').selectOption('A'); await page.locator('[data-q="1"] select').selectOption('A'); await page.click('#rq .go'); await expect(page.locator('.end h2')).toHaveText('1 of 2'); await expect(page.locator('[data-q="1"] .ans')).toContainText('B. Ann');
+});
+
+test('every drill of the sounds lab works, and it is saved', async ({page, request}) => {
+  for (const k of ['pairs', 'endings', 'stress', 'links']) {
+    await look(page, "home(null,'','sounds')"); await page.click(`[data-lab=${k}]`);
+    while (!(await page.locator('#sv').count())) { if (await page.locator('#a').count()) { await page.fill('#a', 'an apple'); await page.click('#f .go'); } else await page.locator('.opts button').first().click(); await page.click('#next'); await page.waitForTimeout(60); }
+    await saved(page);
+  }
+  expect((await inbox(request)).filter(d => /^Sounds/.test(d.round)).map(d => d.exam.skill)).toEqual(Array(4).fill('pronunciation'));
+});
+
+test('his mistakes are counted exactly, on the screen and by the coach', async ({page}) => {
+  await look(page, "home(null,'','mistakes')"); await expect(page.locator('.nums')).toContainText('2mistakes'); await expect(page.locator('.kinds summary').first()).toContainText('Capital letter2');
+  await page.click('[data-days="30"]'); await expect(page.locator('.nums')).toContainText('3mistakes');
+  await page.click('[data-tab=today]'); await page.click('.chip.coach'); await page.fill('#ct', 'And how many mistakes did I make now?'); await page.click('#cf .go');
+  await expect(page.locator('.msg.him').last()).toContainText('TOTAL 2: capital letter 2'); await expect(page.locator('.pencil.well')).toContainText('Well written');
+});
+
+test('a rare word has its symbols too, and one unknown word does not leave a sentence without them', async ({page}) => {
+  await look(page, "(app.insertAdjacentHTML('beforeend','<div id=\"zz\">'+small('desensitized')+reader('They were insensate and blorfnax today.')+'</div>'),0)");
+  await expect(page.locator('#zz .ipa')).toContainText('≈'); await expect(page.locator('#zz .rw')).toHaveCount(6); await expect(page.locator('#zz')).toContainText('ɪnˈsenseɪt');
+});
+
+test('a real conversation: the next question comes from his answer', async ({page, request}) => {
+  await look(page, "start('talk-live')"); await page.click('#g1');
+  for (let i = 0; i < 2; i++) { await page.click('#mic'); await page.waitForTimeout(1200); await page.click('#mic'); await page.click(i ? '#nf' : '#nx'); }
+  await expect(page.locator('.end h2')).toHaveText('Around band 6'); await saved(page); const d = (await inbox(request)).at(-1); expect(d.work.parts[1].ask).toBe('You live here! Why do you like it?');
+});
+
+test('five minutes to plan an essay, and the drawings of Task 1', async ({page}) => {
+  await look(page, "home(null,'','writing')"); await page.click('[data-plan1]'); for (const k of ['opinion', 'one', 'ex1', 'two']) await page.fill('#p-' + k, 'Some notes here'); await page.click('#wf .go');
+  await expect(page.locator('main')).toContainText('In my town, the bus is free.'); await saved(page);
+  await look(page, "(outside(),desk('chart',{id:'x',title:'How tea is made',kind:'process',steps:['Pick it','Dry it']}),0)"); await expect(page.locator('.steps1 li')).toHaveCount(2); await expect(page.locator('.ask')).toContainText('The diagram shows how tea is made');
 });

@@ -178,7 +178,7 @@ mark{background:#6d4a00;color:#ffe2a3;border-radius:5px;padding:0 4px}s.bad{colo
 #cl{display:grid;gap:12px;padding-top:14px;align-content:start}.msg{display:grid;max-width:100%}.msg p{margin:0 0 8px}.msg p:last-child{margin:0}.msg ul{margin:4px 0 8px;padding-left:20px}
 .msg.him{grid-template-columns:42px minmax(0,1fr);gap:10px;align-items:start}.msg.him>div{background:var(--card);border-radius:4px 18px 18px 18px;padding:12px 15px}.msg.him .kilo{width:42px}
 .msg.me{background:var(--raise);border-radius:18px 18px 4px 18px;padding:12px 15px;justify-self:end;max-width:86%}
-.act{display:flex;gap:12px;align-items:center;width:100%;margin-top:10px;background:var(--raise)}.act svg{width:42px;height:42px;padding:9px;border-radius:12px;flex:none}.act b,.act small{display:block}.act small{color:var(--soft);font-size:14px;font-weight:400}.pencil{border-bottom:1px solid var(--line);margin-bottom:10px;padding-bottom:8px;color:var(--gold)}.pencil ul{color:var(--ink);margin:4px 0 0}.done2{display:block;margin-top:8px;color:var(--green);font-size:14px}
+.act{display:flex;gap:12px;align-items:center;width:100%;margin-top:10px;background:var(--raise)}.act svg{width:42px;height:42px;padding:9px;border-radius:12px;flex:none}.act b,.act small{display:block}.act small{color:var(--soft);font-size:14px;font-weight:400}.pencil{justify-self:end;max-width:92%;border-right:4px solid var(--gold);padding:4px 14px;color:var(--gold);margin:-4px 0 0}.pencil ul,.pencil p{color:var(--ink);margin:4px 0 0}.pencil.well{border-color:var(--green);color:var(--green)}.done2{display:block;margin-top:8px;color:var(--green);font-size:14px}
 #cf{position:fixed;inset:auto 0 0;z-index:4;background:var(--bg);border-top:2px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) 54px;gap:8px;align-items:end;padding:10px max(16px,calc(50vw - 304px)) calc(10px + env(safe-area-inset-bottom))}#cf textarea{margin:0;resize:none;max-height:180px}#cf .go{width:54px;min-height:54px;padding:0;display:grid;place-items:center}#cf svg{width:26px;height:26px}
 /* the session and the notes */
 .pills.wrap{flex-wrap:wrap;overflow:visible;padding:4px 0 2px}.pills svg{width:18px;height:18px;vertical-align:-4px;margin-right:6px}.pills small{opacity:.7;font-weight:400}
@@ -189,6 +189,18 @@ mark{background:#6d4a00;color:#ffe2a3;border-radius:5px;padding:0 4px}s.bad{colo
 .note h3{font-size:19px;margin:18px 0 6px}.note h4{margin:14px 0 4px}.note ul,.note ol{padding-left:20px;margin:6px 0}.note mark,mark{border-radius:4px}
 .sealed{border-top:1px solid var(--line);padding-top:6px}
 #nav div{grid-template-columns:repeat(5,1fr)}#nav button{font-size:12px}
+.lz{display:contents}.apx{font-style:normal;color:var(--soft);margin-right:3px;cursor:help}
+/* the kinds of question of the exam */
+select{font:inherit;color:inherit;min-height:50px;border:2px solid var(--line);border-radius:14px;background:var(--card);padding:8px 12px;max-width:100%}select:focus{border-color:var(--talk);outline:0}
+.gapq select{min-height:44px;margin:0 6px;padding:4px 8px}.optq{display:grid;gap:8px}.optq select{width:100%}.intro1{margin:22px 0 8px}.pl{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--raise);color:var(--gold);margin-right:4px}
+.bank1{display:flex;flex-wrap:wrap;gap:8px;border:2px dashed var(--line);border-radius:14px;padding:12px}.bank1 span{background:var(--raise);border-radius:9px;padding:4px 11px;font-weight:600}.bank2{list-style:none;margin:8px 0;padding:12px 14px;border:2px dashed var(--line);border-radius:14px}.bank2 li{margin:5px 0;display:grid;grid-template-columns:30px 1fr}.bank2 b{color:var(--gold);display:inline-block;min-width:26px}
+.plan{width:100%;height:auto;display:block;margin:10px 0;background:var(--card);border-radius:16px;padding:8px}.plan rect{fill:var(--raise);stroke:var(--line);stroke-width:1.5}.plan .soft1{fill:none;stroke-dasharray:4 4}.plan .green1{fill:#114631}.plan .blue1{fill:#123f63}.plan text{fill:var(--ink);stroke:none;font-size:10.500px}.plan .sf{fill:var(--soft)}
+.steps1{list-style:none;counter-reset:s;margin:10px 0 0;padding:0}.steps1 li{counter-increment:s;position:relative;background:var(--raise);border-radius:12px;padding:10px 14px 10px 50px;margin-bottom:22px;min-height:46px}.steps1 li::before{content:counter(s);position:absolute;left:12px;top:9px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--go);color:var(--on-go);font-weight:800;font-size:14px}.steps1 li:not(:last-child)::after{content:"";position:absolute;left:50%;bottom:-17px;border:7px solid transparent;border-top-color:var(--soft);border-bottom:0}
+.opts.syl{display:flex;flex-wrap:wrap}.opts.syl button{flex:1;text-align:center;font-size:20px}.opts.syl button::before{display:none}
+.kinds{margin-top:16px}.kinds summary{display:grid;grid-template-columns:1fr auto;gap:4px 12px;color:var(--ink);padding:8px 0}.kinds summary b{font-size:19px}.kinds summary i{grid-column:1/-1;height:9px;border-radius:5px;background:var(--bad)}
+.well{color:var(--green)}
+.opts button:not([data-n])::before{display:none}
+.plan .big{font-size:19px;font-weight:800}
 </style>
 </head>
 <body>
@@ -234,7 +246,9 @@ var Agent = (() => {
     GeminiError: () => GeminiError,
     Team: () => Team,
     dayInCalifornia: () => dayInCalifornia,
+    instructions: () => instructions,
     nextFreeDay: () => nextFreeDay,
+    readCorrection: () => readCorrection,
     sections: () => sections
   });
 
@@ -582,7 +596,7 @@ ${t.q.map((q, i) => `${i + 1}. ${q.t === "tfn" ? `True, False or Not given? ${q.
   var ONE = (list, description) => ({ type: "STRING", enum: list, description });
   var form = (properties, required = Object.keys(properties)) => ({ type: "OBJECT", properties, required });
   var short = (s, n = 160) => tidy(s).slice(0, n);
-  function createTools({ memory, contract, skills, kinds }) {
+  function createTools({ memory, contract, skills }) {
     const word = (r) => ({ item: r.item, meaning: short(r.meaning, 120), topic: r.topic || "", state: memory.stateOf(r) });
     const mustFind = (item) => {
       const r = memory.find(item);
@@ -611,11 +625,19 @@ ${t.q.map((q, i) => `${i + 1}. ${q.t === "tfn" ? `True, False or Not given? ${q.
       },
       {
         name: "recent_mistakes",
-        description: "His last wrong answers with his exact words, and the writing rules that he fails most. Use it when he asks why he fails, or what to improve.",
+        description: "His last wrong answers in the exercises, one by one, with his exact words and the cause if it is known. Use it when he asks why he fails something. To count, use count_mistakes.",
         parameters: form({ rule: TEXT("only the ones about this rule or word") }, []),
         run({ rule = "" }) {
           const has = (x) => JSON.stringify(x).toLowerCase().includes(rule.toLowerCase());
           return { attempts: memory.attempts().filter(has).slice(-10).map((a) => ({ date: a.date, item: a.item, exercise: a.kind, question: short(a.ask), he_wrote: a.given, right: a.want, cause: a.cause || "" })), writing_rules: memory.writingRules().filter(has).slice(0, 8) };
+        }
+      },
+      {
+        name: "count_mistakes",
+        description: 'The exact count of his mistakes when he writes: capitals, punctuation, spelling, verbs, articles... by kind, by rule and by exercise, with what he wrote. ALWAYS use it when he asks how many, how often, which are the most common, or about his mistakes in an exercise. "Find the mistake", "correct the sentence" and "repair" are the exercise "Fix the sentence".',
+        parameters: form({ days: { type: "INTEGER", description: '1 for today or "now", 7 for this week, 30 for the month, 365 for everything. 7 if he does not say it' }, exercise: ONE(["Fix the sentence", "Dictation", "Fill the gap", "Speaking", "Writing desk", "With your tutor"], "only one exercise, if he names it"), kind: TEXT("only one kind, if he names it: capital, comma, spelling, verb...") }, []),
+        run({ days = 7, exercise = "", kind = "" }) {
+          return memory.countMistakes({ days: Math.max(1, days), exercise, kind });
         }
       },
       {
@@ -656,17 +678,6 @@ ${t.q.map((q, i) => `${i + 1}. ${q.t === "tfn" ? `True, False or Not given? ${q.
         }
       },
       {
-        name: "log_writing",
-        description: "Corrects his last message: every mistake of English that it has, or none. The app shows him the corrections above your answer. Use it first, and once, for each message that he writes in English.",
-        parameters: form({ text: TEXT("his message, copied exactly"), errors: { type: "ARRAY", description: "every mistake, or an empty list", items: form({ wrong: TEXT("copied exactly from his message"), right: TEXT("the correction"), rule: TEXT("a short name for the rule"), kind: ONE(kinds, "kind of mistake") }) } }, ["text"]),
-        run({ text, errors = [] }, effects) {
-          if (effects.some((e) => e.type === "writing")) throw new Error("This message is already saved");
-          const good = errors.map((e) => ({ wrong: tidy(e?.wrong), right: tidy(e?.right), rule: short(e?.rule, 60), kind: kinds.includes(e?.kind) ? e.kind : "word choice" })).filter((e) => e.wrong && e.right && e.rule && e.wrong !== e.right && tidy(text).includes(e.wrong));
-          effects.push({ type: "writing", text: tidy(text), errors: good });
-          return `Saved with ${good.length} mistakes`;
-        }
-      },
-      {
         name: "remember",
         description: "Remembers one thing about him that helps to teach him: a goal, an interest, what works for him. One short sentence. Never health, money, politics, religion or other people.",
         parameters: form({ note: TEXT("the sentence") }),
@@ -691,6 +702,10 @@ ${t.q.map((q, i) => `${i + 1}. ${q.t === "tfn" ? `True, False or Not given? ${q.
 
   // src/agent/coach.mjs
   var MEMORY_OF_THE_CHAT = 14;
+  function readCorrection(o, text, kinds) {
+    const whole = tidy(text), errors = (o?.errors || []).map((e) => ({ wrong: tidy(e?.wrong), right: tidy(e?.right), rule: tidy(e?.rule).slice(0, 60), kind: kinds.includes(e?.kind) ? e.kind : "word choice" })).filter((e, i, l) => e.wrong && e.right && e.rule && e.wrong !== e.right && whole.includes(e.wrong) && l.findIndex((x) => x.wrong === e.wrong && x.right === e.right) === i);
+    return { english: o?.english !== false, errors, better: tidy(o?.better) === whole ? "" : tidy(o?.better) };
+  }
   var Team = class {
     /** @param {object} deps client, memory (a port), and book(): {text, contract, config, profile} read from the vault */
     constructor({ client, memory, book, kinds }) {
@@ -735,10 +750,16 @@ ${t.q.map((q, i) => `${i + 1}. ${q.t === "tfn" ? `True, False or Not given? ${q.
         throw new GeminiError("bad", "A diagnosis that makes no sense");
       }
     }
+    // ---------- the corrector of the chat ----------
+    /** Every message in English is read by somebody who does nothing else, so no mistake is lost in the conversation. */
+    async correct(text) {
+      const b = this.#needBook(), o = await this.ask("corrector", { system: instructions(b.text, "correct"), input: `HIS MESSAGE: ${JSON.stringify(text)}`, schema: schemaOf(b.contract, "correction"), models: b.config.models?.medium, ms: 2e4 });
+      return { text: tidy(text), ...readCorrection(o, text, this.kinds) };
+    }
     // ---------- the coach ----------
     /** One turn of the conversation. "history" is [{role: 'user' | 'model', text}], and its last message is his. */
     async chat(history) {
-      const b = this.#needBook(), tools = createTools({ memory: this.memory, contract: b.contract, skills: b.config.skills || [], kinds: this.kinds });
+      const b = this.#needBook(), tools = createTools({ memory: this.memory, contract: b.contract, skills: b.config.skills || [] });
       const system = `${instructions(b.text, "chat")}
 
 Today is ${this.memory.today()}.
@@ -802,18 +823,20 @@ async function load(){
   const names=wait.map(f=>f.name);
   for(const d of [...coming.filter(Boolean),...unsaved.filter(u=>!names.includes(u.name)).map(u=>u.data)]) {absorb(d);for(const w of d.wanted||[]) if(!saved.includes(w)) saved.push(w)}
 }
+const wroteOf=d=>{for(const x of d.written||[])if(!wrote.some(y=>y===x))wrote.push(Object.assign(x,{date:d.date}))};
 let later=[]; // rounds that GitHub has not added yet: their exercises and explanations
 function bankOf(d){
   for(const x of d.bank||[])addBank({item:x.item,ex:[x.ex]});
   for(const x of d.explain||[]){const b=bank[norm(x.item)]??={ex:[]};for(const k of ['form','use'])if(x[k]&&!b[k])b[k]=x[k];const id=y=>low(String(y.answer||y[0]));for(const k of ['slips','near'])if(x[k]?.length)b[k]=[...(b[k]||[]),...x[k].filter(y=>!(b[k]||[]).some(z=>id(z)===id(y)))].slice(0,6)}
 }
 function absorb(d){ // what a round changes, before GitHub adds it
-  for(const [k,v] of Object.entries(d.seen||{}))seen[k]=[d.date,v[0]]; if(d.bank||d.explain||d.attempts||d.diagnoses){later.push(d);bankOf(d);attemptsOf(d)}
+  for(const [k,v] of Object.entries(d.seen||{}))seen[k]=[d.date,v[0]]; if(d.bank||d.explain||d.attempts||d.diagnoses||d.written){later.push(d);bankOf(d);attemptsOf(d);wroteOf(d)}
   for(const x of d.learned||[])if(!find(x.item))rows.push({...x,project:'english',level:0,next:d.date,history:[]});
   for(const x of d.wake||[]){const i=queue.findIndex(r=>norm(r.item)===norm(x));if(i>=0)rows.push({...queue.splice(i,1)[0],level:0,next:d.date,history:[]})}
   for(const x of d.explain||[]){const q=find(x.item);if(q){for(const a of x.also||[])if(!(q.also||[]).some(y=>norm(y.answer)===norm(a.answer)))q.also=[...(q.also||[]),a];for(const k of ['parts','collocations','watch_out'])if(x[k]&&!q[k])q[k]=x[k]}}
   for(const x of d.sentences_kept||[])kept=[...kept.filter(k=>low(k.text)!==low(x.text)),{...x,date:d.date}];
   if(d.unwanted)saved=saved.filter(w=>!d.unwanted.some(x=>low(tidy(x))===low(tidy(w)))); if(d.goal)goal=d.goal;
+  if(d.sentences?.total)marks.push({date:d.date,skill:'use of English',correct:d.sentences.right,total:d.sentences.total,topic:'app: capitals and punctuation'});
   for(const x of [d.exam||[]].flat())marks.push({date:d.date,skill:x.skill||'reading',correct:x.right,total:x.total,band:x.band,topic:'app: '+d.round}); if(d.answers?.length)marks.push({date:d.date,skill:'vocabulary',correct:d.answers.filter(a=>a.result==='right').length,total:d.answers.length,topic:'app: '+d.round});
   for(const x of d.also||[]){const r=find(x.item);if(r&&!(r.also||[]).some(a=>norm(a.answer)===norm(x.also.answer)))r.also=[...(r.also||[]),x.also]}
   for(const p of d.pending||[])if(!pend.some(x=>x.id===p.id)&&!judged.some(x=>x.id===p.id))pend.push({...p,date:d.date});
@@ -941,14 +964,21 @@ const setAccent=a=>{accent=a;store.set('ipa',a);document.documentElement.dataset
 const soundOf=(t,us)=>sounds[(t||'').split(/\s+/).filter(Boolean).join(' ')]?.[us?1:0]||'';
 const both=f=>`<span class="uk">${f(0)}</span><span class="us">${f(1)}</span>`;
 const clean=s=>s.split(' ').filter(x=>x!=='-').join(' ');
+// Everything in English has its symbols. If a text does not have them yet, it is drawn without them, and they appear a moment later.
+const waiting1=new Map();let lazyN=0,lazyT=0;
+function lazy(draw,text,args,html){
+  if(!text||soundOf(text,0)||soundOf(text,1)||typeof learnSounds!=='function')return html;const id='z'+(++lazyN);waiting1.set(id,{draw,text,args});
+  clearTimeout(lazyT);lazyT=setTimeout(async()=>{const L=[...waiting1];waiting1.clear();await learnSounds(L.map(([,x])=>x.text)).catch(()=>{});for(const [id,x] of L){const el=document.querySelector(`[data-lz="${id}"]`);if(el&&(soundOf(x.text,0)||soundOf(x.text,1)))el.outerHTML=x.draw(...x.args)}},30);
+  return `<span data-lz="${id}" class="lz">${html}</span>`;
+}
 function sound(text,say=text){ // the IPA, a button to hear it and one to change the accent
-  if(!soundOf(text,0)&&!soundOf(text,1))return canSpeak?`<div class="sound"><button data-say="${esc(say)}">Hear it</button></div>`:'';
-  return `<div class="sound"><span class="ipa">${both(us=>{const s=soundOf(text,us);return s?`/${esc(clean(s))}/`:'not available'})}</span>${canSpeak?`<button data-ipa data-say="${esc(say)}">Hear it</button><button data-ipa data-say="${esc(say)}" data-slow="1">Slowly</button>`:''}<button data-accent-swap aria-label="Change accent">${both(us=>us?'US':'UK')}</button></div>`;
+  if(!soundOf(text,0)&&!soundOf(text,1))return lazy(sound,text,[text,say],canSpeak?`<div class="sound"><button data-say="${esc(say)}">Hear it</button></div>`:'');
+  return `<div class="sound"><span class="ipa">${both(us=>{const s=soundOf(text,us);return s?`${guess(text)}/${esc(clean(s))}/`:'not available'})}</span>${canSpeak?`<button data-ipa data-say="${esc(say)}">Hear it</button><button data-ipa data-say="${esc(say)}" data-slow="1">Slowly</button>`:''}<button data-accent-swap aria-label="Change accent">${both(us=>us?'US':'UK')}</button></div>`;
 }
 const hearAll=t=>canSpeak&&t?`<div class="sound"><button data-say="${esc(t)}">Hear the sentence</button><button data-say="${esc(t)}" data-slow="1">Slowly</button></div>`:'';
 function reader(text){ // each word with its sound under it. Tap one to hear it.
   const w=(text||'').split(/\s+/).filter(Boolean), k=[soundOf(text,0).split(' '),soundOf(text,1).split(' ')];
-  if(!w.length)return''; if(k[0].length!==w.length&&k[1].length!==w.length)return`<p>${esc(text)}</p>`;
+  if(!w.length)return''; if(k[0].length!==w.length&&k[1].length!==w.length)return lazy(reader,text,[text],`<p>${esc(text)}</p>`);
   return `<div class="read">${w.map((x,i)=>`<button class="rw" data-ipa data-say="${esc(x.replace(/[^\p{L}\p{N}' -]/gu,''))}"><span>${esc(x)}</span><small>${both(us=>{const s=k[us];return s.length===w.length&&s[i]!=='-'?esc(s[i]):'&nbsp;'})}</small></button>`).join('')}</div>`;
 }
 const GUIDE={'ˈ':'the syllable after this mark is the strong one','ː':'hold the sound longer','ə':'a very short, lazy vowel, mouth relaxed: <b>a</b>bout','ɪ':'short, between Spanish i and e: sh<b>i</b>p','iː':'long i, lips smiling: sh<b>ee</b>p','æ':'between a and e, mouth wide open: c<b>a</b>t','ʌ':'a short a, mouth half closed: c<b>u</b>p','ɑː':'a long a from the throat: f<b>a</b>ther','ɒ':'a short o, lips round: h<b>o</b>t','ɔː':'a long o, lips round: d<b>oo</b>r','ʊ':'a short u, lips relaxed: b<b>oo</b>k','uː':'a long u: f<b>oo</b>d','ɜː':'like ə, but long: b<b>ir</b>d','eɪ':'like Spanish ei: d<b>ay</b>','aɪ':'like Spanish ai: m<b>y</b>','ɔɪ':'like Spanish oi: b<b>oy</b>','əʊ':'from ə to u: g<b>o</b>','oʊ':'from o to u: g<b>o</b>','aʊ':'like Spanish au: n<b>ow</b>','ɪə':'from ɪ to ə: h<b>ere</b>','eə':'from e to ə: h<b>air</b>','ʊə':'from ʊ to ə: t<b>our</b>','θ':'tongue between the teeth, only air: <b>th</b>ink','ð':'the same with voice, like the d in Spanish <i>cada</i>: <b>th</b>is','ʃ':'the sound to ask for silence: <b>sh</b>e','ʒ':'like ʃ, with voice: vi<b>s</b>ion','tʃ':'like Spanish ch: <b>ch</b>air','dʒ':'like ch, with voice: <b>j</b>ob','ŋ':'n at the back of the mouth, with no g after it: si<b>ng</b>','j':'like the i in Spanish <i>hielo</i>, not a j: <b>y</b>es','h':'only air, softer than Spanish j: <b>h</b>ouse','r':'the tongue touches nothing: <b>r</b>ed','v':'top teeth on the bottom lip, not a b: <b>v</b>ery','z':'an s with voice, like a bee: <b>z</b>oo','w':'lips round, no g before it: <b>w</b>ater'};
@@ -1037,7 +1067,7 @@ function addBank(l){
 }
 async function loadBank(){
   const get=(f,type='text')=>gh('00-System/'+f,{cache:'no-cache'}).then(r=>r[type]()).catch(e=>{if(e.status===404||!e.status)return null;throw e});
-  const [b,s,snd,t,rules,ls,au,tr,pr]=await Promise.all([get('bank.jsonl'),get('seen.json','json'),get('bank-sounds.json','json'),get('readings.jsonl'),get('exercise-rules.md'),get('listenings.jsonl'),get('audio.json','json'),get('teacher-rules.md'),get('prompts.json','json')]);
+  const [b,s,snd,t,rules,ls,au,tr,pr,sl,wr]=await Promise.all([get('bank.jsonl'),get('seen.json','json'),get('bank-sounds.json','json'),get('readings.jsonl'),get('exercise-rules.md'),get('listenings.jsonl'),get('audio.json','json'),get('teacher-rules.md'),get('prompts.json','json'),get('sounds-lab.json','json'),get('writing.jsonl')]);if(sl)lab1=sl;wrote=lines(wr||'');for(const d of later)wroteOf(d);
   await loadAgents(get);listens=lines(ls||'');sound1=au||{};if(pr)prompts=pr;teach=Object.fromEntries((tr||'').split(/^## /m).slice(1).map(x=>{const i=x.indexOf('\n');return[x.slice(0,i).trim(),x.slice(i).trim()]}));
   bank={};guides={};bankV++;for(const l of lines(b||''))addBank(l);for(const d of later)bankOf(d);
   seen={...(s||{}),...seen};sounds={...(snd||{}),...sounds};texts=lines(t||'');if(R===null&&document.body.classList.contains('home')&&$('#nav').hidden===false&&!$('dialog[open]')&&!$('#wi')?.value&&tab!=='words')home(null,'');exRules=(rules||'').split('\n---\n').slice(1).join('\n---\n').trim();
@@ -1099,7 +1129,7 @@ const SENT=q=>q.kind==='fix'||q.kind==='dictate'||(q.kind==='verbs'&&!q.r.histor
 /* 10-help.js */
 /* ---------- how it works: the use of a word and the guide of a topic ---------- */
 const GUIDES=[[/^i wish|preferences|condition|wish/,'conditionals and wishes'],[/inversion/,'inversion'],[/emphasis/,'emphasis'],[/tenses/,'tenses'],[/sentence building|relative/,'sentence building'],[/modals/,'modals'],[/passive/,'passive and causative'],[/comparison/,'comparison'],[/nouns and articles/,'nouns and articles'],[/reported/,'reported speech'],[/questions/,'questions'],[/gerund/,'gerund and infinitive'],[/preposition/,'prepositions'],[/word formation/,'word formation'],[/confusing|false friends/,'confusing words'],[/adverb|degree/,'adverbs and degree'],[/describing graphs/,'describing graphs'],[/connector/,'connectors']];
-const guideName=(topic,r)=>{const f=t=>GUIDES.find(([x])=>x.test(low(t||'')))?.[1];const n=r&&/^i wish/i.test(r.item)?f(r.item):f(topic)||(r?.type==='connector'?'connectors':r?.type==='phrasal'||/^(in)?separable$/.test(topic||'')?'phrasal verbs':'');return guides[n]?n:''};
+const guideName=(topic,r)=>{const f=t=>GUIDES.find(([x])=>x.test(low(t||'')))?.[1];const n=r&&/^i wish/i.test(r.item)?f(r.item):f(topic)||(r?.type==='connector'?'connectors':r?.type==='phrasal'||/^(in)?separable$/.test(topic||'')?'phrasal verbs':'');return guides[low(topic||'')]?low(topic):guides[n]?n:''};
 const lesson=r=>{const b=info(r);return b.use||b.form?`<div class="lesson">${b.form?`<p class="form">${esc(b.form)}</p>`:''}${b.use?`<p>${esc(b.use)}</p>`:''}${b.trap?`<p class="trap"><b>Careful:</b> ${esc(b.trap)}</p>`:''}</div>`:''};
 const guideHTML=n=>{const g=guides[n];return g?`<h2>${esc(n[0].toUpperCase()+n.slice(1))}</h2><p>${esc(g.intro)}</p><dl class="guide">${g.rows.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl><p class="trap"><b>Careful:</b> ${esc(g.trap)}</p>`:''};
 const helpFor=(q)=>{const r=q.r, own=!['gap','pick','recall','say','choose'].includes(q.kind)||GRAM(r), n=guideName(r.topic,r);return{n,own:own&&lesson(r)}};
@@ -1217,7 +1247,7 @@ function sentences(n,kind,f=()=>true){
 async function start(mode,topic,push=0){
   if(mode==='coach')return coachPage();
   if(!Object.keys(bank).length&&!demo){const el=$('#wait1')||document.createElement('p');el.id='wait1';el.className='soft';el.textContent='Getting your exercises…';app.prepend(el);await bankReady;el.remove()}
-  if(R&&!R.page||mode==='fresh')return mode==='fresh'?freshRound():0;if(R)outside(); if(['ielts','listening','speaking','writing','weekly','practise','exam','words','progress','session','full'].includes(mode)){scrollTo(0,0);return home(null,'',mode)}
+  if(R&&!R.page||mode==='fresh')return mode==='fresh'?freshRound():0;if(R)outside(); if(['ielts','listening','speaking','writing','weekly','practise','exam','words','progress','session','full','sounds','mistakes'].includes(mode)){scrollTo(0,0);return home(null,'',mode)}
   if(mode==='learn')return teachList(saved,'words');if(mode==='numbers')return numbers();if(mode==='hear'){await bankReady;const t=nextEar()||pick1(listens);return t?listening(t):home('The listenings are not here yet. Try in a minute.','fb mid')}
   if(/^talk-/.test(mode)||mode==='desk'){await bankReady;if(!prompts.part1.length)return home('The topics are not here yet. Try in a minute.','fb mid');return mode==='desk'?desk('para'):speaking(mode.slice(5))}
   let list=[],cards=[],more=[],title='',kinds=null,exam=false,head=null; const old=R;R={push,heat:0};
@@ -1410,7 +1440,7 @@ function formErrors(typed,want,starts,alone){ // what is wrong in the way he wro
   y.forEach((w,i)=>er.push(...(wordErrors(x[i],w,starts&&i===0)||[{rule:'spelling: '+low(w),kind:'spelling',wrong:x[i],right:w}])));return er;
 }
 const extra=r=>`${r.parts?`<p><b>Built from:</b> ${esc(r.parts)}</p>`:''}${r.collocations?`<p><b>Goes with:</b> ${esc(r.collocations)}</p>`:''}${r.watch_out?`<p><b>Watch out:</b> ${esc(r.watch_out)}</p>`:''}`;
-const small=(t,s=t)=>`<span class="mini">${soundOf(t,0)||soundOf(t,1)?`<span class="ipa">${both(us=>{const s=soundOf(t,us);return s?`/${esc(clean(s))}/`:''})}</span>`:''}${canSpeak?`<button data-ipa data-say="${esc(s)}" aria-label="Hear ${esc(t)}">${icon('sound')}</button>`:''}</span>`;
+const small=(t,s=t)=>lazy(small,t,[t,s],`<span class="mini">${soundOf(t,0)||soundOf(t,1)?`<span class="ipa">${both(us=>{const s=soundOf(t,us);return s?`${guess(t)}/${esc(clean(s))}/`:''})}</span>`:''}${canSpeak?`<button data-ipa data-say="${esc(s)}" aria-label="Hear ${esc(t)}">${icon('sound')}</button>`:''}</span>`);
 const contrast=(r,skip)=>{const l=(r.also||[]).filter(a=>a.answer!==skip);return l.length?`<details><summary>Other ways to say it (${l.length})</summary><ul class="alts">${l.map(a=>`<li><b>${esc(a.answer)}</b>${lv(a.cefr)}${small(a.answer)}${esc(a.note)}</li>`).join('')}</ul></details>`:''};
 const slipList=er=>er.length?`<ul class="fix">${er.map(e=>`<li><s>${esc(e.wrong)}</s> <b>${esc(e.right)}</b>: ${esc(e.kind==='verb tense'?'verb':e.rule.replace(/^spelling: .*/,'spelling').replace(/^verb or word form.*/,'right word, but the sentence needs this form'))}</li>`).join('')}</ul>`:'';
 const about1=r=>`<div class="goal"><p><b>${esc(r.item)}</b>${lv(r.cefr)}</p>${GRAM(r)?'':sound(r.item,spoken(r))}<p>${esc(r.meaning)}</p>${lesson(r)}</div>`;
@@ -1421,7 +1451,7 @@ function result(q,c,o={}){
   const paused1=o.wait&&!q.again&&!practice&&!R.exam;
   const works=!!alt?.fits&&!q.goal, a=alt?.a; // works: another valid answer. The word of the lesson comes back at the end.
   if(alt&&!works)c='unsure';
-  R.answered=true; let raised='';
+  R.answered=true; let raised='';if(form&&EXERCISE[q.kind])form.exercise=EXERCISE[q.kind];
   const back1=more=>({r,kinds:fix&&q.kind==='verbs'?['verbs','fix']:RETRY[q.kind],not:q.x,again:true,...more}); // the same word in another sentence
   const slip1=c!=='right'&&!paused1&&!works&&(c==='wrong'||er.length||alt)&&!practice, log=slip1?attemptOf(q,c,o,er,newId()):null; // his wrong answer, for the coach
   if(R.exam){ // no help and no answers until the end. Any mistake counts, as in the real one
@@ -1461,7 +1491,7 @@ function result(q,c,o={}){
       :alt.fits?`<p>${w} is valid, but this time the goal is ${target}.</p>`:alt.form?`<p>${w} is valid. In this sentence it has to be <b>${esc(alt.good)}</b>.</p>`:`<p>${w} has the right meaning, but it does not fit in this sentence.</p>`;
     body+=`<div class="goal"><p><b>The goal:</b> ${target}${lv(r.cefr)}</p>${sound(r.item,spoken(r))}<p>${esc(r.meaning)}</p>${a.note?`<p><b>The difference:</b> ${esc(a.note)}</p>`:''}${line?`<p><b>The sentence</b></p>${line}`:''}</div>`;
   }else if(paused1)body=`<p><b>${esc(given)}</b> could also be right, but I cannot check it now: ${allResting()?'the free limit of Gemini is used up':'Gemini did not answer'}. It does not count as right or wrong yet. ${tomorrow()} it is decided, and your progress changes only then.</p><div class="goal"><p><b>The goal:</b> ${target}${lv(r.cefr)}</p>${sound(r.item,spoken(r))}<p>${esc(r.meaning)}</p>${line}</div>`;
-  else if(o.own)body=`<p>You wrote: ${esc(given)}</p>${slipList(er)}<p>${esc(tidy(o.use.note))}</p>${tidy(o.use.better)&&tidy(o.use.better)!==given?`<div class="goal"><p><b>How a Band 8 student would say it</b></p><p>${esc(tidy(o.use.better))}</p>${hearAll(tidy(o.use.better))}</div>`:''}${c==='right'?'':about1(r)}`;
+  else if(o.own)body=`<p>You wrote: ${esc(given)}</p>${slipList(er)}<p>${esc(tidy(o.use.note))}</p>${tidy(o.use.better)&&tidy(o.use.better)!==given?`<div class="goal"><p><b>How a Band 8 student would say it</b></p>${reader(tidy(o.use.better))}${hearAll(tidy(o.use.better))}</div>`:''}${c==='right'?'':about1(r)}`;
   else if(o.reasons)body=`${q.kind==='why'?(c!=='right'?`<p><b>The reason:</b> ${esc(want)}.</p>`:''):''}${line||`<p><b>${esc(q.ex.a)}</b></p>`}<ul class="alts why">${[...o.reasons].sort((x,y)=>(y[0]===given)-(x[0]===given)).map(([w,y])=>`<li><s>${esc(w)}</s>: ${esc(y)}.</li>`).join('')}</ul>${about1(r)}`;
   else if(q.kind==='say')body=`${c==='right'?'':given==='no idea'?'':`<p>You chose: ${esc(given)}</p>`}<p>${target}${lv(r.cefr)}</p>${sound(r.item,spoken(r))}<p>${esc(r.meaning)}</p>${lesson(r)}${r.example?reader(r.example)+hearAll(r.example):''}`;
   else if(o.whole)body=`${c!=='right'&&given&&!fix&&q.kind!=='verbs'?`<p>You wrote: ${esc(given)}</p>`:''}${o.silent?`<p>You wrote: ${esc(given||'nothing')}</p>`:slipList(er)}${o.also1?`<p>${esc(o.also1)}</p>`:''}${o.no?`<p><b>Why not:</b> ${esc(o.no)}</p>`:''}${line||reader(want)}${o.why?`<p><b>The verbs:</b> ${esc(o.why)}</p>`:''}${q.kind==='order'||q.kind==='verbs'?about1(r):''}`;
@@ -1592,11 +1622,11 @@ function greeting(S,steps){ // what Kilo says: short, true and without guilt
 }
 function home(note,look='err',go){
   outside(); if(go)tab=go;if(!['session','full'].includes(go))flow=null; else if(note!==undefined&&note!==null)tab='today'; document.body.classList.add('home');document.body.classList.remove('setup');
-  $('#nav').hidden=false;$('#nav div').innerHTML=TABS.map(([k,t,i])=>`<button data-tab="${k}" ${tab===k||k===(['weekly','full'].includes(tab)?'exam':'practise')&&!TABS.some(x=>x[0]===tab)?'aria-current="page"':''}>${icon(i)}${t}</button>`).join('');
+  $('#nav').hidden=false;$('#nav div').innerHTML=TABS.map(([k,t,i])=>`<button data-tab="${k}" ${tab===k||k===(['weekly','full'].includes(tab)?'exam':tab==='mistakes'?'progress':'practise')&&!TABS.some(x=>x[0]===tab)?'aria-current="page"':''}>${icon(i)}${t}</button>`).join('');
   $('#nav').querySelectorAll('button').forEach(b=>b.onclick=()=>{home(null,'',b.dataset.tab);scrollTo(0,0)});
   const c=s=>rows.filter(r=>state(r)===s).length, weak=c('not clear')+c('struggling'), S=streak(), K=total(), L=level(K);
   const strip=`<div class="strip"><button class="chip fire ${S.done?'lit':''}" data-go="progress" aria-label="Streak: ${S.n} days">${icon('flame')}${S.n}</button><button class="chip" data-go="progress" aria-label="Level ${L}, ${kg(K)}">${icon('weight')}${L}</button><button class="chip coach" data-m="coach">${icon('chat')}Coach</button><button id="gear" aria-label="Settings">${icon('gear')}</button></div>${note?`<p class="${look}">${esc(note)}</p>`:''}`;
-  app.innerHTML=strip+({exam:examTab,full:fullTab,session:sessionTab,today:todayTab,practise:practiseTab,ielts:ieltsTab,listening:listeningTab,speaking:speakingTab,writing:writingTab,weekly:weeklyTab,words:wordsTab,progress:progressTab})[tab]({c,weak,S,K,L});
+  app.innerHTML=strip+({sounds:soundsTab,mistakes:mistakesTab,exam:examTab,full:fullTab,session:sessionTab,today:todayTab,practise:practiseTab,ielts:ieltsTab,listening:listeningTab,speaking:speakingTab,writing:writingTab,weekly:weeklyTab,words:wordsTab,progress:progressTab})[tab]({c,weak,S,K,L});
   $('#gear').onclick=()=>setup(); app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{home(null,'',b.dataset.go);scrollTo(0,0)});
   app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>start(b.dataset.m));app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>topicSheet(b.dataset.t));app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>reading(texts.find(t=>t.id===b.dataset.r)));
   app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>resume(paused.list[b.dataset.c]));app.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>resume(paused.list[b.dataset.b],true));app.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{setPaused(paused.list.filter((_,i)=>i!=b.dataset.x),true);home()});
@@ -1608,7 +1638,7 @@ function home(note,look='err',go){
   app.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{view=b.dataset.view;home(null,'','practise')});app.querySelectorAll('[data-shelf]').forEach(b=>b.onclick=()=>shelfSheet(b.dataset.shelf));
   app.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>runStep(+b.dataset.step));if($('[data-end]'))$('[data-end]').onclick=()=>{keepSession(null);home(null,'','practise')};
   app.querySelectorAll('[data-w0]').forEach(b=>b.onclick=()=>card1(find(b.dataset.w0)));
-  builderEvents();examEvents();reminderCardEvents();if(tab==='words')wordEvents();
+  builderEvents();examEvents();mistakesEvents();app.querySelectorAll('[data-lab]').forEach(b=>b.onclick=()=>soundsRound(b.dataset.lab));if($('[data-plan1]'))$('[data-plan1]').onclick=()=>prompts.task2.length&&essayPlan();reminderCardEvents();if(tab==='words')wordEvents();
 }
 function todayTab({S}){
   const steps=path(), now=steps.findIndex(x=>!x.done), [mood,big,small]=greeting(S,steps), part=S.done?100:Math.max(S.a/NEED_N,S.m/NEED_M)*100;
@@ -1628,14 +1658,15 @@ function practiseTab({weak}){
   const views=`<div class="pills" role="group" aria-label="What to practise">${VIEWS.map(([k,t])=>`<button data-view="${k}" aria-pressed="${view===k}">${t}</button>`).join('')}</div>`;
   if(view==='build')return views+builderHTML();
   if(view==='notes')return `${views}<p>The sections of your notebooks, your classes and your tests. Open one to read it or to practise only that.</p>${shelves.length?notesList():'<p class="soft">Your notes are not here yet. Try in a minute.</p>'}`;
-  const skill=[['listening','ear','Listening',count1(listens.filter(t=>!heardDone(t)).length,'audio')],['speaking','chat','Speaking','Your voice, corrected'],['ielts','book','Reading',count1(texts.filter(t=>!readDone(t)).length,'text')],['writing','pen','Writing','With the four bands']];
+  const skill=[['listening','ear','Listening',count1(listens.filter(t=>!heardDone(t)).length,'audio')],['speaking','chat','Speaking','Your voice, corrected'],['ielts','book','Reading',count1(texts.filter(t=>!readDone(t)).length,'text')],['writing','pen','Writing','With the four bands'],['sounds','sound','Pronunciation','Sounds, stress and linking']];
   if(view==='skills')return `${views}<h2 style="margin-top:10px">The four skills</h2><div class="modes">${skill.map(([k,i,t,s])=>`<button data-go="${k}">${icon(i,1)}<span><b>${t}</b><small>${s}</small></span></button>`).join('')}</div><h2>Words and grammar</h2><div class="modes">${MODES1.map(([m,i,t,f])=>`<button data-m="${m}" ${m==='listen'&&!canSpeak?'disabled':''}>${icon(i,1)}<span><b>${t}</b><small>${f(weak)}</small></span></button>`).join('')}<button data-m="fresh" class="wide">${icon('spark',1)}<span><b>Fresh round</b><small>Gemini writes new exercises for your hard words</small></span></button></div>`;
-  return `${views}<h2 style="margin-top:10px">Topics, weakest first</h2><p class="soft small">Each topic has four levels. It goes up when you do well, and down when it is too hard.</p><div class="topics">${tl.slice(0,12).map(row).join('')}</div>${tl.length>12?`<details><summary>All the topics (${tl.length})</summary><div class="topics" style="margin-top:8px">${tl.slice(12).map(row).join('')}</div></details>`:''}`;
+  const LS=Object.values(guides).filter(g=>g.level);
+  return `${views}${LS.length?`<h2 style="margin-top:10px">Lessons</h2><p class="soft small">Short and clear: how it works, with examples, and then practice.</p><div class="topics">${LS.map(g=>`<button class="tp" data-t="${slug(g.guide)}">${icon('book',1)}<div><span>${esc(cap(g.guide))}<em>${g.level}</em></span><small>${esc(g.intro.slice(0,70))}${g.intro.length>70?'…':''}</small></div></button>`).join('')}</div>`:''}<h2>Topics, weakest first</h2><p class="soft small">Each topic has four levels. It goes up when you do well, and down when it is too hard.</p><div class="topics">${tl.slice(0,12).map(row).join('')}</div>${tl.length>12?`<details><summary>All the topics (${tl.length})</summary><div class="topics" style="margin-top:8px">${tl.slice(12).map(row).join('')}</div></details>`:''}`;
 }
 // Before a topic: how it works, his level, and easier or harder if he wants.
 async function topicSheet(id){
-  await bankReady;const all=[...rows,...queue].filter(r=>slug(r.topic||'other')===id), t=all[0]?.topic||'other', d=$('#wd'), n=topicLevel(t), g=guideName(t,all[0]), k=topicSkill(t), ex1=all.reduce((a,r)=>a+(info(r).ex||[]).length,0);
-  d.innerHTML=`<div class="sheet"><h2>${esc(cap(t))}</h2><p>${plates4(n)} <b>Level ${n}: ${LEVELS4[n-1]}</b></p><p class="soft small">${all.length} ${all.length===1?'item':'items'}, ${ex1} exercises.${k.n>=6?` You got ${Math.round(k.acc*100)}% of the last ${k.n} right.`:''}</p>${g?`<details><summary>How it works</summary>${guideHTML(g).replace(/<h2>.*?<\/h2>/,'')}</details>`:''}<button class="go" id="ts" style="margin-top:14px">Start at my level</button><div class="row" style="margin-top:10px"><button data-push="-1">Easier</button><button data-push="1">Harder</button></div><button id="wx" style="width:100%;text-align:center;margin-top:10px">Close</button></div>`;
+  await bankReady;const all=[...rows,...queue].filter(r=>slug(r.topic||'other')===id), t=all[0]?.topic||Object.keys(guides).find(g=>slug(g)===id)||'other', d=$('#wd'), n=topicLevel(t), g=guideName(t,all[0]), k=topicSkill(t), ex1=all.reduce((a,r)=>a+(info(r).ex||[]).length,0);
+  d.innerHTML=`<div class="sheet"><h2>${esc(cap(t))}</h2><p>${plates4(n)} <b>Level ${n}: ${LEVELS4[n-1]}</b></p><p class="soft small">${all.length} ${all.length===1?'item':'items'}, ${ex1} exercises.${k.n>=6?` You got ${Math.round(k.acc*100)}% of the last ${k.n} right.`:''}</p>${g?`<details ${guides[g].level?'open':''}><summary>How it works</summary>${guideHTML(g).replace(/<h2>.*?<\/h2>/,'')}</details>`:''}<button class="go" id="ts" style="margin-top:14px">Start at my level</button><div class="row" style="margin-top:10px"><button data-push="-1">Easier</button><button data-push="1">Harder</button></div><button id="wx" style="width:100%;text-align:center;margin-top:10px">Close</button></div>`;
   $('#wx').onclick=()=>d.close();$('#ts').onclick=()=>{d.close();start('topic',id)};d.querySelectorAll('[data-push]').forEach(b=>b.onclick=()=>{d.close();start('topic',id,+b.dataset.push)});if(!d.open)d.showModal();d.scrollTop=0;
 }
 /* 15-reading.js */
@@ -1650,16 +1681,12 @@ function reading(t,how){
   const sunday=how==='sunday', full=how==='full', again=readDone(t)&&!full;if(R)outside();
   R={reading:t,how,id:t.id,mode:'reading',title:t.title,steps:[],answers:[],i:0,sent:0,total:0,t:Date.now(),kinds:[]};document.body.classList.remove('home','setup');document.body.classList.add('playing','reading');$('#quit').hidden=false;$('#title').textContent='IELTS reading';guard();scrollTo(0,0);
   const me=R, clock=()=>{if(R!==me||R.answered)return;const s=t.minutes*60-Math.floor((Date.now()-me.t)/1e3);say(s>=0?`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')} left`:'Time is up. In the exam you would stop here.');setTimeout(clock,1000)};clock();
-  const opt=(q,i)=>q.t==='tfn'?['True','False','Not given']:me.opts[i], cut=q=>esc(q.s).replace(/\{.*?\}/,`</span><input type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Your answer"><span>`);
-  me.opts=t.q.map(q=>q.t==='mc'?mix([q.a,...q.no]):null);
-  app.innerHTML=`<article class="text"><h2>${esc(t.title)}</h2>${t.text.map(p=>`<p>${esc(p)}</p>`).join('')}</article><form id="rq"><h2>Questions</h2><p class="soft small"><b>True</b>: the text says it. <b>False</b>: the text says the opposite. <b>Not given</b>: the text does not say it. In the gaps, use words from the text, two at most.</p>${t.q.map((q,i)=>`<fieldset class="rq" data-q="${i}"><legend>${i+1}</legend>${q.t==='gap'?`<p class="gapq"><span>${cut(q)}</span></p>`:`<p>${esc(q.s)}</p><div class="${q.t==='tfn'?'tfn':'mc'}">${opt(q,i).map(o=>`<label><input type="radio" name="q${i}" value="${esc(o)}"><span>${esc(o)}</span></label>`).join('')}</div>`}</fieldset>`).join('')}<p class="err" id="ch" hidden></p><button class="go">Finish and check</button></form>`;
+  app.innerHTML=`<article class="text"><h2>${esc(t.title)}</h2>${t.text.map((p,i)=>`<p>${t.lists?.headings?`<b class="pl">${'ABCDEFG'[i]}</b> `:''}${esc(p)}</p>`).join('')}</article><form id="rq"><h2>Questions</h2>${questionsHTML(t)}<p class="err" id="ch" hidden></p><button class="go">Finish and check</button></form>`;
   $('#rq').onsubmit=async e=>{e.preventDefault();if(R.answered)return;
-    const mine=t.q.map((q,i)=>{const f=app.querySelector(`[data-q="${i}"]`);return q.t==='gap'?tidy($('input',f).value):$(':checked',f)?.value||''}), empty=mine.filter(x=>!x).length;
+    const mine=t.q.map(answerIn), empty=mine.filter(x=>!x).length;
     if(empty&&$('#ch').hidden){$('#ch').hidden=false;$('#ch').textContent=`${empty} ${empty===1?'question is':'questions are'} empty. In the exam, a wrong answer costs nothing, so always write something. Press again to finish.`;return}
-    R.answered=true;$('#ch').hidden=true;$('#rq .go').hidden=true;let ok=0;const m=minutes(), w=x=>simple(x).replace(/^(the|a|an) /,'');
-    t.q.forEach((q,i)=>{const f=app.querySelector(`[data-q="${i}"]`), list=q.t==='gap'?q.s.match(/\{(.*?)\}/)[1].split('/'):[q.a], good=q.t==='gap'?list.some(x=>w(x)===w(mine[i])):mine[i]===q.a;ok+=good;f.classList.add(good?'ok':'no');f.querySelectorAll('input').forEach(x=>x.disabled=true);
-      f.insertAdjacentHTML('beforeend',`<div class="ans"><b>${good?'Right':`${esc(list[0])}`}</b><p>${esc(q.why)}</p></div>`)});
-    const logs=examLogs(t,mine,t.q.map((_,i)=>app.querySelector(`[data-q="${i}"]`).classList.contains('ok')),'reading');
+    R.answered=true;$('#ch').hidden=true;$('#rq .go').hidden=true;const m=minutes(), w=x=>simple(x.replace(/\d/g,d=>'abcdefghij'[d])).replace(/^(the|a|an) /,''), marks1=markAll(t,mine,(a,b)=>w(a)===w(b),q=>`<p>${esc(q.why)}</p>`), ok=marks1.filter(Boolean).length;
+    const logs=examLogs(t,mine,marks1,'reading');
     const data={date:today(),round:full?fullName(t.id):t.mine?'Text: '+t.title:(sunday?'Sunday reading ':'IELTS ')+t.id,minutes:m,answers:[],exam:{skill:'reading',right:ok,total:t.q.length},...(logs.length?{attempts:logs.map(attemptOut)}:{})}, lv0=level();if(!again){keep(data);absorb(data)}flowDone(`${ok} of ${t.q.length} right`);if(full)return fullSaved();
     const party=demo||again?0:done1();say(`${ok} of ${t.q.length} right in ${m} ${m===1?'minute':'minutes'}`);
     app.insertAdjacentHTML('afterbegin',`<div class="end">${kilo(ok>=t.q.length*.6?'cheer':'happy')}<h2>${ok} of ${t.q.length}</h2><p>${ok===t.q.length?'Perfect. The next text can be harder.':ok>=t.q.length*.7?'Solid. Look at where you slipped.':'Go question by question: the proof is in the text.'}</p><p id="sv" role="status">${again?'You had already read this one, so it does not count again.':'Saving to your progress…'}</p>${party?`<p class="party">Today counts. ${party===1?'Your streak starts now: 1 day.':`${party} days in a row.`}</p>`:''}${level()>lv0?`<p class="party">Level ${level()}.</p>`:''}</div>${t.used?.length?`<p><b>Your words in this text:</b> ${t.used.map(esc).join(', ')}.</p>`:''}<div id="cb"></div>`);
@@ -1667,17 +1694,21 @@ function reading(t,how){
   };
 }
 /* 16-dictionary.js */
-/* ---------- the sound of any word: two human dictionaries, one small file per letter ---------- */
+/* ---------- the sound of any word: two human dictionaries, one small file per letter ----------
+   For the rare words there is a third one, made by a program with the rules of English (ipa/more). Those carry the sign ≈. */
+const guessed=new Set(), guess=t=>(low(t||'').match(LETTERS)||[]).some(w=>guessed.has(w))?'<i class="apx" title="Made with rules, not taken from a dictionary">≈</i>':'';
 const IPA={}, LETTERS=/[a-zà-ÿ]+(?:'[a-z]+)?/g;
 const shard=k=>IPA[k]??=fetch(`ipa/${k}.json`).then(r=>r.ok?r.json():{}).catch(()=>{delete IPA[k];return{}});
 async function learnSounds(list){ // fills "sounds" for the texts that do not have it yet. What nobody knows stays without symbols.
-  const T=[...new Set(list.map(t=>(t||'').split(/\s+/).filter(Boolean).join(' ')))].filter(t=>t&&!soundOf(t,0)&&!soundOf(t,1)&&t.length<220);if(!T.length)return;
+  const T=[...new Set(list.map(t=>(t||'').split(/\s+/).filter(Boolean).join(' ')))].filter(t=>t&&!soundOf(t,0)&&!soundOf(t,1)&&t.length<700);if(!T.length)return;
   const key=w=>/^[a-z]/.test(w)?w[0]:'_', need=[...new Set(T.flatMap(t=>low(t).replace(/’/g,"'").match(LETTERS)||[]).map(key))];
   const D={}, S=(await Promise.race([Promise.all([shard('small'),...need.map(k=>shard(k).then(x=>D[k]=x))]),new Promise(r=>setTimeout(()=>r([{}]),6000))]))[0];
-  const one=(w,us)=>{const s=D[key(w)]?.[w];return s?(s.split('|')[us]||s.split('|')[0]):''}, V=/^[ˈˌ]*[aɑæʌɒɔəɜeɛɪiʊuo]/, quiet=new Set(S.quiet||[]);
+  const all=[...new Set(T.flatMap(t=>low(t).replace(/’/g,"'").match(LETTERS)||[]))], rare=[...new Set(all.filter(w=>/^[a-z]{2,}$/.test(w)&&D[w[0]]&&!D[w[0]][w]).map(w=>w.slice(0,2)))], M={};
+  if(rare.length)await Promise.race([Promise.all(rare.map(k=>shard('more/'+k).then(x=>M[k]=x))),new Promise(r=>setTimeout(r,6000))]);
+  const one=(w,us)=>{let s=D[key(w)]?.[w];if(!s&&(s=M[w.slice(0,2)]?.[w]))guessed.add(w);return s?(s.split('|')[us]||s.split('|')[0]):''}, V=/^[ˈˌ]*[aɑæʌɒɔəɜeɛɪiʊuo]/, quiet=new Set(S.quiet||[]);
   for(const t of T){const tk=t.split(' '), ws=tk.map(x=>low(x).replace(/’/g,"'").match(LETTERS)||[]), real=ws.map((w,i)=>w.length?i:-1).filter(i=>i>=0);
     const out=[0,1].map(us=>{let ok=true;const l=tk.map((x,i)=>{if(!ws[i].length)return'-';const after=real.find(j=>j>i), stop=after===undefined||/[.,;:?!)]$/.test(x), next=after===undefined?'':one(ws[after][0],us);
-      return ws[i].map(w=>{let s=one(w,us);if(!s){if(real.length>3&&/^["'(]?[A-Z]/.test(x)&&i!==real[0])return'-';ok=false;return''}
+      return ws[i].map(w=>{let s=one(w,us);if(!s){if(real.length>3)return'-';ok=false;return''}
         if(real.length>1){if(ws[i].length===1){if(w==='the')s=V.test(next)?'ði':'ðə';else if(w==='to')s=stop?'tuː':V.test(next)?'tu':'tə';else if(S.weak?.[w]&&!stop)s=us&&S.weakUS[w]||S.weak[w]}
           if(!quiet.has(w)&&!/[ˈˌ]/.test(s))s='ˈ'+s}return s}).join('-')});return ok?l.join(' '):''});
     if(out[0]||out[1])sounds[t]=out}
@@ -1699,6 +1730,7 @@ const gem=(who,rules,input,schema,{temperature=0,ms=14000,key}={})=>team.ask(who
 const memory={
   today, words:()=>[...rows,...queue], find, attempts:()=>tries,
   stateOf:r=>({mastered:'mastered','getting there':'getting there',new:'new'})[state(r)]||'hard', infoOf:info,
+  countMistakes:o=>{const c=countMistakes(o);return{...c,sentences_fixed:o.exercise==='Fix the sentence'||!o.exercise?fixedWell(o.days):undefined,kinds:c.kinds.slice(0,8).map(k=>({...k,rules:k.rules.slice(0,4)}))}},
   writingRules:()=>book.profile?.writing_mistakes||[],
   exercisesOf:r=>exs(r).filter(e=>!seenAny(e.id)&&e.k!=='q').map(e=>({level:e.l,question:e.k==='v'?e.s.replace(VERB,'[$1]'):e.k==='c'?`${e.s.replace('{}','____')} (${mix([e.a,...e.no.map(x=>x[0])]).join(' / ')})`:`${e.from?e.from+' > ':''}${e.s.replace(GAP,'____')}`,answer:fullOf(e)||e.a})),
   topics:()=>[...new Set([...rows,...queue].map(r=>r.topic).filter(Boolean))],
@@ -1706,7 +1738,7 @@ const memory={
 };
 const team=new Agent.Team({client:gemini,memory,book:()=>book,kinds:KINDS});
 async function loadAgents(get){ // after the bank, in the background
-  const [text,contract,config,profile,morning,shelf,push1,log]=await Promise.all([get('agent/coach.md'),get('agent/contract.json','json'),get('agent/config.json','json'),get('learner.json','json'),get('coach.json','json'),get('shelves.json','json'),get('push.json','json'),get('attempts.jsonl')]);
+  const [text,contract,config,profile,morning,shelf,push1,log]=await Promise.all([get('agent/coach.md'),get('agent/contract.json','json'),get('agent/config.json','json'),get('learner.json','json'),get('coach.json','json'),get('shelves.json','json'),get('push.json','json'),get('attempts.jsonl')]);if(contract&&!contract.correction)console.warn('contract.json is old');
   book={text:text||'',contract,config,profile};plan=morning;shelves=shelf||[];pushInfo=push1;tries=lines(log||'');for(const d of later)attemptsOf(d);
   if(config?.models)gemini.models=[...new Set(Object.values(config.models).flat())];
 }
@@ -1765,11 +1797,11 @@ async function explain(text,known){
   return sortSimilar(L);
 }
 const sortSimilar=L=>{for(const p of L.pieces){p.r.also=p.sim.filter(s=>s.same).map(({same,...s})=>s);p.near=p.sim.filter(s=>!s.same).map(({same,gap,...s})=>s)}return L}; // the ones that can take its place, and the ones that only look similar
-const soundsOf=L=>learnSounds([L.clean,...L.pieces.flatMap(p=>[p.r.item,...p.ex.map(fullOf),...p.sim.map(s=>s.answer)])]);
+const soundsOf=L=>learnSounds([L.clean,...L.pieces.flatMap(p=>[p.r.item,...p.ex.map(fullOf),...p.sim.map(s=>s.answer),...p.slips.map(m=>m[1])])]);
 const pieceHTML=(p,head)=>{const {r}=p, list=[...(r.also||[]),...p.near];return `${head?`<h3>${esc(r.item)}${lv(r.cefr)}</h3>${GRAM(r)?'':sound(r.item,spoken(r))}`:''}<p class="${head?'':'ask'}">${esc(r.meaning)}</p>${p.form||p.use?`<div class="lesson">${p.form?`<p class="form">${esc(p.form)}</p>`:''}${p.use?`<p>${esc(p.use)}</p>`:''}</div>`:''}
   <h4>Examples</h4>${p.ex.map(e=>`<div class="exa">${reader(fullOf(e))}${canSpeak?`<button class="say1" data-say="${esc(fullOf(e))}" aria-label="Hear the sentence">${icon('sound')}</button>`:''}</div>`).join('')}
   ${list.length?`<h4>Similar words</h4><ul class="alts">${list.map(a=>`<li><b>${esc(a.answer)}</b>${lv(a.cefr)}${small(a.answer)}${esc(a.note)}</li>`).join('')}</ul>`:''}${slipsHTML(p.slips)}${extra(r)}`};
-const slipsHTML=l=>l?.length?`<h4>Typical mistakes</h4><ul class="alts why">${l.map(([w,g,y])=>`<li><s>${esc(w)}</s><br><b>${esc(g)}</b><br>${esc(y)}</li>`).join('')}</ul>`:'';
+const slipsHTML=l=>l?.length?`<h4>Typical mistakes</h4><ul class="alts why">${l.map(([w,g,y])=>`<li><s>${esc(w)}</s>${reader(g)}${esc(y)}</li>`).join('')}</ul>`:'';
 const TONE={slang:'Slang: only with friends',informal:'Informal',formal:'Formal',academic:'Academic: good for essays',literary:'Literary',neutral:'Neutral: anywhere'};
 function lessonHTML(L){
   const one=L.pieces.length===1&&L.kind!=='sentence', p0=L.pieces[0];
@@ -1845,7 +1877,7 @@ const levelEar=()=>{const l=marks.filter(m=>m.skill==='listening'&&m.total&&/^ap
 const nextEar=(f=()=>true)=>listens.filter(t=>!heardDone(t)&&f(t)).sort((a,b)=>Math.abs(a.band-levelEar())-Math.abs(b.band-levelEar())||!sound1[a.id]-!sound1[b.id])[0];
 async function audioOf(t){ // the recorded voices, or the voices of the browser if they are not ready
   const info=sound1[t.id];
-  if(info&&!demo)try{const buf=await (await gh(`00-System/audio/${t.id}.mp3`,{cache:'force-cache'})).arrayBuffer(), a=new Audio(URL.createObjectURL(new Blob([buf],{type:'audio/mpeg'})));a.preload='auto';let until=0,end=()=>{};
+  if(info&&!demo)try{const buf=await (await gh(`00-System/audio/${t.id}.mp3?v=${info.secs}`,{cache:'force-cache'})).arrayBuffer(), a=new Audio(URL.createObjectURL(new Blob([buf],{type:'audio/mpeg'})));a.preload='auto';let until=0,end=()=>{};
     a.onended=()=>{end()};a.ontimeupdate=()=>{if(until&&a.currentTime>=until){until=0;a.pause()}};
     return{real:true,accent:info.accent,unlock(){a.muted=true;a.play().then(()=>{a.pause();a.currentTime=0;a.muted=false}).catch(()=>{a.muted=false})},play(f){end=f;until=0;a.muted=false;return a.play()},pause(){a.pause()},resume(){a.play()},back(){a.currentTime=Math.max(0,a.currentTime-8)},line(i){until=info.marks[i+1]??info.secs;a.currentTime=info.marks[i];a.play()},at:()=>a.currentTime/(a.duration||info.secs),stop(){a.pause();until=0;end=()=>{}}}}catch{}
   if(!canSpeak)return null; let V=null,on=0,i=0,paused1=false,run=0;
@@ -1860,20 +1892,19 @@ async function listening(t,how){ // how: 'sunday', 'full' or 'session', or nothi
   app.innerHTML=`<h2>${esc(t.title)}</h2><p class="soft">${PART[t.part]}. ${t.q.length} questions, about ${Math.round(t.lines.reduce((a,l)=>a+l[1].split(' ').length,0)/150)+1} minutes.</p><div class="lesson"><p><b>How it works:</b> first you have 40 seconds to read the questions. Then the audio plays <b>once</b>. Write while you listen.</p><p>${t.part===1?'Listen for people who change their mind: the first number is often a trap.':'The questions use other words. Listen for the idea, not for the word.'}</p></div><p id="au" class="soft" role="status">Getting the audio…</p><button class="go" id="g1" disabled>Start: one time, like the exam</button>${sunday||full?'':'<button id="g2" disabled style="width:100%;text-align:center;margin-top:10px">Train: I can stop and go back</button>'}`;
   const A=me.A=await audioOf(t);if(R!==me){A?.stop();return} if(!A){$('#au').textContent='This browser has no voices, so it cannot play this one.';return}
   $('#au').textContent=A.real?`Real voices: ${A.accent}.`:'The real voices of this one are still being recorded. For now, your browser reads it.';
-  const begin1=train=>{A.unlock();me.busy=true;me.t=Date.now();const cut=q=>esc(q.s).replace(/\{.*?\}/,`</span><input type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Your answer"><span>`), opts=t.q.map(q=>q.t==='mc'?mix([q.a,...q.no]):null);
-    app.innerHTML=`<div class="tape"><button id="p1" class="go">Play now</button><div><b id="p2">Read the questions</b><div class="meter"><i id="p3" style="width:0"></i></div></div>${train?'<div class="row" id="p4" hidden><button id="p5">Pause</button><button id="p6">Back 8 seconds</button></div>':''}</div><form id="rq"><h2 style="margin-top:14px">${esc(t.head)}</h2><p class="soft small">In the gaps, write one or two words and/or a number. Numbers can be figures: 9:45, 27.50.</p>${t.q.map((q,i)=>`<fieldset class="rq" data-q="${i}"><legend>${i+1}</legend>${q.t==='gap'?`<p class="gapq"><span>${cut(q)}</span></p>`:`<p>${esc(q.s)}</p><div class="mc">${opts[i].map(o=>`<label><input type="radio" name="q${i}" value="${esc(o)}"><span>${esc(o)}</span></label>`).join('')}</div>`}</fieldset>`).join('')}<p class="err" id="ch" hidden></p><button class="go">Finish and check</button></form>`;
+  const begin1=train=>{A.unlock();me.busy=true;me.t=Date.now();
+    app.innerHTML=`<div class="tape"><button id="p1" class="go">Play now</button><div><b id="p2">Read the questions</b><div class="meter"><i id="p3" style="width:0"></i></div></div>${train?'<div class="row" id="p4" hidden><button id="p5">Pause</button><button id="p6">Back 8 seconds</button></div>':''}</div><form id="rq"><h2 style="margin-top:14px">${esc(t.head)}</h2>${t.map?planSVG(t.map):''}${questionsHTML(t)}<p class="err" id="ch" hidden></p><button class="go">Finish and check</button></form>`;
     scrollTo(0,0);let left=40,playing=false,over=false;const say2=x=>{if($('#p2'))$('#p2').textContent=x};
     const play=()=>{if(playing||R!==me)return;playing=true;$('#p1').hidden=true;if($('#p4'))$('#p4').hidden=false;say2(train?'Listen':'Listen: it plays only once');A.play(()=>{over=true;if(R===me&&!me.done){say2('End. Check your answers.');$('#p3').style.width='100%'}})?.catch?.(()=>{playing=false;$('#p1').hidden=false;say2('Press to play')})};
     $('#p1').onclick=play;if(train){let stop=false;$('#p5').onclick=e=>{stop=!stop;stop?A.pause():A.resume();e.target.textContent=stop?'Continue':'Pause'};$('#p6').onclick=()=>{A.back();stop=false;$('#p5').textContent='Pause'}}
     const tick=()=>{if(R!==me||me.done)return;if(!playing){say2(`Read the questions. It starts in ${left} s`);if(left--<=0)play()}else if(!over)$('#p3').style.width=A.at()*100+'%';setTimeout(tick,1000)};tick();
     $('#rq').onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'&&e.target.type==='text'){e.preventDefault();const l=[...app.querySelectorAll('#rq input[type=text]')];l[l.indexOf(e.target)+1]?.focus()}};
     $('#rq').onsubmit=async e=>{e.preventDefault();if(me.done)return;
-      const mine=t.q.map((q,i)=>{const f=app.querySelector(`[data-q="${i}"]`);return q.t==='gap'?tidy($('input',f).value):$(':checked',f)?.value||''}), empty=mine.filter(x=>!x).length;
+      const mine=t.q.map(answerIn), empty=mine.filter(x=>!x).length;
       if((empty||!over)&&$('#ch').hidden){$('#ch').hidden=false;$('#ch').textContent=`${!over?'The audio has not finished. ':''}${empty?`${empty} ${empty===1?'question is':'questions are'} empty. A wrong answer costs nothing, so always write something. `:''}Press again to finish.`;return}
-      me.done=true;A.stop();const m=minutes();$('.tape').remove();$('#ch').hidden=true;$('#rq .go').hidden=true;let ok=0;
-      t.q.forEach((q,i)=>{const f=app.querySelector(`[data-q="${i}"]`), list=q.t==='gap'?q.s.match(/\{(.*?)\}/)[1].split('/'):[q.a], good=q.t==='gap'?list.some(x=>heard(x)===heard(mine[i])):mine[i]===q.a, near=!good&&q.t==='gap'&&mine[i]&&list.some(x=>dist(heard(x),heard(mine[i]))<=2&&heard(x).length>4);ok+=good;f.classList.add(good?'ok':'no');f.querySelectorAll('input').forEach(x=>x.disabled=true);
-        f.insertAdjacentHTML('beforeend',`<div class="ans"><b>${good?'Right':esc(list[0])}</b>${near?'<p>Very close, but in the exam the spelling and every number count.</p>':''}${q.why?`<p>${esc(q.why)}</p>`:''}<p class="hl">“${esc(t.lines[q.line][1])}”</p><button type="button" data-line="${q.line}">Hear this part again</button></div>`)});
-      const logs=examLogs(t,mine,t.q.map((_,i)=>app.querySelector(`[data-q="${i}"]`).classList.contains('ok')),'listening'), round=(full?`Full ${flow.id} ${flow.k} `:sunday?(t.part===1?'Sunday listening ':'Sunday talk '):'Listening ')+t.id, data={date:today(),round,minutes:m,answers:[],exam:{skill:'listening',right:ok,total:t.q.length,accent:A.accent,note:train?'with pauses':''},...(logs.length?{attempts:logs.map(attemptOut)}:{})}, lv0=level();if(!again){if(!demo)keep(data);absorb(data)}flowDone(`${ok} of ${t.q.length} right`);if(full)return fullSaved();
+      me.done=true;A.stop();const m=minutes();$('.tape').remove();$('#ch').hidden=true;$('#rq .go').hidden=true;const near=(q,i,good,list)=>!good&&q.t==='gap'&&mine[i]&&list.some(x=>dist(heard(x),heard(mine[i]))<=2&&heard(x).length>4);
+      const marks1=markAll(t,mine,(a,b)=>heard(a)===heard(b),(q,i,good,list)=>`${near(q,i,good,list)?'<p>Very close, but in the exam the spelling and every number count.</p>':''}${q.why?`<p>${esc(q.why)}</p>`:''}<p class="hl">“${esc(t.lines[q.line][1])}”</p><button type="button" data-line="${q.line}">Hear this part again</button>`), ok=marks1.filter(Boolean).length;
+      const logs=examLogs(t,mine,marks1,'listening'), round=(full?`Full ${flow.id} ${flow.k} `:sunday?(t.part===1?'Sunday listening ':'Sunday talk '):'Listening ')+t.id, data={date:today(),round,minutes:m,answers:[],exam:{skill:'listening',right:ok,total:t.q.length,accent:A.accent,note:train?'with pauses':''},...(logs.length?{attempts:logs.map(attemptOut)}:{})}, lv0=level();if(!again){if(!demo)keep(data);absorb(data)}flowDone(`${ok} of ${t.q.length} right`);if(full)return fullSaved();
       say(`${ok} of ${t.q.length} right`);
       app.insertAdjacentHTML('afterbegin',`<div class="end">${kilo(ok>=t.q.length*.6?'cheer':'happy')}<h2>${ok} of ${t.q.length}</h2><p>${ok===t.q.length?'Perfect ear.':ok>=t.q.length*.75?'That is the level of a band 7.':ok>=t.q.length*.5?'Good base. Hear again each part that you missed.':'This is what we train. Press "Hear this part again" in each mistake, and read it at the same time.'}</p><p id="sv" role="status">${again?'You already did this one, so it does not count again.':'Saving to your progress…'}</p>${again?'':party1(lv0)}</div><div id="cb"></div>`);
       app.insertAdjacentHTML('beforeend',`<details><summary>Read the whole script</summary><p class="soft small">Press a line to hear it.</p><div class="script">${t.lines.map((l,i)=>`<button type="button" data-line="${i}"><b>${esc(t.who[l[0]]||l[0])}</b> ${esc(l[1])}</button>`).join('')}</div></details><button class="go" id="hm" style="margin-top:16px">${BACK_TO[how]||'Back to listening'}</button>`);
@@ -1946,6 +1977,8 @@ function questionsFor(kind,list){
   if(kind==='p3')return{title:'Speaking part 3',about:'Three questions to give your opinion. Say what you think, why, an example, and what others might say.',q:P3(card())};
   if(kind==='explain')return{title:'Explain anything',about:'Explain it as if the other person knew nothing about it. If you do not know a word, go around it: that is the skill.',q:[{ask:`Explain ${old1('explain',p.explain)}.`,secs:90,prep:20}]};
   if(kind==='words'){const w=list?.length?list:hardWords(4);return{title:'Talk with your words',about:'Tell something true about your week and use these words. They go up in your progress if you use them well.',q:[{ask:'Talk about something that happened to you, or about your plans.',words:w.map(r=>r.item),secs:90,prep:30}]}}
+  if(kind==='live')return liveTalk();
+  if(kind==='aloud')return{title:'Read it aloud',about:'Read each sentence as if you were telling it to a friend. Hear it first, if you want.',q:mix(lab1.aloud).slice(0,4).map(x=>({ask:x.s,secs:20,aloud:x.focus}))};
   const c=card();return{title:kind==='sunday'?'Sunday speaking':'Full speaking test',about:'The three parts, as in the exam: questions about you, a topic for two minutes and a discussion. No corrections until the end.',q:[...P1().slice(0,kind==='sunday'?2:4),P2(c),...P3(c).slice(0,kind==='sunday'?2:3)]};
 }
 function speaking(kind='p2',how=kind==='sunday'?'sunday':'',list){
@@ -1954,19 +1987,20 @@ function speaking(kind='p2',how=kind==='sunday'?'sunday':'',list){
   const me=page(sunday?'Sunday speaking':'Speaking',()=>me.has&&!me.done?sure('Leave the conversation?','Your recordings are not saved.','Leave',quitNow):quitNow());me.off=stopMic;
   app.innerHTML=`<h2>${S.title}</h2><p>${S.about}</p><div class="lesson"><p><b>How it works:</b> press the microphone, talk, and press it again. At the end Gemini writes what you said, with every mistake, and shows you how a band 8 student would say it.</p></div>${ai||demo?'':`<p class="err">Without your Gemini key you can record and hear yourself, but nobody corrects you. Add it in Settings, or talk to your tutor: "speaking part 2".</p>`}<p class="soft small">Your voice goes to Gemini only to correct it. The app does not keep the recording. On the free plan, Google can use it to improve its products.</p><button class="go" id="g1">Start</button><p id="mk" class="err" hidden></p>`;
   $('#g1').onclick=async()=>{try{mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});if(!window.MediaRecorder)throw 0}catch(e){$('#mk').hidden=false;$('#mk').innerHTML=`The app cannot use your microphone. In Brave or Chrome: press the icon to the left of the address, Permissions, Microphone, Allow. Then press Start again. <br><br>Or write what you would say: <button id="wr" type="button" style="margin-top:8px">Write my answers</button>`;$('#wr').onclick=()=>{me.typed=true;ask(0)};return}if(R!==me)return stopMic();ask(0)};
-  function ask(i){
-    if(R!==me)return;const q=S.q[i];if(!q)return send();clearInterval(timer);dots(S.q.length,i);say(`${i+1} of ${S.q.length}`);scrollTo(0,0);
-    const what=`<p class="ask" id="aq">${esc(q.ask)}</p>${q.say?`<p>You should say:</p><ul class="cue">${q.say.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${q.words?`<ul class="todo">${q.words.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:''}`;
+  async function ask(i){
+    if(R!==me)return;if(!S.q[i]&&S.live&&i<S.max&&!S.over){app.innerHTML=thinking('Listening…','My next question comes from what you said.');const n=await S.next();if(R!==me)return;S.q.push(n)}
+    const q=S.q[i];if(!q)return send();clearInterval(timer);dots(S.max||S.q.length,i);say(`${i+1} of ${S.max||S.q.length}`);scrollTo(0,0);
+    const what=`${q.aloud?`<p class="soft">Read it aloud. Look at: <b>${esc(q.aloud)}</b></p>${reader(q.ask)}${hearAll(q.ask)}`:`<p class="ask" id="aq">${esc(q.ask)}</p>`}${q.say?`<p>You should say:</p><ul class="cue">${q.say.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${q.words?`<ul class="todo">${q.words.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:''}`;
     if(q.prep&&!q.ready){let left=q.prep;app.innerHTML=`${what}<div class="lesson"><p><b id="pl">${left} s to prepare</b></p><p>Write only words, not sentences.</p></div><textarea id="nt" rows="4" aria-label="Your notes" placeholder="Your notes"></textarea><button class="go" id="rd1">I am ready</button>`;
       const go=()=>{clearInterval(timer);q.notes=$('#nt')?.value||'';q.ready=true;ask(i)};$('#rd1').onclick=go;timer=setInterval(()=>{if(R!==me)return clearInterval(timer);if(--left<=0)go();else $('#pl').textContent=`${left} s to prepare`},1000);return}
     if(me.typed){app.innerHTML=`${what}<textarea id="ty" rows="6" aria-label="Your answer" placeholder="Write it as you would say it"></textarea><button class="go" id="nx">Next</button>`;$('#nx').onclick=()=>{q.text=$('#ty').value.trim();me.has=true;ask(i+1)};return}
     app.innerHTML=`${what}${q.notes?`<p class="notes">${esc(q.notes)}</p>`:''}<div class="micbox"><button id="mic" aria-label="Record"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><p id="mt" role="status">Press and talk. Up to ${q.secs>=60?`${q.secs/60} ${q.secs===60?'minute':'minutes'}`.replace('1.5','one and a half'):q.secs+' seconds'}.</p><div class="meter"><i id="mm" style="width:0"></i></div></div><div id="af1"></div>`;
-    const b=$('#mic');if(canSpeak&&!q.said){q.said=true;speak(q.ask,.98)}
+    const b=$('#mic');if(canSpeak&&!q.said&&!q.aloud){q.said=true;speak(q.ask,.98)}
     b.onclick=()=>{
       if(rec?.state==='recording')return rec.stop();if(canSpeak)speechSynthesis.cancel();
       chunks=[];const type=mimeOf();rec=new MediaRecorder(mic,{...(type?{mimeType:type}:{}),audioBitsPerSecond:32000});rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);const t0=Date.now();b.classList.add('on');b.setAttribute('aria-label','Stop');$('#af1').innerHTML='';me.has=true;
       rec.onstop=()=>{clearInterval(timer);if(R!==me)return;b.classList.remove('on');b.setAttribute('aria-label','Record again');q.secs1=Math.round((Date.now()-t0)/1000);q.blob=new Blob(chunks,{type:(rec.mimeType||type||'audio/webm').split(';')[0]});q.url&&URL.revokeObjectURL(q.url);q.url=URL.createObjectURL(q.blob);$('#mt').textContent=`${q.secs1} seconds. ${q.secs1<q.secs*.35?'You can say more: add a reason and an example.':'Good length.'}`;
-        $('#af1').innerHTML=`${sunday||kind==='full'?'':`<audio controls src="${q.url}" style="width:100%"></audio><p class="soft small">Press the microphone to record it again.</p>`}<button class="go" id="nx">${S.q[i+1]?'Next question':'Finish'}</button>`;if(sunday||kind==='full')b.disabled=true;$('#nx').onclick=()=>ask(i+1)};
+        $('#af1').innerHTML=`${sunday||kind==='full'?'':`<audio controls src="${q.url}" style="width:100%"></audio><p class="soft small">Press the microphone to record it again.</p>`}<button class="go" id="nx">${S.live&&i+1<S.max?'Answer':S.q[i+1]?'Next question':'Finish'}</button>${S.live&&i>0&&i+1<S.max?'<button id="nf" class="wide1">Finish here and correct me</button>':''}`;if($('#nf'))$('#nf').onclick=()=>{S.over=true;send()};if(sunday||kind==='full')b.disabled=true;$('#nx').onclick=()=>ask(i+1)};
       rec.start(1000);timer=setInterval(()=>{if(R!==me)return clearInterval(timer);const s=(Date.now()-t0)/1000;$('#mt').textContent=`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}. Press to stop.`;$('#mm').style.width=Math.min(100,s/q.secs*100)+'%';if(s>=q.secs&&rec.state==='recording')rec.stop()},250)};
   }
   async function send(){
@@ -1975,7 +2009,7 @@ function speaking(kind='p2',how=kind==='sunday'?'sunday':'',list){
     if(!ai&&!demo){me.done=true;app.innerHTML=`<h2>Listen to yourself</h2>${l.map(q=>`<div class="rev"><h3>${esc(q.ask)}</h3>${q.url?`<audio controls src="${q.url}" style="width:100%"></audio>`:''}</div>`).join('')}<p>Listen once for the verbs in the past, and once for the prepositions. With your Gemini key you get the full correction.</p><button class="go" id="hm">Back</button>`;$('#hm').onclick=quitNow;return}
     app.innerHTML=thinking('Listening to you',`${l.length} ${l.length===1?'answer':'answers'}. It takes from five seconds to one minute.`);
     let o;try{const targets=[...new Set([...S.q.flatMap(q=>q.words||[]),...hardWords(20).map(r=>r.item)])], parts=[];
-      for(const [i,q] of l.entries()){parts.push({text:`QUESTION ${i+1}: ${q.ask}${q.say?' '+q.say.join('; '):''}${q.text?`\nHE WROTE HIS ANSWER: ${JSON.stringify(q.text)}`:'\nHIS ANSWER:'}`});if(q.blob)parts.push({inlineData:{mimeType:q.blob.type,data:await b64blob(q.blob)}})}
+      for(const [i,q] of l.entries()){parts.push({text:`${q.aloud?`HE HAD TO READ THIS ALOUD, so judge only his sounds and list no grammar mistakes. SENTENCE`:'QUESTION'} ${i+1}: ${q.ask}${q.say?' '+q.say.join('; '):''}${q.text?`\nHE WROTE HIS ANSWER: ${JSON.stringify(q.text)}`:'\nHIS ANSWER:'}`});if(q.blob)parts.push({inlineData:{mimeType:q.blob.type,data:await b64blob(q.blob)}})}
       parts.push({text:`TARGETS: ${targets.join('; ')}\nGive one object in "answers" for each of the ${l.length} questions, in order.`});
       o=demo?await new Promise(r=>setTimeout(()=>r(SAMPLE_TALK(l.length)),900)):await gem('examiner',teach.speaking,parts,SPEAKING,{temperature:.2,ms:100000});if(!Array.isArray(o.answers))throw Object.assign(new Error('ai'),{status:'bad'})}
     catch(e){if(R!==me)return;app.innerHTML=`<div class="end">${kilo('oops')}<h2>Your recording is safe here</h2><p>${whyAI(e)}</p></div><button class="go" id="r1">Send it again</button>${l.map(q=>q.url?`<audio controls src="${q.url}" style="width:100%;margin-top:12px"></audio>`:'').join('')}<button id="hm" style="width:100%;text-align:center;margin-top:12px">Leave it</button>`;$('#r1').onclick=send;$('#hm').onclick=()=>sure('Leave the conversation?','Your recordings are not saved.','Leave',quitNow);return}
@@ -1987,7 +2021,7 @@ function speaking(kind='p2',how=kind==='sunday'?'sunday':'',list){
     const data={date:today(),round:full?fullName(''):S.title,minutes:m,answers:used.slice(0,8).map(r=>({item:r.item,result:'right',mode:'use'})),written:A.filter(a=>a.errors.length).map(a=>({text:a.text,where:'app speaking',errors:a.errors.map(({rule,kind,wrong,right})=>({rule,kind,wrong,right})),now_right:[]})),exam:{skill:'speaking',band:all,note:tidy(o.next)},
       work:{skill:'speaking',title:S.title,band:all,bands:B,good:tidy(o.good),next:tidy(o.next),parts:A.map(a=>({ask:a.q.ask,text:a.text,errors:a.errors,better:a.better}))}}, lv0=level();if(!demo)keep(data);absorb(data);flowDone(`Around band ${all}`);
     app.innerHTML=`<div class="end">${kilo(all>=6.5?'cheer':'happy')}<h2>Around band ${all}</h2><p class="soft">An estimate of Gemini, not an official mark. Use it to compare yourself with yourself.</p><p id="sv" role="status">Saving to your progress…</p>${party1(lv0)}</div>${bandsHTML(B)}${wpm?`<p class="soft small">${wpm} words per minute. Natural speech is between 110 and 160.</p>`:''}<div class="fb ok"><b>What you did well</b><p>${esc(tidy(o.good))}</p></div><div class="fb mid"><b>Your next step</b><p>${esc(tidy(o.next))}</p></div>${used.length?`<p><b>Your words that you used:</b> ${used.map(r=>esc(r.item)).join(', ')}. They go up.</p>`:''}
-      <h2>What you said (${n} ${n===1?'mistake':'mistakes'})</h2>${A.map(a=>`<section class="rev"><h3>${esc(a.q.ask)}</h3>${a.q.url?`<audio controls src="${a.q.url}" style="width:100%"></audio>`:''}<p class="mine1">${a.text?marked(a.text,a.errors):'No clear voice here.'}</p>${errorList(a.errors)}${a.better?`<h4>At band 8</h4><p>${esc(a.better)}</p>${hearAll(a.better)}`:''}</section>`).join('')}
+      <h2>What you said (${n} ${n===1?'mistake':'mistakes'})</h2>${A.map(a=>`<section class="rev"><h3>${esc(a.q.ask)}</h3>${a.q.url?`<audio controls src="${a.q.url}" style="width:100%"></audio>`:''}<p class="mine1">${a.text?marked(a.text,a.errors):'No clear voice here.'}</p>${errorList(a.errors)}${a.better&&!a.q.aloud?`<h4>At band 8</h4>${reader(a.better)}${hearAll(a.better)}`:''}</section>`).join('')}
       ${(o.sounds||[]).length?`<h2>Sounds to work on</h2><ul class="alts">${o.sounds.slice(0,4).map(s=>`<li><b>${esc(s.word)}</b> ${small(s.word)}<br>${s.heard?`It sounded like “${esc(s.heard)}”. `:''}${esc(s.tip)}</li>`).join('')}</ul><p class="soft small">Compare with the audio of the dictionary: Gemini can be wrong about sounds.</p>`:''}
       ${how?'':'<button class="go" id="ag">Say it again, better</button>'}<button id="hm" ${how?'class="go"':''} style="width:100%;text-align:center;margin-top:10px">${BACK_TO[how]||'Back to speaking'}</button>`;
     if(full)return fullSaved();scrollTo(0,0);ping('end');$('#hm').onclick=quitNow;
@@ -2003,9 +2037,9 @@ function marked(text,errors){ // his words, with each mistake painted
 const errorList=l=>l.length?`<ul class="alts why">${l.map(e=>`<li><s>${esc(e.wrong)}</s> <b>${esc(e.right)}</b><br>${esc(e.why||e.rule)}</li>`).join('')}</ul>`:'<p>No mistakes here.</p>';
 const bandsHTML=(B,why1=[])=>`<div class="bands">${Object.entries(B).map(([k,v],i)=>`<div><span><b>${cap(k)}</b><em>${v}</em></span><div class="meter"><i style="width:${v/9*100}%"></i><u style="left:${7/9*100}%"></u></div>${why1[i]?`<small>${esc(why1[i])}</small>`:''}</div>`).join('')}<small class="soft">The line is band 7.</small></div>`;
 function speakingTab(){
-  const l=[['p1','chat','Part 1','Four quick questions. 3 minutes'],['p2','cup','Part 2','One topic, two minutes'],['p3','ask','Part 3','Opinions. 4 minutes'],['words','cards','Talk with your words','Four of your hard words'],['explain','spark','Explain anything','A surprise topic'],['full','exam','Full test','The three parts. 12 minutes']];
+  const l=[['p1','chat','Part 1','Four quick questions. 3 minutes'],['p2','cup','Part 2','One topic, two minutes'],['p3','ask','Part 3','Opinions. 4 minutes'],['words','cards','Talk with your words','Four of your hard words'],['explain','spark','Explain anything','A surprise topic'],['live','heart','A real conversation','Each question comes from your answer'],['full','exam','Full test','The three parts. 12 minutes']];
   const last=marks.filter(m=>m.skill==='speaking'&&m.band).at(-1);
-  return `${backTo}<h2 style="margin-top:10px">Speaking</h2><p>You talk, and Gemini corrects what you really said. ${last?`Your last estimate: <b>band ${last.band}</b>.`:'The first time gives you your starting point.'}</p><div class="modes">${l.map(([k,i,t,s])=>`<button data-talk="${k}">${icon(i,1)}<span><b>${t}</b><small>${s}</small></span></button>`).join('')}</div><p class="soft small">For a real conversation, with questions about what you say, ask your tutor in Antigravity: <b>speaking part 3</b>.</p>`;
+  return `${backTo}<h2 style="margin-top:10px">Speaking</h2><p>You talk, and Gemini corrects what you really said. ${last?`Your last estimate: <b>band ${last.band}</b>.`:'The first time gives you your starting point.'}</p><div class="modes">${l.map(([k,i,t,s])=>`<button data-talk="${k}">${icon(i,1)}<span><b>${t}</b><small>${s}</small></span></button>`).join('')}</div>`;
 }
 
 /* 23-writing.js */
@@ -2014,6 +2048,8 @@ const WRITING=obj({errors:ERR,task:NUM,coherence:NUM,vocabulary:NUM,grammar:NUM,
 const DESK={para:['One good paragraph',100,12,'Give your answer to the question in one paragraph: an idea, a reason and an example.'],essay:['Task 2: full essay',250,40,'Introduction, two paragraphs with one main idea each, and a conclusion.'],chart:['Task 1: describe a chart',150,20,'An overview with the main trends, and then the figures that matter. No opinions.'],sunday:['Sunday writing',130,18,'Two paragraphs: your opinion with a reason, and an example or the other side.']};
 const HUES=['#4a90e2','#c98500','#d55181']; // three colours that a colour-blind person can tell apart on this dark background
 function chartSVG(c){ // the chart of a Task 1
+  if(c.kind==='process')return `<figure class="chart"><figcaption>${esc(c.title)}</figcaption><ol class="steps1">${c.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></figure>`;
+  if(c.kind==='maps')return `<figure class="chart"><figcaption>${esc(c.title)}</figcaption>${c.maps.map(m=>`<h4>${esc(m.title)}</h4>${planSVG(m)}`).join('')}</figure>`;
   const K=Object.keys(c.y), top=Math.max(...Object.values(c.y).flat()), step=[1,2,5,10,20,25,50].find(s=>top/s<=5)||100, max=Math.ceil(top/step)*step, W=340,H=210,L=34,Rr=8,T=10,B=c.kind==='bar'&&c.x.some(x=>x.includes(' ')&&x.length>9)?44:26, y=v=>T+(H-T-B)*(1-v/max), iw=W-L-Rr;
   let s='';for(let v=0;v<=max;v+=step)s+=`<path d="M${L} ${y(v)}H${W-Rr}" stroke="var(--line)" stroke-width="1"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
   if(c.kind==='line'){const x=i=>L+8+i*(iw-16)/(c.x.length-1);c.x.forEach((t,i)=>s+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle">${t}</text>`);K.forEach((k,j)=>{s+=`<path d="${c.y[k].map((v,i)=>`${i?'L':'M'}${x(i)} ${y(v)}`).join('')}" stroke="${HUES[j]}" stroke-width="2.5" fill="none"/>`+c.y[k].map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="4" fill="${HUES[j]}" stroke="var(--card)" stroke-width="2"><title>${k}, ${c.x[i]}: ${v}</title></circle>`).join('')})}
@@ -2023,9 +2059,9 @@ function chartSVG(c){ // the chart of a Task 1
 function desk(kind='para',keepTask,how=kind==='sunday'?'sunday':'',items=[]){
   const [name,want,mins,tip]=DESK[kind], sunday=kind==='sunday', full=how==='full', back=BACK[how]||'writing', draft=store.get('draft-'+kind,null);
   const c=kind==='chart'?(draft&&prompts.task1.find(x=>x.id===draft.id))||keepTask||old1('task1',prompts.task1):null, t2=c?null:(draft&&prompts.task2.find(x=>x.id===draft.id))||keepTask||old1('task2',prompts.task2), id=(c||t2).id;
-  const task=c?`The chart shows: ${c.title.replace(/^./,x=>x.toLowerCase())}. Summarise the main features and make comparisons where relevant.`:t2.q, out=()=>{if($('#tx')&&!me.done){const v=$('#tx').value;v.trim()?store.set('draft-'+kind,{id,text:v}):store.del('draft-'+kind)}home(null,'',back)};
+  const task=c?`${{process:'The diagram shows',maps:'The maps show'}[c.kind]||'The chart shows:'} ${c.title.replace(/^./,x=>x.toLowerCase())}. Summarise the main features and make comparisons where relevant.`:t2.q, out=()=>{if($('#tx')&&!me.done){const v=$('#tx').value;v.trim()?store.set('draft-'+kind,{id,text:v}):store.del('draft-'+kind)}home(null,'',back)};
   const me=page('Writing desk',out);
-  app.innerHTML=`<h2>${name}</h2><p class="ask">${esc(task)}</p>${c?chartSVG(c):''}${items.length?`<p>Try to use three of these:</p><ul class="todo">${items.map(r=>`<li>${esc(r.item)}</li>`).join('')}</ul>`:''}${sunday||full?`<p class="soft">Write at least ${want} words in ${mins} minutes.</p>`:`<div class="lesson"><p><b>Plan it first:</b> ${tip}</p></div>`}<form id="wf"><textarea id="tx" rows="12" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Your text" placeholder="Write here. The spell checker is off, as in the exam."></textarea><p class="soft count"><span id="wc">0 words</span><span id="ck"></span></p><p class="err" id="ch" hidden></p><button class="go">Correct it</button></form>${!full&&(kind==='para'||kind==='essay')?'<button id="ot" style="width:100%;text-align:center;margin-top:10px">Another question</button>':''}<p class="soft small">If you leave, your text stays on this device.</p>`;
+  app.innerHTML=`<h2>${{process:'Task 1: explain a process',maps:'Task 1: compare two maps'}[c?.kind]||name}</h2><p class="ask">${esc(task)}</p>${c?chartSVG(c):''}${items.length?`<p>Try to use three of these:</p><ul class="todo">${items.map(r=>`<li>${esc(r.item)}</li>`).join('')}</ul>`:''}${sunday||full?`<p class="soft">Write at least ${want} words in ${mins} minutes.</p>`:`<div class="lesson"><p><b>Plan it first:</b> ${c?.kind==='process'?'An overview: how many stages, where it starts and where it ends. Then the stages in order, in the passive: "is collected", "are dried".':c?.kind==='maps'?'An overview: the main changes. Then each area: what was built, removed, moved or made bigger.':tip}</p></div>`}<form id="wf"><textarea id="tx" rows="12" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Your text" placeholder="Write here. The spell checker is off, as in the exam."></textarea><p class="soft count"><span id="wc">0 words</span><span id="ck"></span></p><p class="err" id="ch" hidden></p><button class="go">Correct it</button></form>${!full&&(kind==='para'||kind==='essay')?'<button id="ot" style="width:100%;text-align:center;margin-top:10px">Another question</button>':''}<p class="soft small">If you leave, your text stays on this device.</p>`;
   const a=$('#tx'), count=()=>{const n=nw(a.value);$('#wc').textContent=`${n} of ${want} words`;a.style.height='auto';a.style.height=Math.max(260,a.scrollHeight+4)+'px'};a.value=draft?.text||'';count();a.oninput=()=>{count();clearTimeout(me.sv);me.sv=setTimeout(()=>{if(!me.done)store.set('draft-'+kind,{id,text:a.value})},800)};
   const clock1=()=>{if(R!==me||me.done||!$('#ck'))return;const s=mins*60-Math.floor((Date.now()-me.t)/1e3);$('#ck').textContent=s>=0?`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')} left`:'Time is up';setTimeout(clock1,1000)};clock1();
   if($('#ot'))$('#ot').onclick=()=>{const go=()=>{store.del('draft-'+kind);desk(kind,null,how,items)};a.value.trim()?sure('Another question?','The text that you have written is deleted.','Yes, another one',go):go()};
@@ -2034,14 +2070,14 @@ function desk(kind='para',keepTask,how=kind==='sunday'?'sunday':'',items=[]){
     if(n<want*.8&&!me.warned){me.warned=true;$('#ch').hidden=false;$('#ch').textContent=`The task asks for ${want} words, and you have ${n}. In the exam you lose points for this. Press again if you want the correction now.`;return}
     if(!ai&&!demo){copyTo($('#wf .go'),`check-writing\n\nTask: ${task}\n\n${text}`);$('#ch').hidden=false;$('#ch').textContent='The correction here needs your Gemini key (Settings). I copied your text, so you can paste it to your tutor in Antigravity.';return}
     me.busy=true;const b=$('#wf .go');b.disabled=true;b.textContent='Reading your text…';$('#ch').hidden=true;a.disabled=true;let o;
-    try{o=demo?await new Promise(r=>setTimeout(()=>r(SAMPLE_TEXT(text)),900)):await gem('examiner',teach.writing,`TASK (${c?'Task 1':kind==='essay'?'Task 2':'Task 2, short version'}, at least ${want} words): ${task}${c?`\nDATA: ${JSON.stringify({unit:c.unit,x:c.x,...c.y})}`:''}\n\nHIS TEXT (${n} words):\n${text}`,WRITING,{temperature:.2,ms:100000});if(!Array.isArray(o.errors))throw Object.assign(new Error('ai'),{status:'bad'})}
+    try{o=demo?await new Promise(r=>setTimeout(()=>r(SAMPLE_TEXT(text)),900)):await gem('examiner',teach.writing,`TASK (${c?'Task 1':kind==='essay'?'Task 2':'Task 2, short version'}, at least ${want} words): ${task}${c?`\nDATA: ${JSON.stringify(c.steps||c.maps?.map(m=>({when:m.title,places:m.says}))||{unit:c.unit,x:c.x,...c.y})}`:''}\n\nHIS TEXT (${n} words):\n${text}`,WRITING,{temperature:.2,ms:100000});if(!Array.isArray(o.errors))throw Object.assign(new Error('ai'),{status:'bad'})}
     catch(x){if(R!==me)return;me.busy=false;b.disabled=false;a.disabled=false;b.textContent='Try again';$('#ch').hidden=false;$('#ch').textContent=whyAI(x)+' Your text is safe.';return}
     if(R!==me)return;me.done=true;store.del('draft-'+kind);
     const whole=tidy(text), errors=okErrors(o.errors,whole), B={task:band1(o.task),coherence:band1(o.coherence),vocabulary:band1(o.vocabulary),grammar:band1(o.grammar)}, all=half(Object.values(B).reduce((x,y)=>x+y,0)/4), m=minutes(), lv0=level();
     const low1=low(whole), used=items.filter(r=>low1.includes(stemOf(r))&&!errors.some(e=>low(e.wrong).includes(stemOf(r))));
     const data={date:today(),round:full?fullName(''):sunday?'Sunday writing':'Writing '+(c?'task 1':kind==='essay'?'task 2':'paragraph'),minutes:m,answers:used.map(r=>({item:r.item,result:'right',mode:'use'})),written:[{text:whole,where:'app writing',errors:errors.map(({rule,kind,wrong,right})=>({rule,kind,wrong,right})),now_right:[]}],exam:{skill:'writing',band:all,note:tidy(o.next)},work:{skill:'writing',title:c?c.title:t2.q,band:all,bands:B,good:tidy(o.good),next:tidy(o.next),parts:[{ask:task,text,errors,better:tidy(o.better)}]}};if(!demo)keep(data);absorb(data);flowDone(`Around band ${all}`);
     app.innerHTML=`<div class="end">${kilo(all>=6.5?'cheer':'happy')}<h2>Around band ${all}</h2><p>${n} words in ${m} ${m===1?'minute':'minutes'}. <span class="soft">An estimate of Gemini, not an official mark.</span></p><p id="sv" role="status">Saving to your progress…</p>${party1(lv0)}</div>${bandsHTML(B,(o.reasons||[]).map(tidy))}<div class="fb ok"><b>What you did well</b><p>${esc(tidy(o.good))}</p></div><div class="fb mid"><b>Your next step</b><p>${esc(tidy(o.next))}</p></div>
-      ${used.length?`<p><b>Your words that you used:</b> ${used.map(r=>esc(r.item)).join(', ')}. They go up.</p>`:''}<h2>Your text (${errors.length} ${errors.length===1?'mistake':'mistakes'})</h2><p class="mine1">${marked(whole,errors)}</p>${errorList(errors)}${(o.upgrades||[]).length?`<h2>More precise words</h2><ul class="alts">${o.upgrades.slice(0,4).map((u,i)=>`<li>${esc(tidy(u.simple))}<br><b>${esc(tidy(u.precise))}</b> <button class="mini1" data-up="${i}">Save it to learn</button></li>`).join('')}</ul>`:''}${o.better?`<h2>Your weakest paragraph, at band 8</h2><div class="fb"><p>${esc(tidy(o.better))}</p></div>`:''}
+      ${used.length?`<p><b>Your words that you used:</b> ${used.map(r=>esc(r.item)).join(', ')}. They go up.</p>`:''}<h2>Your text (${errors.length} ${errors.length===1?'mistake':'mistakes'})</h2><p class="mine1">${marked(whole,errors)}</p>${errorList(errors)}${(o.upgrades||[]).length?`<h2>More precise words</h2><ul class="alts">${o.upgrades.slice(0,4).map((u,i)=>`<li>${esc(tidy(u.simple))}<br><b>${esc(tidy(u.precise))}</b> <button class="mini1" data-up="${i}">Save it to learn</button></li>`).join('')}</ul>`:''}${o.better?`<h2>Your weakest paragraph, at band 8</h2><div class="fb">${reader(tidy(o.better))}</div>`:''}
       ${how?'':'<button class="go" id="ag">Write it again, better</button>'}<button id="hm" ${how?'class="go"':''} style="width:100%;text-align:center;margin-top:10px">${BACK_TO[how]||'Back to writing'}</button>`;
     if(full)return fullSaved();
     app.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{const v=tidy(o.upgrades[b.dataset.up].precise);saveWord(v);b.disabled=true;b.textContent='On your list'});
@@ -2049,8 +2085,8 @@ function desk(kind='para',keepTask,how=kind==='sunday'?'sunday':'',items=[]){
 }
 const saveWord=v=>{const d={date:today(),round:'word saved',answers:[],wanted:[v]};if(!demo){keep(d);push().catch(()=>{})}if(!saved.some(x=>low(x)===low(v)))saved.push(v)};
 function writingTab(){
-  const l=[['para','pen','One good paragraph','100 words. 12 minutes'],['essay','book','Task 2: full essay','250 words. 40 minutes'],['chart','bars','Task 1: a chart','150 words. 20 minutes']], last=marks.filter(m=>m.skill==='writing'&&m.band).at(-1);
-  return `${backTo}<h2 style="margin-top:10px">Writing desk</h2><p>Every mistake, the four bands of the exam and your weakest paragraph at band 8. ${last?`Your last estimate: <b>band ${last.band}</b>.`:''}</p><div class="modes">${l.map(([k,i,t,s])=>`<button data-desk="${k}">${icon(i,1)}<span><b>${t}</b><small>${store.get('draft-'+k,null)?'You have a draft here':s}</small></span></button>`).join('')}<button data-m="write">${icon('wrench',1)}<span><b>Repair shop</b><small>Fix sentences</small></span></button></div><p class="soft small">Each text is saved as a note in your vault, in <b>10-English-IELTS/Writing</b>, so your tutor can read it too.</p>`;
+  const l=[['para','pen','One good paragraph','100 words. 12 minutes'],['essay','book','Task 2: full essay','250 words. 40 minutes'],['chart','bars','Task 1','A chart, a map or a process']], last=marks.filter(m=>m.skill==='writing'&&m.band).at(-1);
+  return `${backTo}<h2 style="margin-top:10px">Writing desk</h2><p>Every mistake, the four bands of the exam and your weakest paragraph at band 8. ${last?`Your last estimate: <b>band ${last.band}</b>.`:''}</p><div class="modes">${l.map(([k,i,t,s])=>`<button data-desk="${k}">${icon(i,1)}<span><b>${t}</b><small>${store.get('draft-'+k,null)?'You have a draft here':s}</small></span></button>`).join('')}<button data-plan1="1">${icon('branch',1)}<span><b>Plan an essay</b><small>Five minutes, only the ideas</small></span></button><button data-m="write">${icon('wrench',1)}<span><b>Repair shop</b><small>Fix sentences</small></span></button></div><p class="soft small">Each text is saved as a note in your vault, in <b>10-English-IELTS/Writing</b>, so your tutor can read it too.</p>`;
 }
 
 /* 24-sunday-exam.js */
@@ -2113,7 +2149,7 @@ function wordEvents(){
 }
 function card1(r){
   const d=$('#wd'), s=state(r);
-  d.innerHTML=`<p class="kind" style="margin:0">${esc(r.type)}${lv(r.cefr)}</p><p class="word" style="margin-top:6px">${esc(r.item)}</p>${sound(r.item,spoken(r))}<p class="ask">${esc(r.meaning)}</p>${r.example?`<div class="fb">${reader(r.example)}${hearAll(r.example)}</div>`:''}${lesson(r)}${(l=>l.length?`<details><summary>More examples (${l.length})</summary>${l.map(t=>`<p>${esc(t)} ${canSpeak?`<button class="say1" data-say="${esc(t)}" aria-label="Hear it">${icon('sound')}</button>`:''}</p>`).join('')}</details>`:'')((info(r).ex||[]).map(fullOf).filter(Boolean).slice(0,8))}${extra(r)}${slipsHTML(info(r).slips)}${contrast(r)}${info(r).near?.length?`<details><summary>Do not confuse it with (${info(r).near.length})</summary><ul class="alts">${info(r).near.map(a=>`<li><b>${esc(a.answer)}</b>${lv(a.cefr)}${small(a.answer)}${esc(a.note)}</li>`).join('')}</ul></details>`:''}${r.seen_in?`<p class="soft small">You found it in: ${esc(r.seen_in)}</p>`:''}${guide(r.item,r.example)}${info(r).slips?.length||r.type==='concept'?'':`<button id="wd1" class="mine">Explain more: typical mistakes and similar words</button>`}<p class="soft small">${STATE[s][1]}${r.history?.length?`. Comes back ${when(r.next)}`:''}</p><div class="row"><button id="wx">Close</button><button id="wp" class="go">Practise it</button></div>`;
+  d.innerHTML=`<p class="kind" style="margin:0">${esc(r.type)}${lv(r.cefr)}</p><p class="word" style="margin-top:6px">${esc(r.item)}</p>${sound(r.item,spoken(r))}<p class="ask">${esc(r.meaning)}</p>${r.example?`<div class="fb">${reader(r.example)}${hearAll(r.example)}</div>`:''}${lesson(r)}${(l=>l.length?`<details><summary>More examples (${l.length})</summary>${l.map(t=>`<div class="exa">${reader(t)}${canSpeak?`<button class="say1" data-say="${esc(t)}" aria-label="Hear the sentence">${icon('sound')}</button>`:''}</div>`).join('')}</details>`:'')((info(r).ex||[]).map(fullOf).filter(Boolean).slice(0,8))}${extra(r)}${slipsHTML(info(r).slips)}${contrast(r)}${info(r).near?.length?`<details><summary>Do not confuse it with (${info(r).near.length})</summary><ul class="alts">${info(r).near.map(a=>`<li><b>${esc(a.answer)}</b>${lv(a.cefr)}${small(a.answer)}${esc(a.note)}</li>`).join('')}</ul></details>`:''}${r.seen_in?`<p class="soft small">You found it in: ${esc(r.seen_in)}</p>`:''}${guide(r.item,r.example)}${info(r).slips?.length||r.type==='concept'?'':`<button id="wd1" class="mine">Explain more: typical mistakes and similar words</button>`}<p class="soft small">${STATE[s][1]}${r.history?.length?`. Comes back ${when(r.next)}`:''}</p><div class="row"><button id="wx">Close</button><button id="wp" class="go">Practise it</button></div>`;
   if($('#wd1'))$('#wd1').onclick=e=>deepen(r,e.currentTarget);delete d.dataset.s;learnSounds([r.item,r.example,...(info(r).near||[]).map(a=>a.answer),...(r.also||[]).map(a=>a.answer)]).catch(()=>{});
   $('#wx').onclick=()=>d.close();$('#wp').onclick=()=>{d.close();if(held(r))return;begin({mode:'practice',practice:true,title:'Practice',steps:Array.from({length:4},()=>({r,practice:true,again:true})),plan:[],i:0,answers:[],sent:0,total:0})};
   if(!d.open)d.showModal();d.scrollTop=0;
@@ -2127,6 +2163,7 @@ function progressTab({c,weak,S,K,L}){
   <section class="streak ${S.done?'lit':''}">${icon('flame')}<div><b>${st} ${st===1?'day':'days'} in a row</b><span>${S.done?'Today counts. See you tomorrow.':`${st?'Keep it alive today':'Start it today'}: ${NEED_N-S.a} more ${NEED_N-S.a===1?'answer':'answers'}, or ${NEED_M-S.m} more minutes with your tutor or here.`}</span></div></section>
   <div class="week" role="img" aria-label="Your last 7 days">${Array.from({length:7},(_,i)=>{const x=plus(today(),i-6),ok=counts(x);return`<span>${new Date(x+'T12:00:00').toLocaleDateString('en-GB',{weekday:'narrow'})}<i class="${ok?'on':days.has(x)?'half':''} ${i===6?'t':''}">${ok?'✓':''}</i></span>`}).join('')}</div>
   ${goalHTML()}<h2>Your four skills</h2>${skillsHTML()}
+  <button class="tutor1" data-go="mistakes">${icon('wrench',1)}<span><b>Your mistakes, counted</b><small>${(n=>n?`${n} in the last 7 days. See each kind`:'None in the last 7 days')(countMistakes().mistakes)}</small></span></button>
   <h2>Your words</h2><div class="nums"><div><b>${c('mastered')}</b>mastered</div><div><b>${c('getting there')}</b>getting there</div><div><b>${weak}</b>hard</div></div>
   <h2>Kilo's gear</h2><ul class="gear">${GEAR.map(([l,t])=>`<li class="${L>=l?'got':''}">${kilo('happy',l)}<b>${t}</b>${L>=l?'Won':`Level ${l}`}</li>`).join('')}</ul>${nextGear?'':'<p class="soft">Kilo has everything. You did that.</p>'}`;
 }
@@ -2158,7 +2195,7 @@ function remember(){
   navigator.storage?.persist?.().catch(()=>{});
   if(window.PasswordCredential)try{navigator.credentials.store(new PasswordCredential({id:cfg.repo,password:cfg.token,name:'Word gym'})).catch(()=>{})}catch{}
 }
-function route(){const h=location.hash.slice(1);if(/^(today|new|weak|listen|check|write|lab|test|ielts|fresh|coach|exam|practise|words|progress|session|full|learn|numbers|hear|desk|listening|speaking|writing|weekly|talk-[a-z0-9]+)$/.test(h))start(h);else if(h.startsWith('topic-'))start('topic',h.slice(6));else home()}
+function route(){const h=location.hash.slice(1);if(/^(today|new|weak|listen|check|write|lab|test|ielts|fresh|coach|exam|practise|words|progress|session|full|sounds|mistakes|learn|numbers|hear|desk|listening|speaking|writing|weekly|talk-[a-z0-9]+)$/.test(h))start(h);else if(h.startsWith('topic-'))start('topic',h.slice(6));else home()}
 /* 29-demo.js */
 const SAMPLE_LESSON={"kind": "sentence", "clean": "You gotta face up to it.", "fixed": "\"Face up\" needs \"to\" and the thing that you face. \"Gotta\" is \"have got to\": only for speaking.", "idea": "You have to accept that something difficult is real, and do something about it.", "tone": "informal", "when": "A friend is avoiding a problem, and you want to help him to be brave.", "skeleton": "You gotta face up to [the problem].", "pieces": [{"item": "to face up to something", "type": "phrasal", "cefr": "B2", "meaning": "to accept a difficult situation and deal with it", "topic": "feelings", "form": "face up to + noun / -ing", "use": "Use it when somebody was avoiding a problem. It suggests that being honest is hard.", "parts": "face (look at) + up to", "collocations": "face up to reality, the truth, the facts, your responsibilities", "examples": [{"level": 1, "s": "You need to {face up to} the truth."}, {"level": 2, "s": "She finally {faced up to} her fear of flying."}, {"level": 3, "s": "Governments must {face up to} the real cost of cheap energy."}], "similar": [{"word": "to accept", "cefr": "B1", "same": true, "gap": "accept", "note": "Softer. You can accept something good, too. You only face up to something hard."}, {"word": "to deal with", "cefr": "B1", "same": false, "gap": "", "note": "It is the action: you do something. Facing up comes before, in your head."}, {"word": "to confront", "cefr": "B2", "same": false, "gap": "", "note": "More direct and stronger. Often with a person."}], "mistakes": [{"wrong": "He must face up the problem.", "right": "He must face up to the problem.", "why": "The verb needs \"to\" before the thing."}, {"wrong": "She faced up to tell him.", "right": "She faced up to telling him.", "why": "This \"to\" is a preposition, so the next verb takes -ing."}], "watch_out": "\"To face\" alone also works: face the truth. With \"up to\" it sounds braver."}]};
 const SAMPLE_TALK=n=>{const o={"answers": [{"n": 1, "transcript": "Um, last year I have gone to Cartagena with my family. We was there for five days, and it depends of the weather if you enjoy it.", "errors": [{"wrong": "I have gone", "right": "I went", "rule": "past simple with a finished time", "kind": "verb tense", "why": "\"Last year\" is finished, so the verb goes in the past simple."}, {"wrong": "We was", "right": "We were", "rule": "was and were", "kind": "agreement", "why": "With \"we\", the past of \"be\" is \"were\"."}, {"wrong": "depends of", "right": "depends on", "rule": "depend on", "kind": "preposition", "why": "In English, \"depend\" goes with \"on\"."}], "better": "Last year I went to Cartagena with my family. We spent five days there, and honestly, how much you enjoy it depends on the weather."}], "sounds": [{"word": "weather", "heard": "wedder", "tip": "Put your tongue between your teeth for the \"th\"."}], "used": ["to come up with"], "fluency": 6.5, "vocabulary": 6, "grammar": 5.5, "pronunciation": 6.5, "good": "You gave a detail in every answer: \"five days\" makes the story real.", "next": "Work on the past simple. Tell the story of your day out loud every evening, in one minute."};return{...o,answers:Array.from({length:n},(_,i)=>({...o.answers[0],n:i+1}))}};
@@ -2241,7 +2278,7 @@ function coachBox(el,logs){
 /** The same for listening and reading, where the answers are not words of his memory. */
 function examLogs(t,mine,rights,skill){
   const id=()=>new Date().toISOString().replace(/\D/g,'')+'-'+Math.random().toString(36).slice(2,6);
-  return t.q.map((q,i)=>rights[i]?null:{id:id(),item:t.title,kind:q.t==='tfn'?'reading-tfn':skill,ask:q.s.replace(/\{.*?\}/,'____'),given:mine[i]||'no idea',want:q.t==='gap'?q.s.match(/\{(.*?)\}/)[1].split('/')[0]:q.a,full:skill==='listening'?t.lines[q.line][1]:q.why||'',result:'wrong',slips:[]}).filter(Boolean);
+  return t.q.map((q,i)=>rights[i]?null:{id:id(),item:t.title,kind:q.t==='tfn'?'reading-tfn':skill,ask:q.s.replace(/\{.*?\}/,'____'),given:mine[i]?shown(q,t,mine[i]):'no idea',want:shown(q,t,goodAnswers(q)[0]),full:skill==='listening'?t.lines[q.line][1]:q.why||'',result:'wrong',slips:[]}).filter(Boolean);
 }
 function begin1(activity,topic){ // from the name of an activity to the activity
   if(activity==='topic'&&topic)return start('topic',slug(topic)); return start(activity==='topic'?'weak':activity);
@@ -2262,11 +2299,12 @@ function applyEffects(effects,c,secs){ // what the tools of the coach wanted to 
   for(const e of effects){
     if(e.type==='word'&&!saved.some(x=>low(x)===low(e.text))){o.wanted.push(e.text);saved.push(e.text);said.push(`On your list: ${e.text}`)}
     if(e.type==='answer'){o.answers.push({item:e.item,result:e.result,mode:'use'});now.answers.push(o.answers.at(-1));said.push(`${e.item}: ${e.result==='right'?'goes up':'comes back soon'}`)}
-    if(e.type==='writing')o.written.push({text:e.text,errors:e.errors,now_right:[]});
+    if(e.type==='writing'){o.written.push({text:e.text,where:'app coach',errors:e.errors,now_right:[]});wroteOf({date:today(),written:[o.written.at(-1)]})}
     if(e.type==='note'){o.notes.push(e.text);said.push('I will remember that')}
   }
   absorb(now);return said;
 }
+const pencil=f=>f.errors.length?`<div class="pencil"><b>Your English: ${f.errors.length} ${f.errors.length===1?'mistake':'mistakes'}</b>${slipList(f.errors)}${f.better?`<p><b>Better:</b> ${esc(f.better)}</p>`:''}</div>`:`<p class="pencil well">✓ Well written.${f.better?` <span class="soft">More natural: ${esc(f.better)}</span>`:''}</p>`;
 async function coachPage(first){
   if(!ai&&!demo)return coachNeeds(); await bankReady;if(!team.ready())return home('The coach is not here yet. Try again in a minute.','fb mid');
   if(R&&!R.page)return; const c=demo?{date:today(),list:[],out:null}:chatOf(), me=page('Coach',()=>{if(!demo)flushChat();home()},'reading chat'); let busy=false, last=Date.now();
@@ -2274,22 +2312,23 @@ async function coachPage(first){
   const hello=plan?.date===today()?plan.message:`I have your ${rows.length} words, your last ${tries.length} mistakes and your exam in front of me. Ask me anything.`;
   const act=a=>a?`<button class="act" data-act="${esc(a.activity)}" data-top="${esc(a.topic||'')}">${icon('bell',1)}<span><b>${esc(a.topic?cap(a.topic):book.contract.activities[a.activity])}</b><small>${esc(a.why)}</small></span></button>`:'';
   const draw=wait=>{
-    $('#cl').innerHTML=`<div class="msg him">${kilo('happy')}<div>${md1(hello)}</div></div>`+c.list.map(m=>m.role==='user'?`<div class="msg me">${md1(m.text)}</div>`:`<div class="msg him">${kilo('happy')}<div>${m.fix?`<div class="pencil"><b>Your English</b>${slipList(m.fix)}</div>`:''}${md1(m.text)}${act(m.act)}${m.said?.length?`<small class="done2">${m.said.map(esc).join(' · ')}</small>`:''}</div></div>`).join('')+(wait?`<div class="msg him">${kilo('think')}<div class="soft" role="status">Thinking…</div></div>`:'')+(!wait&&c.list.length<2?`<div class="pills wrap">${TALKS.map(([t],i)=>`<button type="button" data-q="${i}">${t}</button>`).join('')}</div>`:'');
-    $('#cl').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>send(TALKS[b.dataset.q][1]));$('#cl').querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{if(!demo)flushChat();outside();begin1(b.dataset.act,b.dataset.top)});
+    $('#cl').innerHTML=`<div class="msg him">${kilo('happy')}<div>${md1(hello)}</div></div>`+c.list.map(m=>m.role==='user'?`<div class="msg me">${md1(m.text)}</div>${m.fix?pencil(m.fix):''}`:`<div class="msg him">${kilo('happy')}<div>${md1(m.text)}${act(m.act)}${m.said?.length?`<small class="done2">${m.said.map(esc).join(' · ')}</small>`:''}</div></div>`).join('')+(wait?`<div class="msg him">${kilo('think')}<div class="soft" role="status">Thinking…</div></div>`:'')+(!wait&&c.list.length<2?`<div class="pills wrap">${TALKS.map(([t],i)=>`<button type="button" data-q="${i}">${t}</button>`).join('')}</div>`:'');
+    $('#cl').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>send(TALKS[b.dataset.q][1],true));$('#cl').querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{if(!demo)flushChat();outside();begin1(b.dataset.act,b.dataset.top)});
     $('#cl').lastElementChild.scrollIntoView({block:'end'});
   };
-  const send=async text=>{
+  const send=async(text,preset)=>{
     if(busy||!text.trim())return;busy=true;c.list.push({role:'user',text:text.trim()});draw(true);
     try{
-      const o=demo?await new Promise(r=>setTimeout(()=>r(SAMPLE_CHAT(text)),800)):await team.chat(c.list), secs=Math.min(180,Math.round((Date.now()-last)/1000));last=Date.now();
-      const said=applyEffects(o.effects,c,secs), a=o.effects.find(e=>e.type==='activity'), fix1=o.effects.find(e=>e.type==='writing')?.errors;c.list.push({role:'model',text:o.text,...(a?{act:{activity:a.activity,topic:a.topic,why:a.why}}:{}),...(fix1?.length?{fix:fix1}:{}),...(said.length?{said}:{})});c.list=c.list.slice(-40);if(!demo)store.set('chat',c);
+      const check1=!demo&&nw(text)>2&&!TALKS.some(x=>x[1]===text)&&!preset?team.correct(text).catch(e=>{console.error(e);return null}):null;
+      const [o,fixed]=demo?await new Promise(r=>setTimeout(()=>r([SAMPLE_CHAT(text),null]),800)):await Promise.all([team.chat(c.list),check1]), secs=Math.min(180,Math.round((Date.now()-last)/1000));last=Date.now();
+      if(fixed?.english)o.effects.push({type:'writing',text:fixed.text,errors:fixed.errors});const said=applyEffects(o.effects,c,secs), a=o.effects.find(e=>e.type==='activity');if(fixed?.english)c.list.at(-1).fix={errors:fixed.errors,better:fixed.better};c.list.push({role:'model',text:o.text,...(a?{act:{activity:a.activity,topic:a.topic,why:a.why}}:{}),...(said.length?{said}:{})});c.list=c.list.slice(-40);if(!demo)store.set('chat',c);
       if(R===me)draw();
     }catch(e){console.error(e);c.list.pop();if(R===me){draw();$('#ct').value=text;$('#cl').insertAdjacentHTML('beforeend',`<p class="err">${whyAI(e)} Your message is still here.</p>`);$('#cl').lastElementChild.scrollIntoView({block:'end'})}}
     busy=false;
   };
   const t=$('#ct');t.oninput=()=>{t.style.height='auto';t.style.height=Math.min(180,t.scrollHeight+4)+'px'};t.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(hover:hover)').matches){e.preventDefault();$('#cf').requestSubmit()}};
   $('#cf').onsubmit=e=>{e.preventDefault();const v=t.value;t.value='';t.style.height='auto';send(v)};
-  draw();if(first)send(first);
+  draw();if(first)send(first,true);
 }
 function coachNeeds(){page('Coach',()=>home());app.innerHTML=`<div class="end">${kilo('think')}<h2>Your coach needs a key</h2><p>It answers with your whole memory in front: your words, your mistakes and your exam. It uses your free Gemini key on this device.</p></div><button class="go" id="k1">Add my key</button><button id="k2" style="width:100%;text-align:center;margin-top:10px">Or copy "study" for my tutor in Antigravity</button>`;$('#k1').onclick=()=>{setup();$('#ak')?.scrollIntoView({block:'center'});$('#ak')?.focus()};$('#k2').onclick=e=>copyTo(e.currentTarget,'study')}
 const coachCard=()=>{ // on the first screen: what matters today, and one button
@@ -2327,7 +2366,7 @@ const shelfRow=s=>{const n=shelfWords(s).length, p=shelfScore(s);return `<button
 const notesList=()=>shelfGroups().map(g=>`<details><summary>${esc(g)}</summary><div class="topics">${shelves.filter(s=>s.group===g).map(shelfRow).join('')}</div></details>`).join('');
 function shelfSheet(id){
   const s=shelfById(id), l=shelfWords(s), d=$('#wd'), p=shelfScore(s);
-  d.innerHTML=`<div class="sheet"><h2>${esc(s.title)}</h2><p class="soft small">${esc(s.group)}. ${l.length?`${l.length} items${p===null?'':`, you know ${p}%`}.`:''}</p>${l.length||s.also?`<button class="go" id="s1">Practise it, 10 minutes</button>`:''}${s.note?'<button id="s2" class="wide1">Read my note</button>':''}${l.length?`<h3>Inside</h3><div class="list">${l.slice(0,40).map(r=>`<button data-w="${esc(r.item)}"><i class="${STATE[state(r)][0]}"></i><b>${esc(r.item)}</b><small>${esc(r.meaning)}</small></button>`).join('')}</div>`:''}<button id="wx" class="wide1">Close</button></div>`;
+  d.innerHTML=`<div class="sheet"><h2>${esc(s.title)}</h2><p class="soft small">${esc(s.group)}. ${l.length?`${l.length} items${p===null?'':`, you know ${p}%`}.`:''}</p>${l.length||s.also?`<button class="go" id="s1">Practise it, 10 minutes</button>`:''}${s.guide&&guides[s.guide]?guideHTML(s.guide).replace(/<h2>.*?<\/h2>/,''):''}${s.note?'<button id="s2" class="wide1">Read my note</button>':''}${l.length?`<h3>Inside</h3><div class="list">${l.slice(0,40).map(r=>`<button data-w="${esc(r.item)}"><i class="${STATE[state(r)][0]}"></i><b>${esc(r.item)}</b><small>${esc(r.meaning)}</small></button>`).join('')}</div>`:''}<button id="wx" class="wide1">Close</button></div>`;
   $('#wx').onclick=()=>d.close();if($('#s1'))$('#s1').onclick=()=>{d.close();newSession({...SPEC0,skills:l.length?['words','grammar']:['reading'],src:'notes',shelves:[id],min:10})};
   if($('#s2'))$('#s2').onclick=async()=>{const b=$('#s2');b.textContent='Opening…';try{const md=demo?SAMPLE_NOTE:await (await gh(encodeURI(s.note))).text();if(!d.open)return;d.innerHTML=`<div class="sheet note">${mdHTML(sectionOf(md,s.section))}<button id="wx" class="go">Close</button></div>`;d.scrollTop=0;$('#wx').onclick=()=>d.close()}catch(e){b.textContent=why(e)}};
   d.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>card1(find(b.dataset.w)));if(!d.open)d.showModal();d.scrollTop=0;
@@ -2465,7 +2504,7 @@ function fullPart(k){
 const fullName=text=>`Full ${flow.id} ${flow.k}${text?' '+text:''}`;
 /** After a part of the full test: nothing about the marks, only what comes next. */
 async function fullSaved(){
-  app.querySelectorAll('input').forEach(x=>{x.setAttribute('value',x.value);x.toggleAttribute('checked',x.checked)});sealPart(flow.k,app.innerHTML);const F=fullNow(), left=FULL.filter(([k])=>!F.parts[k]);document.body.classList.remove('reading');scrollTo(0,0);dots(FULL.length,FULL.length-left.length);say('');
+  app.querySelectorAll('option:checked').forEach(x=>x.setAttribute('selected',''));app.querySelectorAll('input').forEach(x=>{x.setAttribute('value',x.value);x.toggleAttribute('checked',x.checked)});sealPart(flow.k,app.innerHTML);const F=fullNow(), left=FULL.filter(([k])=>!F.parts[k]);document.body.classList.remove('reading');scrollTo(0,0);dots(FULL.length,FULL.length-left.length);say('');
   app.innerHTML=`<div class="end">${kilo('cheer')}<h2>${left.length?'Part saved':'You finished the exam'}</h2><p>${left.length?'No marks yet, as in the real one. Breathe, drink water and go on when you are ready.':'Now, your marks and every correction.'}</p><p id="sv" role="status">Saving…</p></div><button class="go" id="n1">${left.length?`Next: ${left[0][2]}`:'See my results'}</button>${left.length?'<button id="n2" class="wide1">Stop here for now</button>':''}`;
   const id=flow.id;$('#n1').onclick=()=>{if(left.length){outside();fullPart(left[0][0])}else results(id)};if($('#n2'))$('#n2').onclick=()=>home(null,'','full');await save($('#sv'));
 }
@@ -2531,9 +2570,134 @@ const SAMPLE_WHY=list=>({items:list.slice(0,6).map((a,i)=>({id:a.id,cause:i%2?'r
 const SAMPLE_CHAT=text=>/why|fail/i.test(text)?{text:'Your last mistakes with **although** have the same cause: you put a noun after it, as in "Although the rain". In Spanish, *a pesar de* and *aunque* are closer to each other than their English cousins.\n\nTry this one: "____ his age, he runs every day." *Although* or *despite*? Tell me why.',effects:[{type:'activity',activity:'lab',topic:'',why:'Six minutes with connectors, while it is fresh.'}]}:{text:'This is the demo, so I answer from a script. With your own key, I look at your words and your mistakes before I answer.',effects:[]};
 const SAMPLE_MINE={id:'mine-demo',title:'The last bakery',band:6.5,minutes:7,mine:true,used:['to run out of','scarce'],text:['Every morning at five, Teresa opens the only bakery that is left in her village. Flour has become scarce since the mill closed, and last winter she ran out of it twice.','She could have moved to the city. Instead, she asked her neighbours to grow wheat again, and eleven families said yes.','Today the bread is more expensive than in the supermarket, but it is gone by nine o\'clock.'],q:[{t:'tfn',s:'There are other bakeries in the village.',a:'False',why:'It is "the only bakery that is left".'},{t:'gap',s:'Flour is difficult to find because the {mill} closed.',max:2,why:'"Since the mill closed".'},{t:'tfn',s:'Teresa has two children.',a:'Not given',why:'The text does not speak about her children.'}]};
 function sampleCoach(){
+  lab1={"pairs":[{"a":"ship","b":"sheep","tip":"The second one is long, with a smile. The first one is short and relaxed."},{"a":"live","b":"leave","tip":"The second one is long, with a smile. The first one is short and relaxed."},{"a":"fill","b":"feel","tip":"The second one is long, with a smile. The first one is short and relaxed."},{"a":"hit","b":"heat","tip":"The second one is long, with a smile. The first one is short and relaxed."},{"a":"bit","b":"beat","tip":"The second one is long, with a smile. The first one is short and relaxed."},{"a":"chip","b":"cheap","tip":"The second one is long, with a smile. The first one is short and relaxed."},{"a":"slip","b":"sleep","tip":"The second one is long, with a smile. The first one is short and relaxed."},{"a":"rich","b":"reach","tip":"The second one is long, with a smile. The first one is short and relaxed."},{"a":"sit","b":"seat","tip":"The second one is long, with a smile. The first one is short and relaxed."},{"a":"list","b":"least","tip":"The second one is long, with a smile. The first one is short and relaxed."},{"a":"cat","b":"cut","tip":"\"a\" as in \"cat\": the mouth is wide open. \"u\" as in \"cut\": it is half closed."},{"a":"cap","b":"cup","tip":"\"a\" as in \"cat\": the mouth is wide open. \"u\" as in \"cut\": it is half closed."},{"a":"hat","b":"hut","tip":"\"a\" as in \"cat\": the mouth is wide open. \"u\" as in \"cut\": it is half closed."},{"a":"ran","b":"run","tip":"\"a\" as in \"cat\": the mouth is wide open. \"u\" as in \"cut\": it is half closed."}],"endings":[{"w":"worked","e":"/t/"},{"w":"asked","e":"/t/"},{"w":"watched","e":"/t/"},{"w":"stopped","e":"/t/"},{"w":"lived","e":"/d/"},{"w":"called","e":"/d/"},{"w":"played","e":"/d/"},{"w":"opened","e":"/d/"},{"w":"wanted","e":"/ɪd/"},{"w":"needed","e":"/ɪd/"},{"w":"started","e":"/ɪd/"},{"w":"decided","e":"/ɪd/"}],"stress":[{"s":["pho","to","graph"],"i":0,"tip":"PHOtograph, phoTOgraphy, photoGRAphic: the strong syllable moves."},{"s":["pho","tog","ra","phy"],"i":1,"tip":"Before \"-graphy\", the strong syllable is the one just before the end of the root."},{"s":["e","con","o","my"],"i":1,"tip":"eCOnomy, but ecoNOmic."},{"s":["e","co","nom","ic"],"i":2,"tip":"Before \"-ic\", always the syllable just before."},{"s":["com","fort","a","ble"],"i":0,"tip":"Many people say only three syllables: COMF-ta-ble."},{"s":["de","vel","op"],"i":1,"tip":"Not \"DEvelop\"."},{"s":["im","por","tant"],"i":1},{"s":["in","ter","est","ing"],"i":0,"tip":"Often only three syllables: IN-tres-ting."},{"s":["en","gi","neer"],"i":2,"tip":"\"-eer\" takes the strength: engiNEER, volunTEER."},{"s":["u","ni","ver","si","ty"],"i":2,"tip":"Before \"-ity\", always the syllable just before."},{"s":["nec","es","sa","ry"],"i":0,"tip":"NEcessary, not neCEssary."},{"s":["ed","u","ca","tion"],"i":2,"tip":"Before \"-tion\", always the syllable just before."},{"s":["ho","tel"],"i":1,"tip":"Not \"HOtel\"."},{"s":["veg","e","ta","ble"],"i":0,"tip":"Three syllables in real life: VEJ-ta-ble."}],"links":[{"p":"an apple a day","how":"\"a napple a day\". A consonant at the end joins the vowel that comes next."},{"p":"turn it off","how":"\"tur-ni-toff\". A consonant at the end joins the vowel that comes next."},{"p":"pick it up","how":"\"pi-ki-tup\". A consonant at the end joins the vowel that comes next."},{"p":"not at all","how":"\"no-ta-tall\". In American English, the t sounds like a quick d."},{"p":"did you know","how":"\"did you\" becomes \"didja\": d + y makes the sound of \"j\"."},{"p":"would you like some tea","how":"\"would you\" becomes \"wouldja\"."},{"p":"what are you doing","how":"\"whatcha doing\" or \"whadaya doing\": the small words almost disappear."},{"p":"go on and tell me","how":"Between \"go\" and \"on\" there is a small w: \"go-won\"."},{"p":"she is over there","how":"Between \"she\" and \"is\" there is a small y: \"she-yis\"."},{"p":"last time","how":"Two t together are said only once: \"las-time\"."},{"p":"next door","how":"The t is lost: \"neks-door\"."},{"p":"I want to go home","how":"\"want to\" becomes \"wanna\" when people speak fast."},{"p":"a cup of coffee","how":"\"of\" is only a small \"a\": \"a cuppa coffee\"."},{"p":"get out of here","how":"\"ge-dou-ta-here\"."}],"aloud":[{"s":"The three brothers thought about their other brother.","focus":"th"},{"s":"These cheap chips are in the kitchen sink.","focus":"i, short and long"},{"s":"She worked, cooked and cleaned, and then she rested.","focus":"the ends: t, t, d, ɪd"},{"s":"The photographer took a photograph of the economy hotel.","focus":"the strong syllable"},{"s":"I would like a cup of tea and an apple.","focus":"the words that join"},{"s":"Very few visitors believe in the village vampire.","focus":"v, not b"},{"s":"He has a huge house on a high hill.","focus":"h: only air"},{"s":"The first bird worked on Thursday, not on Tuesday.","focus":"ir, ur, or"},{"s":"Young Jack enjoys yellow jam in January.","focus":"y and j"},{"s":"My niece's nurses use sixty scissors.","focus":"s and z"},{"s":"Our university has a scientific museum of technology.","focus":"the strong syllable"},{"s":"Turn it off, pick it up, and put it on the shelf.","focus":"the words that join"},{"s":"Six months ago, she asked for the strength to start again.","focus":"many consonants together"},{"s":"He thinks that the south is better than the north.","focus":"th, with and without voice"}]};prompts.task1.push({"id":"p-chocolate","title":"How chocolate is made, from the tree to the shop","kind":"process","steps":["Ripe cocoa pods are cut from the trees and opened","The beans are left under banana leaves for 5 to 7 days","The beans are dried in the sun for a week","They are packed in sacks and shipped to the factory","The beans are roasted at 120 to 150 °C","The shells are removed, and the centre is crushed into a paste","Sugar and milk are added to the paste","The mixture is poured into moulds, cooled and wrapped"]},{"id":"m-village","title":"The village of Eastmere in 1990 and today","kind":"maps","maps":[{"title":"1990","w":300,"h":190,"parts":[{"r":[10,10,80,60],"t":"Forest","green":1},{"r":[110,10,80,40],"t":"Farm"},{"r":[210,10,80,60],"t":"Houses"},{"r":[10,130,280,16],"t":"Main road","soft":1},{"r":[110,70,80,40],"t":"School"},{"r":[10,154,280,28],"t":"River","blue":1}],"says":["north-west: a forest","north: a farm","north-east: houses","centre: a school","south: main road and river, no bridge"]},{"title":"Today","w":300,"h":190,"parts":[{"r":[10,10,80,60],"t":"Car park"},{"r":[110,10,80,40],"t":"Hotel"},{"r":[210,10,80,100],"t":"Houses"},{"r":[10,130,280,16],"t":"Main road","soft":1},{"r":[110,70,80,40],"t":"Museum"},{"r":[10,154,280,28],"t":"River","blue":1},{"r":[140,146,24,40],"t":""}],"words":[[152,122,"Bridge",1]],"says":["north-west: a car park where the forest was","north: a hotel where the farm was","north-east: more houses","centre: the school is now a museum","south: a bridge over the river"]}]});
+  wrote=[{date:today(),where:'app',exercise:'Fix the sentence',text:'although it was late, i left',errors:[{rule:'capital at the start of a sentence',kind:'capital letter',wrong:'although',right:'Although'},{rule:'capital I',kind:'capital letter',wrong:'i',right:'I'},{rule:'full stop or question mark at the end',kind:'punctuation',wrong:'left',right:'left.'}]},{date:today(),where:'app',exercise:'Dictation',text:'The waether is nice.',errors:[{rule:'spelling: weather',kind:'spelling',wrong:'waether',right:'weather'}]}];
   book={text:'## identity\n.\n## diagnose\n.\n## chat\n.',contract:SAMPLE_CONTRACT,config:{analysis:'smart',team:{}},profile:null};tries=[];demoSession=null;pushInfo=null;
   plan={date:today(),headline:'Today: although or despite',message:'You mixed them twice this week: "Although the rain". Today we look at what comes after each one.',focus:['although'],pick:{activity:'lab',topic:'',why:'It has three exercises about exactly that.'}};
   shelves=[{id:'connectors',title:'Connectors',level:'C1',group:'C1 class material',topics:['connectors'],sources:[],note:'x',section:'Connectors'},{id:'inversion',title:'Inversion and emphasis',level:'C1',group:'C1 notebook',topics:['inversion'],sources:[],note:'x'},{id:'everyday',title:'Expressions from my notebooks',level:'B2',group:'B2 notebook',topics:['everyday','sample words'],sources:[],note:'x'}];
+}
+/* 36-questions.js */
+/* ---------- the questions of listening and reading: every kind of the exam, drawn and checked in one place ----------
+   gap  a hole to write in      mc  one of several options      tfn  True / False / Not given, or Yes / No / Not given (yn)
+   opt  one of a list that several questions share: headings, people, letters of a map, or the words of a box */
+const listOf=(q,t)=>t.lists?.[q.from]||[], optName=(q,t,k)=>{const x=listOf(q,t).find(x=>x.k===k);return x?.t?`${x.k}. ${x.t}`:k};
+const TFN=q=>q.yn?['Yes','No','Not given']:['True','False','Not given'];
+const goodAnswers=q=>q.t==='gap'?q.s.match(/\{(.*?)\}/)[1].split('/'):[q.a];
+const shown=(q,t,a)=>q.t==='opt'?optName(q,t,a):a;
+const INTRO={gap:'Write one or two words and/or a number.',mc:'Choose one option.',tfn:'<b>True</b>: the text says it. <b>False</b>: the text says the opposite. <b>Not given</b>: the text does not say it.',yn:'<b>Yes</b>: the writer thinks so. <b>No</b>: the writer thinks the opposite. <b>Not given</b>: you cannot know what the writer thinks about it.',
+  headings:'Choose the best heading for each paragraph. There are more headings than paragraphs.',people:'Who thinks this? You can use a name more than once.',map:'Look at the map and choose the letter of each place.',words:'Complete the summary with words from the box. You do not need all of them.'};
+const groupOf=q=>q.t==='opt'?q.from:q.t==='tfn'&&q.yn?'yn':q.t;
+const box1=(q,t)=>q.t!=='opt'||q.from==='map'?'':q.from==='words'?`<p class="bank1">${listOf(q,t).map(x=>`<span>${esc(x.k)}</span>`).join('')}</p>`:`<ul class="bank2">${listOf(q,t).map(x=>`<li><b>${esc(x.k)}</b> ${esc(x.t)}</li>`).join('')}</ul>`;
+function questionsHTML(t){
+  const input='<input type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Your answer">', pick=q=>`<select aria-label="Your answer"><option value="">Choose…</option>${listOf(q,t).map(x=>`<option value="${esc(x.k)}">${esc(x.t&&q.from!=='headings'?`${x.k}. ${x.t}`:x.k)}</option>`).join('')}</select>`;
+  const told=new Set();
+  return t.q.map((q,i)=>{const g=groupOf(q), first=!told.has(g);told.add(g);const radios=(l,cls)=>`<p>${esc(q.s)}</p><div class="${cls}">${l.map(o=>`<label><input type="radio" name="q${i}" value="${esc(o)}"><span>${esc(o)}</span></label>`).join('')}</div>`;
+    return `${first?`<p class="soft small intro1">${INTRO[g]}</p>${box1(q,t)}`:''}<fieldset class="rq" data-q="${i}"><legend>${i+1}</legend>${
+      q.t==='gap'?`<p class="gapq"><span>${esc(q.s).replace(/\{.*?\}/,`</span>${input}<span>`)}</span></p>`
+      :q.t==='opt'?(q.s.includes('____')?`<p class="gapq"><span>${esc(q.s).replace('____',`</span>${pick(q)}<span>`)}</span></p>`:`<p class="optq"><span>${esc(q.s)}</span>${pick(q)}</p>`)
+      :q.t==='tfn'?radios(TFN(q),'tfn'):radios(mix([q.a,...q.no]),'mc')}</fieldset>`}).join('');
+}
+const answerIn=(q,i)=>{const f=app.querySelector(`[data-q="${i}"]`);return q.t==='gap'?tidy($('input',f).value):q.t==='opt'?$('select',f).value:$(':checked',f)?.value||''};
+/** Marks every question. "same" says if two written answers are the same. Returns how many are right, and which ones. */
+function markAll(t,mine,same,after=()=>''){
+  return t.q.map((q,i)=>{const f=app.querySelector(`[data-q="${i}"]`), list=goodAnswers(q), good=q.t==='gap'?list.some(x=>same(x,mine[i])):mine[i]===q.a;
+    f.classList.add(good?'ok':'no');f.querySelectorAll('input,select').forEach(x=>x.disabled=true);f.insertAdjacentHTML('beforeend',`<div class="ans"><b>${good?'Right':esc(shown(q,t,list[0]))}</b>${after(q,i,good,list)}</div>`);return good});
+}
+function planSVG(m){ // a simple map, for listening and for Task 1
+  const text=(x,y,s,soft,big)=>`<text x="${x}" y="${y}" text-anchor="middle" class="${soft?'sf':big?'big':''}">${esc(s)}</text>`;
+  return `<svg class="plan" viewBox="0 0 ${m.w} ${m.h}" role="img" aria-label="${esc(m.title||'Map')}">${m.parts.map(p=>`<rect x="${p.r[0]}" y="${p.r[1]}" width="${p.r[2]}" height="${p.r[3]}" rx="6" class="${p.soft?'soft1':p.green?'green1':p.blue?'blue1':''}"/>${(p.k||p.t||'').split('|').map((s,i,a)=>s?text(p.r[0]+p.r[2]/2,p.r[1]+p.r[3]/2+(p.k?6:4)+(i-(a.length-1)/2)*12,s,0,p.k):'').join('')}`).join('')}${(m.words||[]).map(([x,y,s,soft])=>text(x,y,s,soft)).join('')}</svg>`;
+}
+/* 37-sounds.js */
+/* ---------- the sounds lab: his ear first, and then his mouth ---------- */
+let lab1={pairs:[],endings:[],stress:[],links:[],aloud:[]}; // 00-System/sounds-lab.json
+const LAB=[['pairs','ear','Two sounds','Ship or sheep? 10 questions'],['endings','sound','The end of the word','Worked, asked, months'],['stress','weight','The strong syllable','Photograph, photography'],['links','link','Words that join','An apple sounds like "a napple"'],['aloud','chat','Read it aloud','Gemini listens to your sounds']];
+const slashed=w=>{const s=soundOf(w,1)||soundOf(w,0);return s?`<span class="ipa">/${esc(clean(s))}/</span>`:''};
+function soundsTab(){
+  return `${backTo}<h2 style="margin-top:10px">Sounds lab</h2><p>You cannot say a sound that you do not hear. First train your ear, and then your mouth. In IELTS, pronunciation is a quarter of your speaking mark.</p><div class="modes">${LAB.map(([k,i,t,s])=>`<button data-lab="${k}" ${!lab1[k]?.length||k!=='aloud'&&!canSpeak?'disabled':''}>${icon(i,1)}<span><b>${t}</b><small>${s}</small></span></button>`).join('')}</div>${lab1.pairs.length?'':'<p class="soft">The sounds are not here yet. Try in a minute.</p>'}`;
+}
+/** One question of each kind: what it plays, what he can choose, and what he learns after. */
+const LABQ={
+  pairs:x=>{const w=pick1([x.a,x.b]);return{ask:'Which word do you hear?',say:w,opts:[x.a,x.b],good:w,words:[x.a,x.b],why:x.tip}},
+  endings:x=>x.pair?{ask:'Which one do you hear?',say:pick1(x.pair),opts:x.pair,words:[],why:x.tip,get good(){return this.say}}:{ask:`How does it end? <b>${esc(x.w)}</b>`,say:x.w,quiet:true,opts:['/t/','/d/','/ɪd/'],good:x.e,words:[x.w],why:x.tip||{'/t/':'After a sound without voice (p, k, f, s, sh, ch), "-ed" is only a t. There is no extra syllable.','/d/':'After a sound with voice, "-ed" is only a d. There is no extra syllable.','/ɪd/':'Only after t or d, "-ed" is a new syllable.'}[x.e]},
+  stress:x=>({ask:'Press the strong syllable',say:x.s.join(''),quiet:true,opts:x.s,good:x.i,byPlace:true,words:[x.s.join('')],why:x.tip}),
+  links:x=>({ask:'Write what you hear',say:x.p,write:true,good:x.p,words:[],why:x.how}),
+};
+async function soundsRound(kind){
+  if(kind==='aloud')return speaking('aloud');
+  const list=mix(lab1[kind]).slice(0,kind==='links'?6:10).map(LABQ[kind]), me=page('Sounds lab',()=>home(null,'','sounds'));let right=0;const lost=[];await learnSounds(list.flatMap(q=>q.words)).catch(()=>{});
+  const show1=i=>{
+    if(R!==me)return;const q=list[i];if(!q)return end();dots(list.length,i);say(`${i+1} of ${list.length}`);scrollTo(0,0);const v=anyVoice(Math.random()+'');
+    app.innerHTML=`<p class="ask">${q.ask}</p>${q.quiet?'':'<div class="play"><button id="v">Hear it</button><button id="sl">Slowly</button></div>'}${q.write?'<form id="f"><input id="a" aria-label="What you hear" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"><button class="go" style="margin-top:12px">Check</button></form>':`<div class="opts ${q.byPlace?'syl':''}">${q.opts.map((o,k)=>`<button data-k="${k}">${esc(o)}</button>`).join('')}</div>`}`;
+    if($('#v')){$('#v').onclick=()=>speak(q.say,.95,v);$('#sl').onclick=()=>speak(q.say,.6,v);speak(q.say,.95,v)}
+    const done=(ok,given)=>{right+=ok;if(!ok)lost.push(q);ping(ok?'right':'wrong');if(q.quiet)speak(q.say,.9,'ipa');
+      app.insertAdjacentHTML('beforeend',`<div class="fb ${ok?'ok':'no'}"><b class="h">${ok?'Right.':'Listen again.'}</b>${q.write?`<p><b>${esc(q.good)}</b></p>${!ok&&given?`<p>You wrote: ${esc(given)}</p>`:''}`:''}${q.words.map(w=>`<p><b>${esc(w)}</b> ${slashed(w)} <button class="mini1" data-ipa data-say="${esc(w)}">Hear it</button></p>`).join('')}${q.words.length?'':`<p><button class="mini1" data-ipa data-say="${esc(q.say)}">Hear it again</button></p>`}<p>${esc(q.why||'')}</p></div><div class="dock ${ok?'ok':'no'}"><div>${kilo(ok?'cheer':'oops')}<p style="margin:0"><b>${ok?'Good ear':'Now you know it'}</b></p><button class="go next" id="next">${list[i+1]?'Continue':'See the result'}</button></div></div>`);
+      $('#next').onclick=()=>show1(i+1);$('#next').focus({preventScroll:true});const b=$('.fb').getBoundingClientRect();if(b.bottom>innerHeight-130)scrollBy({top:b.bottom-innerHeight+140})};
+    if(q.write){$('#f').onsubmit=e=>{e.preventDefault();const g=tidy($('#a').value);if(!g||$('#a').disabled)return;$('#a').disabled=true;$('#f .go').hidden=true;const w=x=>low(x).replace(/[^a-z' ]/g,'').trim();done(w(g)===w(q.good),g)};if(matchMedia('(hover:hover)').matches)$('#a').focus()}
+    else app.querySelectorAll('.opts button').forEach((b,k)=>b.onclick=()=>{const good=q.byPlace?k===q.good:q.opts[k]===q.good;app.querySelectorAll('.opts button').forEach((x,j)=>{x.disabled=true;if(q.byPlace?j===q.good:q.opts[j]===q.good)x.classList.add('ok')});if(!good)b.classList.add('no');done(good)});
+  };
+  async function end(){
+    const lv0=level(), data={date:today(),round:'Sounds: '+LAB.find(([k])=>k===kind)[2].toLowerCase(),minutes:minutes(),answers:[],exam:{skill:'pronunciation',right,total:list.length}};if(!demo)keep(data);absorb(data);dots(list.length,list.length);say('');scrollTo(0,0);
+    app.innerHTML=`<div class="end">${kilo(right>=list.length*.7?'cheer':'happy')}<h2>${right} of ${list.length}</h2><p>${right===list.length?'Perfect ear.':'Repeat these aloud, exaggerating the difference.'}</p><p id="sv" role="status">Saving to your progress…</p>${party1(lv0)}</div>${lost.map(q=>`<div class="rev">${(q.words.length?q.words:[q.say]).map(w=>`<p><b>${esc(w)}</b> ${slashed(w)} <button class="mini1" data-ipa data-say="${esc(w)}">Hear it</button></p>`).join('')}<p class="soft">${esc(q.why||'')}</p></div>`).join('')}<button class="go" id="e1">Another round</button><button id="e2" class="wide1">Back to the sounds lab</button>`;
+    $('#e1').onclick=()=>soundsRound(kind);$('#e2').onclick=()=>home(null,'','sounds');ping('end');if(right===list.length)rain();await save($('#sv'));
+  }
+  show1(0);
+}
+
+/* ---------- five minutes to plan an essay: the part that decides the band ---------- */
+const PLANQ=[['opinion','Your answer to the question, in one sentence'],['one','First main idea'],['ex1','An example or a reason for it'],['two','Second main idea'],['ex2','An example or a reason for it']];
+const PLANF=obj({comments:arr({part:{type:'STRING',enum:PLANQ.map(x=>x[0])},good:BO,note:TX}),answers_question:BO,errors:ERR,better:arr({part:{type:'STRING',enum:PLANQ.map(x=>x[0])},text:TX}),next:TX});
+function essayPlan(keepTask){
+  const t=keepTask||old1('plan',prompts.task2), me=page('Plan an essay',()=>home(null,'','writing'));
+  app.innerHTML=`<h2>Five minutes, one plan</h2><p class="ask">${esc(t.q)}</p><div class="lesson"><p><b>Do not write the essay.</b> Write only short notes. Two ideas that are really different, and one concrete example for each.</p></div><form id="wf">${PLANQ.map(([k,l])=>`<label for="p-${k}">${l}</label><textarea id="p-${k}" rows="2" spellcheck="false" autocomplete="off"></textarea>`).join('')}<p class="soft count"><span></span><span id="ck"></span></p><p class="err" id="ch" hidden></p><button class="go">Look at my plan</button></form>`;
+  const clock=()=>{if(R!==me||me.done||!$('#ck'))return;const s=300-Math.floor((Date.now()-me.t)/1e3);$('#ck').textContent=s>=0?`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')} left`:'Time is up: finish your sentence';setTimeout(clock,1000)};clock();
+  $('#wf').onsubmit=async e=>{e.preventDefault();const P=Object.fromEntries(PLANQ.map(([k])=>[k,tidy($('#p-'+k).value)])), empty=PLANQ.filter(([k])=>!P[k]), fail=x=>{$('#ch').hidden=false;$('#ch').textContent=x};
+    if(empty.length>2)return fail('Write at least your answer and two ideas.');if(!ai&&!demo)return fail('This needs your Gemini key, in Settings.');
+    const b=$('#wf .go');b.disabled=true;b.textContent='Reading your plan…';let o;
+    try{o=demo?await new Promise(r=>setTimeout(()=>r({comments:PLANQ.map(([part],i)=>({part,good:i!==2,note:i===2?'This is general. Name one place, one person or one number.':'Clear and to the point.'})),answers_question:true,errors:[],better:[{part:'ex1',text:'In my city, the library lends 3D printers, and small shops use them.'}],next:'Choose examples that you have seen yourself.'}),900)):await gem('examiner',teach.plan,`QUESTION: ${t.q}\n\nHIS PLAN:\n${PLANQ.map(([k])=>`${k}: ${P[k]||'(empty)'}`).join('\n')}`,PLANF,{temperature:.3,ms:45000})}
+    catch(x){if(R!==me)return;b.disabled=false;b.textContent='Try again';return fail(whyAI(x)+' Your plan is safe.')}
+    if(R!==me)return;me.done=true;const whole=Object.values(P).join(' '), errors=okErrors(o.errors,whole), lv0=level(), data={date:today(),round:'Essay plan',chat:true,minutes:minutes(),answers:[],...(errors.length?{written:[{text:whole.slice(0,900),errors:errors.map(({rule,kind,wrong,right})=>({rule,kind,wrong,right})),now_right:[]}]}:{})};if(!demo)keep(data);absorb(data);scrollTo(0,0);
+    app.innerHTML=`<div class="end">${kilo(o.answers_question?'cheer':'think')}<h2>${o.answers_question?'Your plan answers the question':'Careful: it does not answer the question yet'}</h2><p id="sv" role="status">Saving to your progress…</p>${party1(lv0)}</div>${PLANQ.map(([k,l])=>{const c=o.comments.find(x=>x.part===k)||{good:true,note:''}, g=o.better.find(x=>x.part===k)?.text;return `<div class="fb ${c.good?'ok':'mid'}"><b>${l}</b><p>${esc(P[k]||'Empty')}</p>${c.note?`<p>${esc(tidy(c.note))}</p>`:''}${g&&!c.good?`<p><b>Better:</b> ${esc(tidy(g))}</p>`:''}</div>`}).join('')}${errors.length?`<h2>Your English</h2>${errorList(errors)}`:''}<div class="fb mid"><b>Your next step</b><p>${esc(tidy(o.next))}</p></div><button class="go" id="e1">Write the essay with this plan</button><button id="e2" class="wide1">Plan another one</button>`;
+    $('#e1').onclick=()=>desk('essay',t);$('#e2').onclick=()=>essayPlan();ping('end');await save($('#sv'))};
+}
+
+/* ---------- a real conversation: each question comes from what he has just said ---------- */
+const TOPICS1=['something that you have learnt lately','a decision that you are thinking about','the best thing about your city, and the worst','a project that you are proud of','a habit that you would like to change','a person that you admire','what you would do with a free year','something that everybody likes and you do not'];
+const NEXTQ=obj({heard:TX,question:TX});
+function liveTalk(){ // the questions that speaking() asks are written one by one
+  const about=pick1(TOPICS1);
+  return {title:'A real conversation',about:'I ask, you answer, and my next question comes from what you said. Six turns. At the end you get every correction.',live:true,max:6,q:[{ask:`Let's talk about ${about}. What comes to your mind?`,secs:60}],
+    async next(){const S=this, last=S.q.at(-1), before=S.q.slice(0,-1).map(q=>`YOU: ${q.ask}\nHE: ${q.heard||'(audio)'}`).join('\n');
+      if(demo)return{ask:pick1(['Why do you think that happens?','Can you give me an example?','And how did you feel about it?']),secs:60};
+      const parts=[{text:`${before}\nYOU: ${last.ask}\nHE: ${last.text?JSON.stringify(last.text):'(listen to the audio)'}\n\nTurn ${S.q.length} of ${S.max}.`}];if(last.blob)parts.push({inlineData:{mimeType:last.blob.type,data:await b64blob(last.blob)}});
+      try{const o=await gem('coach',Agent.instructions(book.text,'talk'),parts,NEXTQ,{temperature:.7,ms:25000});last.heard=tidy(o.heard);return{ask:tidy(o.question)||'Tell me more about that.',secs:60}}catch(e){console.error(e);return{ask:['Why is that important to you?','Can you give me an example of that?','What would a friend say about it?'][S.q.length%3],secs:60}}}};
+}
+/* 38-mistakes.js */
+/* ---------- his mistakes, counted: by kind, by rule and by exercise. All of it is arithmetic, so it is always exact ---------- */
+let wrote=[]; // what he wrote in the app and with his tutor: writing.jsonl, plus the rounds that GitHub has not added yet
+const EXERCISE={fix:'Fix the sentence',verbs:'Fix the sentence',dictate:'Dictation',order:'Put in order',gap:'Fill the gap',turn:'Say it another way',use:'Your own sentence',recall:'Remember the word',listen:'Write what you hear'};
+const whereOf=x=>x.where==='app writing'?'Writing desk':x.where==='app speaking'?'Speaking':x.where==='app coach'?'Talking to the coach':x.where==='app'||!x.where?x.exercise||(nw(x.text||'')>3?'Whole sentences':'Short answers'):'With your tutor';
+/** @returns {{from, texts, clean, mistakes, kinds: [{kind, times, rules: [{rule, times, examples}]}], exercises}} */
+function countMistakes({days=7,exercise='',kind=''}={}){
+  const from=plus(today(),1-days), has=(a,b)=>low(a||'').includes(low(b)), l=wrote.filter(x=>x.date>=from&&(!exercise||has(whereOf(x),exercise))), K={}, X={};let n=0;
+  for(const x of l){const w=X[whereOf(x)]??={texts:0,mistakes:0};w.texts++;
+    for(const e of x.errors||[]){if(kind&&!has(e.kind,kind)&&!has(e.rule,kind))continue;n++;w.mistakes++;const k=K[e.kind]??={kind:e.kind,times:0,R:{}};k.times++;const name=e.rule.replace(/^spelling: .*/i,'spelling').replace(/^verb or word form: .*/i,'form of the word'), r=k.R[low(name)]??={name,times:0,examples:[]};r.times++;r.examples.push({wrote:e.wrong,right:e.right,date:x.date})}}
+  const sort=a=>a.sort((x,y)=>y.times-x.times);
+  return {from,texts:l.length,clean:l.filter(x=>!(x.errors||[]).length).length,mistakes:n,kinds:sort(Object.values(K).map(({kind,times,R})=>({kind,times,rules:sort(Object.values(R).map(r=>({rule:r.name,times:r.times,examples:r.examples.slice(-3).reverse()})))}))),exercises:Object.entries(X).map(([exercise,x])=>({exercise,...x})).sort((a,b)=>b.mistakes-a.mistakes)};
+}
+/** The exercises of fixing a sentence, with how many he did well: they are in the sessions. */
+const fixedWell=days=>{const l=marks.filter(m=>m.date>=plus(today(),1-days)&&(m.skill==='use of English'&&/capitals and punctuation/.test(m.topic||'')||m.sentences));return{right:l.reduce((a,m)=>a+(m.correct||0),0),total:l.reduce((a,m)=>a+(m.total||0),0)}};
+let mDays=7;
+function mistakesTab(){
+  const c=countMistakes({days:mDays}), f=fixedWell(mDays), top=c.kinds[0]?.times||1;
+  return `<button data-go="progress" class="back1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7"/></svg>Progress</button><h2 style="margin-top:10px">Your mistakes, counted</h2><div class="pills">${[[1,'Today'],[7,'7 days'],[30,'30 days']].map(([d,t])=>`<button data-days="${d}" aria-pressed="${mDays===d}">${t}</button>`).join('')}</div>
+  ${c.mistakes?`<div class="nums"><div><b>${c.mistakes}</b>${c.mistakes===1?'mistake':'mistakes'}</div><div><b>${c.kinds.length}</b>${c.kinds.length===1?'kind':'kinds'}</div>${f.total?`<div><b>${f.right}/${f.total}</b>sentences fixed</div>`:`<div><b>${c.texts}</b>texts looked at</div>`}</div>
+  <div class="kinds">${c.kinds.map((k,i)=>`<details ${i<1?'open':''}><summary><span>${esc(cap(k.kind))}</span><b>${k.times}</b><i style="width:${k.times/top*100}%"></i></summary>${k.rules.map(r=>`<div class="cs"><h3>${esc(cap(r.rule))} (${r.times})</h3><ul class="alts why">${r.examples.map(e=>`<li><s>${esc(e.wrote)}</s> <b>${esc(e.right)}</b></li>`).join('')}</ul></div>`).join('')}</details>`).join('')}</div>
+  <h2>Where they happen</h2><div class="tb"><table><tr><th>Exercise</th><th>Texts</th><th>Mistakes</th></tr>${c.exercises.map(x=>`<tr><td>${esc(x.exercise)}</td><td>${x.texts}</td><td>${x.mistakes}</td></tr>`).join('')}</table></div>
+  <button class="go" data-m="write" style="margin-top:16px">Train them in the Repair shop</button><button class="wide1" data-askc="1">Ask the coach why</button>`:`<p class="soft">No mistakes in this time. Write something: the Repair shop, a dictation or the writing desk.</p><button class="go" data-m="write">Repair shop</button>`}`;
+}
+function mistakesEvents(){
+  app.querySelectorAll('[data-days]').forEach(b=>b.onclick=()=>{mDays=+b.dataset.days;home(null,'','mistakes')});
+  if($('[data-askc]'))$('[data-askc]').onclick=()=>coachPage(`Count my mistakes of the last ${mDays===1?'day':mDays+' days'} and tell me why the most common one happens.`);
 }
 /* 99-start.js */
 addEventListener('hashchange',()=>{if(!R&&location.hash&&(cfg||demo)&&rows.length)route()});
