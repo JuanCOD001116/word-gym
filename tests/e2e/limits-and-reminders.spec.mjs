@@ -37,21 +37,23 @@ test('a reminder arrives and shows its text', async ({ page, context, request })
   expect((await inbox(request)).at(-1).device).toMatchObject({ sub: { endpoint: 'https://push.example/1' } });
   const cdp = await context.newCDPSession(page);
   let id;
-  cdp.on('ServiceWorker.workerRegistrationUpdated', (e) => {
-    id = e.registrations.at(-1)?.registrationId || id;
+  cdp.on('ServiceWorker.workerRegistrationUpdated', ({ registrations }) => {
+    id = registrations.findLast((one) => !one.isDeleted)?.registrationId || id;
   });
   await cdp.send('ServiceWorker.enable');
   await expect.poll(() => id).toBeTruthy();
-  await cdp.send('ServiceWorker.deliverPushMessage', {
-    origin: 'http://127.0.0.1:8124',
-    registrationId: id,
-    data: '{"title":"Your task","body":"Four words","tag":"morning"}',
-  });
+  const send = () =>
+    cdp.send('ServiceWorker.deliverPushMessage', {
+      origin: 'http://127.0.0.1:8124',
+      registrationId: id,
+      data: '{"title":"Your task","body":"Four words","tag":"morning"}',
+    });
   await expect
-    .poll(() =>
-      page.evaluate(async () =>
+    .poll(async () => {
+      await send(); // the first ones can arrive before the service worker is awake
+      return page.evaluate(async () =>
         (await (await navigator.serviceWorker.ready).getNotifications()).map((n) => `${n.title}: ${n.body}`),
-      ),
-    )
+      );
+    })
     .toContain('Your task: Four words');
 });

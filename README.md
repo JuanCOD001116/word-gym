@@ -6,6 +6,8 @@ A web app to learn English for the IELTS: spaced repetition, listening, speaking
 
 **[Try the demo](https://juancod001116.github.io/word-gym/)**: press "Try the demo". It needs no key and saves nothing.
 
+![Four screens: the path of the day, the plan until the exam, what to train next, and an exercise](docs/screens.png)
+
 **This repository has no personal data.** The study memory is in another repository, which is private.
 
 ## What is interesting here
@@ -13,6 +15,9 @@ A web app to learn English for the IELTS: spaced repetition, listening, speaking
 - **The code decides, the AI explains.** What to practise next comes from [a small statistical model](src/agent/mastery.js), with tests. No number on the screen is written by a language model.
 - **Agents with limits.** Before asking Gemini, [the code explains what it can](src/agent/known.js). Each agent has one job, a daily limit and a fallback model, and a second reader checks what the first one writes.
 - **Works on several devices without a database.** Each round is a new file in an inbox, so two devices never write the same file.
+- **It works without a connection.** The page and the last copy of the memory stay on the device. What the student does offline waits there and is sent later.
+- **The key is protected by the browser.** [A strict content policy](docs/decisions/0005-the-key-in-the-browser.md) runs only this program, and lets it talk only to GitHub and Gemini. The tests try to break it.
+- **Accessible.** Every main screen passes the automatic checks of [axe](https://github.com/dequelabs/axe-core) for WCAG 2.2 AA, in both colours.
 - **Layers that are checked, not only drawn.** An import in the wrong direction fails the lint, and a circular import fails the tests.
 
 ## Architecture
@@ -41,7 +46,7 @@ flowchart TD
 | `src/demo/`     | Invented data for the demo                                                                                                                              |
 | `src/lib/`      | Text, dates, random, safe HTML                                                                                                                          |
 | `tests/`        | `unit/` runs in Node in a second. `e2e/` uses a real browser with an invented GitHub and Gemini (`support/`)                                            |
-| `tools/`        | The build, and the weights for the scheduled jobs of the vault                                                                                          |
+| `tools/`        | The build, the weights for the scheduled jobs of the vault, and the finder of errors                                                                    |
 | `evals/`        | The exam of the agents: the real Gemini, with [cases whose answer is known](evals/README.md), one file for each agent                                   |
 | `ipa/`          | Pronunciation of 56,000 words from dictionaries. `ipa/more/` has 228,000 rare words, calculated with rules and shown with ≈ ([credits](ipa/CREDITS.md)) |
 
@@ -83,4 +88,16 @@ If you change the agents, run their exam too:
 GEMINI_API_KEY=… VAULT=../obsidian-estudio node evals/run.mjs
 ```
 
+When the app fails, it writes down the place, like `1532:80231`. This says which line of the code it is:
+
+```bash
+node tools/find-error.mjs 1532:80231
+```
+
 To add a kind of question, write one file in `src/features/round/questions/` and add it to the table in `src/features/round/question.js`.
+
+## Licence
+
+The code is [MIT](LICENSE). The font [Lexend](fonts/OFL.txt) and the [pronunciation data](ipa/CREDITS.md) keep their own licences.
+
+IELTS is a trademark of its owners. This is a personal project, without any relation to them, and its bands are estimates.

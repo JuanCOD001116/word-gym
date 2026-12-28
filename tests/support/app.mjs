@@ -5,11 +5,10 @@ import { expect, test as base } from '@playwright/test';
 export const look = (page, code) => page.evaluate((text) => window.T(text), code);
 
 /** The main screen is there, and so is the material that comes after it. */
-export const isReady = (page) =>
-  page.waitForFunction(
-    () =>
-      document.body.classList.contains('home') && window.T('state.listenings.length && Object.keys(state.bank).length'),
-  );
+export async function isReady(page) {
+  await page.waitForFunction(() => document.body.classList.contains('home') && window.T('state.words.length'));
+  await page.evaluate(() => window.T('state.bankReady').then(() => {}));
+}
 
 export const saved = (page) => expect(page.locator('#sv')).toContainText('Saved');
 

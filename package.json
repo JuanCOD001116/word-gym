@@ -2,6 +2,7 @@
   "name": "word-gym",
   "version": "2.0.0",
   "description": "A web app to learn English for the IELTS: spaced repetition, the four skills and a team of small agents. No server and no framework.",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "engines": {
@@ -16,6 +17,7 @@
     "test": "npm run lint && node tools/build.mjs --check && npm run unit && npm run e2e"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^9.37.0",
     "@playwright/test": "1.56.1",
     "esbuild": "^0.25.10",

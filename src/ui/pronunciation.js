@@ -50,9 +50,8 @@ export function soundLine(text, say = text) {
       })}</span
     >${canSpeak ? html`<button data-ipa data-say="${escapeHtml(say)}">Hear it</button><button data-ipa data-say="${escapeHtml(say)}" data-slow="1">Slowly</button>` : ''}<button
       data-accent-swap
-      aria-label="Change accent"
     >
-      ${bothAccents((us) => (us ? 'US' : 'UK'))}
+      <span class="sr">Change accent, now </span>${bothAccents((us) => (us ? 'US' : 'UK'))}
     </button>
   </div>`;
 }

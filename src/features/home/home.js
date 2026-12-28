@@ -113,14 +113,15 @@ function summary() {
 }
 
 const stripView = ({ streak: { days, isDoneToday }, kilos, level }) =>
-  html`<div class="strip">
-    <button class="chip fire ${isDoneToday ? 'lit' : ''}" data-go="progress" aria-label="Streak: ${days} days">
-      ${icon('flame')}${days}</button
-    ><button class="chip" data-go="progress" aria-label="Level ${level}, ${formatKilos(kilos)}">
-      ${icon('weight')}${level}</button
-    ><button class="chip coach" data-m="coach">${icon('chat')}Coach</button
-    ><button id="gear" aria-label="Settings">${icon('gear')}</button>
-  </div>`;
+  html`<h1 class="sr">Word gym</h1>
+    <div class="strip">
+      <button class="chip fire ${isDoneToday ? 'lit' : ''}" data-go="progress" aria-label="Streak: ${days} days">
+        ${icon('flame')}${days}</button
+      ><button class="chip" data-go="progress" aria-label="Level ${level}, ${formatKilos(kilos)}">
+        ${icon('weight')}${level}</button
+      ><button class="chip coach" data-m="coach">${icon('chat')}Coach</button
+      ><button id="gear" aria-label="Settings">${icon('gear')}</button>
+    </div>`;
 
 function deletePaused(position) {
   savePausedRounds(

@@ -1,0 +1,20 @@
+name: Security
+
+# Known problems in the tools. It is apart from the tests, so a new problem in a tool never stops a repair of the app.
+on:
+  push:
+    paths: [package-lock.json, .github/workflows/security.yml]
+  schedule:
+    - cron: '23 13 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm audit --audit-level=high

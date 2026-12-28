@@ -1,0 +1,13 @@
+# Once a month, one pull request with the new versions of the tools. The app itself has no dependencies.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: monthly }
+    groups: { tools: { patterns: ['*'] } }
+    ignore:
+      - dependency-name: esbuild # it changes index.html: update it by hand and run npm run build
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    groups: { actions: { patterns: ['*'] } }

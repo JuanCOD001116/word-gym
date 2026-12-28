@@ -59,7 +59,14 @@ sequenceDiagram
   X->>R: Suma la ronda al progreso, recalcula los pesos y borra el archivo
 ```
 
-Cada ronda es **un archivo nuevo**, y nunca se edita uno que otro dispositivo pueda estar usando. Por eso puedes practicar en el celular y en la tablet sin que se pisen. Si no hay conexión, la ronda queda en el dispositivo y sale después.
+Cada ronda es **un archivo nuevo**, y nunca se edita uno que otro dispositivo pueda estar usando. Por eso puedes practicar en el celular y en la tablet sin que se pisen.
+
+### Sin conexión
+
+- La página la guarda [`sw.js`](../sw.js), que siempre prueba primero la red para que tengas la última versión.
+- [`offline-copy.js`](../src/services/offline-copy.js) guarda la última copia de cada archivo que la app leyó. Si GitHub no responde, se usa esa copia y la pantalla lo dice.
+- Lo que practicas queda en el dispositivo y sale solo cuando vuelve la conexión.
+- El Coach y la corrección de speaking y writing sí necesitan internet. Los audios guardados en GitHub no se copian: sin conexión lee la voz del dispositivo.
 
 ## 3. Las capas del código
 
@@ -99,25 +106,28 @@ Lo que trabaja con la app cerrada está en Python, en el repositorio privado, y 
 
 ### Dónde está cada función
 
-| En la app                                         | Archivo                                                                                                                                                            |
-| :------------------------------------------------ | :----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Leer tu memoria y guardar cada ronda              | [`memory.js`](../src/services/memory.js), [`outbox.js`](../src/services/outbox.js), [`github.js`](../src/services/github.js)                                       |
-| Racha                                             | [`streak.js`](../src/store/streak.js)                                                                                                                              |
-| IPA y voces                                       | [`dictionary.js`](../src/services/dictionary.js), [`speech.js`](../src/services/speech.js), [`pronunciation.js`](../src/ui/pronunciation.js)                       |
-| Qué ejercicio toca y su dificultad                | [`selection.js`](../src/store/selection.js)                                                                                                                        |
-| Una ronda, pregunta por pregunta                  | [`features/round/`](../src/features/round)                                                                                                                         |
-| Cada tipo de pregunta                             | [`round/questions/`](../src/features/round/questions)                                                                                                              |
-| Corregir una oración y reconocer el tiempo verbal | [`sentence-check.js`](../src/core/sentence-check.js), [`verb-tenses.js`](../src/core/verb-tenses.js)                                                               |
-| Aprender lo que guardaste                         | [`features/lessons/`](../src/features/lessons)                                                                                                                     |
-| Listening, números y reading                      | [`listening.js`](../src/features/listening/listening.js), [`numbers.js`](../src/features/listening/numbers.js), [`reading.js`](../src/features/reading/reading.js) |
-| Speaking, writing y pronunciación                 | [`speaking.js`](../src/features/speaking/speaking.js), [`writing.js`](../src/features/writing/writing.js), [`sounds.js`](../src/features/sounds/sounds.js)         |
-| Exámenes                                          | [`sunday-exam.js`](../src/features/exam/sunday-exam.js), [`full-exam.js`](../src/features/exam/full-exam.js)                                                       |
-| Coach                                             | [`features/coach/`](../src/features/coach)                                                                                                                         |
-| Armar una sesión                                  | [`session-plan.js`](../src/features/practise/session-plan.js), [`session-builder.js`](../src/features/practise/session-builder.js)                                 |
-| **Lo más débil**                                  | [`weak-points.js`](../src/store/weak-points.js), [`weakest.js`](../src/features/practise/weakest.js)                                                               |
-| **El camino del día**                             | [`day-path.js`](../src/features/home/day-path.js)                                                                                                                  |
-| **Ronda de 10**                                   | [`features/ten-questions/`](../src/features/ten-questions)                                                                                                         |
-| Notificaciones                                    | [`push.js`](../src/services/push.js), [`sw.js`](../sw.js)                                                                                                          |
+| En la app                                         | Archivo                                                                                                                                                                   |
+| :------------------------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Leer tu memoria y guardar cada ronda              | [`memory.js`](../src/services/memory.js), [`outbox.js`](../src/services/outbox.js), [`github.js`](../src/services/github.js)                                              |
+| Racha                                             | [`streak.js`](../src/store/streak.js)                                                                                                                                     |
+| IPA y voces                                       | [`dictionary.js`](../src/services/dictionary.js), [`speech.js`](../src/services/speech.js), [`pronunciation.js`](../src/ui/pronunciation.js)                              |
+| Qué ejercicio toca y su dificultad                | [`selection.js`](../src/store/selection.js)                                                                                                                               |
+| Una ronda, pregunta por pregunta                  | [`features/round/`](../src/features/round)                                                                                                                                |
+| Cada tipo de pregunta                             | [`round/questions/`](../src/features/round/questions)                                                                                                                     |
+| Corregir una oración y reconocer el tiempo verbal | [`sentence-check.js`](../src/core/sentence-check.js), [`verb-tenses.js`](../src/core/verb-tenses.js)                                                                      |
+| Aprender lo que guardaste                         | [`features/lessons/`](../src/features/lessons)                                                                                                                            |
+| Listening, números y reading                      | [`listening.js`](../src/features/listening/listening.js), [`numbers.js`](../src/features/listening/numbers.js), [`reading.js`](../src/features/reading/reading.js)        |
+| Speaking, writing y pronunciación                 | [`speaking.js`](../src/features/speaking/speaking.js), [`writing.js`](../src/features/writing/writing.js), [`sounds.js`](../src/features/sounds/sounds.js)                |
+| Exámenes                                          | [`sunday-exam.js`](../src/features/exam/sunday-exam.js), [`full-exam.js`](../src/features/exam/full-exam.js)                                                              |
+| Coach                                             | [`features/coach/`](../src/features/coach)                                                                                                                                |
+| Armar una sesión                                  | [`session-plan.js`](../src/features/practise/session-plan.js), [`session-builder.js`](../src/features/practise/session-builder.js)                                        |
+| **Lo más débil**                                  | [`weak-points.js`](../src/store/weak-points.js), [`weakest.js`](../src/features/practise/weakest.js)                                                                      |
+| **El camino del día**                             | [`day-path.js`](../src/features/home/day-path.js)                                                                                                                         |
+| **Plan por semanas**                              | [`week-plan.js`](../src/core/week-plan.js) (el cálculo), [`exam-plan.js`](../src/store/exam-plan.js) (tus datos), [`plan.js`](../src/features/plan/plan.js) (la pantalla) |
+| Trabajar sin conexión                             | [`offline-copy.js`](../src/services/offline-copy.js), [`sw.js`](../sw.js)                                                                                                 |
+| Registro de errores                               | [`error-log.js`](../src/services/error-log.js), [`error-text.js`](../src/core/error-text.js)                                                                              |
+| **Ronda de 10**                                   | [`features/ten-questions/`](../src/features/ten-questions)                                                                                                                |
+| Notificaciones                                    | [`push.js`](../src/services/push.js), [`sw.js`](../sw.js)                                                                                                                 |
 
 ## 4. Los agentes
 
@@ -228,6 +238,12 @@ GitHub usa el mismo código por medio de [`tools/weak-points.mjs`](../tools/weak
 
 `tune()` recorre tus respuestas en orden y trata de predecir las de cada día solo con lo que se sabía antes. Prueba 20 combinaciones de memoria y confianza, y se queda con la que menos se equivoca. Solo actúa con 200 respuestas comparables y si mejora de verdad. Es aprendizaje automático sencillo: ajusta dos parámetros con tus datos.
 
+### El plan por semanas
+
+- **Cuántas prácticas.** Se decide con lo que se sabía el lunes, así que no cambia mientras entrenas. Reparte tus minutos según lo que más necesitas.
+- **La banda de cada semana.** Es una línea recta desde tu primera medida hasta tu meta, una semana antes del examen. Si estás a más de un cuarto de banda por debajo, dice que vas atrasado.
+- **Lo que no se ha medido.** Una habilidad con menos de 5 respuestas, o sin práctica en 60 días, entra en el camino del día: una con 15 minutos, dos con una hora y tres con dos horas.
+
 ### Repaso espaciado
 
 Es otro cálculo, para **cuándo** vuelve cada palabra. Si aciertas, el intervalo crece: 1, 3, 7, 14, 30, 60 y 90 días. Si fallas, baja dos niveles y vuelve mañana.
@@ -256,17 +272,19 @@ GitHub puede empezar una tarea programada más tarde de lo previsto.
 
 ## 7. Los archivos de tu memoria
 
-| Archivo en `00-System/`              | Qué tiene                                                       |
-| :----------------------------------- | :-------------------------------------------------------------- |
-| `progress.jsonl`                     | Tus palabras y estructuras, con el historial de cada una        |
-| `queue.jsonl`                        | Lo que espera su turno                                          |
-| `sessions.jsonl`                     | Cada práctica o examen, con aciertos, banda y detalle por parte |
-| `writing.jsonl`                      | Lo que escribiste, con sus errores                              |
-| `attempts.jsonl`                     | Tus fallos y su causa. Aparece con el primero                   |
-| `bank.jsonl`                         | El banco de ejercicios                                          |
-| `listenings.jsonl`, `readings.jsonl` | Audios y textos con sus preguntas                               |
-| `weak-points.json`                   | El resultado del cálculo de pesos                               |
-| `agent/`                             | Instrucciones, límites y formatos de los agentes                |
+| Archivo en `00-System/`              | Qué tiene                                                                 |
+| :----------------------------------- | :------------------------------------------------------------------------ |
+| `progress.jsonl`                     | Tus palabras y estructuras, con el historial de cada una                  |
+| `queue.jsonl`                        | Lo que espera su turno                                                    |
+| `sessions.jsonl`                     | Cada práctica o examen, con aciertos, banda y detalle por parte           |
+| `writing.jsonl`                      | Lo que escribiste, con sus errores                                        |
+| `attempts.jsonl`                     | Tus fallos y su causa. Aparece con el primero                             |
+| `bank.jsonl`                         | El banco de ejercicios                                                    |
+| `listenings.jsonl`, `readings.jsonl` | Audios y textos con sus preguntas                                         |
+| `goal.json`                          | El día del examen, tu meta, los minutos al día y cuándo empezó el plan    |
+| `app-errors.jsonl`                   | Lo que falló en la app, agrupado y sin tus textos. Aparece con el primero |
+| `weak-points.json`                   | El resultado del cálculo de pesos                                         |
+| `agent/`                             | Instrucciones, límites y formatos de los agentes                          |
 
 `.jsonl` es un archivo de texto con un dato por línea. Se puede leer, comparar y recuperar cualquier versión anterior.
 
@@ -279,7 +297,14 @@ GitHub puede empezar una tarea programada más tarde de lo previsto.
 
 Esto reduce los errores, pero no los elimina. Las bandas de speaking y writing son estimaciones de Gemini, no notas oficiales.
 
-## 9. Patrones de diseño
+## 9. Seguridad y accesibilidad
+
+- **Tu llave está en el navegador**, así que la página lleva una política (CSP) que solo deja correr su propio programa y hablar con GitHub y Gemini. [Por qué, y qué no cubre](decisions/0005-the-key-in-the-browser.md).
+- **Tests de seguridad:** [`security.spec.mjs`](../tests/e2e/security.spec.mjs) intenta meter un script ajeno y sacar la llave.
+- **Tests de accesibilidad:** [`accessibility.spec.mjs`](../tests/e2e/accessibility.spec.mjs) revisa contraste, nombres para lectores de pantalla y tamaños en cada pantalla principal, en los dos colores.
+- **Errores:** `node tools/find-error.mjs 1532:80231` dice de qué línea del código salió un error de la página publicada.
+
+## 10. Patrones de diseño
 
 | Patrón                        | Dónde                                                                                                 | Para qué                                                                                                                  |
 | :---------------------------- | :---------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------ |
@@ -293,7 +318,7 @@ Esto reduce los errores, pero no los elimina. Las bandas de speaking y writing s
 | Efectos al final              | `loop.js`, `tools.js`                                                                                 | O se guarda todo el turno, o nada                                                                                         |
 | Funciones puras               | `mastery.js`, `known.js`                                                                              | Mismos datos, mismo resultado                                                                                             |
 
-## 10. Verlo por tu cuenta
+## 11. Verlo por tu cuenta
 
 1. Abre [`mastery.js`](../src/agent/mastery.js) y lee el comentario del principio: resume las reglas.
 2. Mira [`tests/unit/`](../tests/unit): cada prueba dice en su nombre qué debe pasar.

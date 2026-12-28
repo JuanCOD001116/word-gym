@@ -68,16 +68,45 @@ export function sourceMap() {
   return JSON.parse(files.find((file) => file.path.endsWith('.map')).text);
 }
 
+/**
+ * What the browser lets this page do, because his key is in it: only this program runs, and it only talks to GitHub and to
+ * Gemini. If somebody could put a script in the page, the browser would not run it or let it send the key anywhere.
+ */
+function policy(script, test) {
+  const hash = createHash('sha256').update(script).digest('base64');
+  const rules = {
+    'default-src': "'none'",
+    'script-src': `'sha256-${hash}'${test ? " 'unsafe-eval'" : ''}`,
+    'style-src': "'unsafe-inline'", // the widths of the bars are written in each element
+    'font-src': "'self'",
+    'img-src': "'self' data: blob:",
+    'media-src': 'data: blob:',
+    'connect-src': `'self' https://api.github.com https://generativelanguage.googleapis.com${test ? ' http://localhost:8124' : ''}`,
+    'worker-src': "'self'",
+    'manifest-src': "'self'",
+    'base-uri': "'none'",
+    'form-action': "'none'",
+  };
+  const content = Object.entries(rules)
+    .map(([name, value]) => `${name} ${value}`)
+    .join('; ');
+  return `<meta http-equiv="Content-Security-Policy" content="${content}" />`;
+}
+
 export function build({ test = false } = {}) {
   const css = STYLES.map((name) => readFileSync(join(source, 'styles', `${name}.css`), 'utf8')).join('');
-  const js = withVersion(program({ test }));
+  const js = `\n${withVersion(program({ test })).replaceAll('</script', '<\\/script')}`;
   const parts = {
     css: `<style>\n${css}</style>`,
-    js: `<script>\n${js.replaceAll('</script', '<\\/script')}</script>`,
+    js: `<script>${js}</script>`,
+    policy: policy(js, test),
   };
-  const page = readFileSync(join(source, 'page.html'), 'utf8').replace(/<!-- (css|js) -->/g, (_, part) => parts[part]);
-  if (!page.includes(parts.css) || !page.includes(parts.js)) {
-    throw new Error('page.html needs one place for css and one for js');
+  const page = readFileSync(join(source, 'page.html'), 'utf8').replace(
+    /<!-- (css|js|policy) -->/g,
+    (_, part) => parts[part],
+  );
+  if (!Object.values(parts).every((part) => page.includes(part))) {
+    throw new Error('page.html needs one place for the css, one for the js and one for the policy');
   }
   return page;
 }

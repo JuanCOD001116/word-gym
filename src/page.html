@@ -2,6 +2,8 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <!-- policy -->
+    <meta name="referrer" content="no-referrer" />
     <title>Word gym</title>
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="theme-color" content="#0b1416" />
@@ -17,7 +19,7 @@
     <!-- css -->
   </head>
   <body>
-    <div class="top">
+    <section class="top" aria-label="Now">
       <div>
         <header>
           <button id="quit" hidden>
@@ -30,7 +32,7 @@
         <div id="seg" aria-hidden="true"></div>
         <svg id="bar" viewBox="0 0 640 200" role="img" aria-label="Barbell: one plate for each right answer"></svg>
       </div>
-    </div>
+    </section>
     <main id="app" aria-live="polite"></main>
     <nav id="nav" aria-label="Sections" hidden><div></div></nav>
     <dialog id="wd" aria-label="Word"></dialog>
