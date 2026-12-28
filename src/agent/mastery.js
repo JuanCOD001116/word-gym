@@ -75,6 +75,9 @@ export function bandOf(area, share) {
   const [highMarks, highBand] = table[i];
   return lowBand + ((highBand - lowBand) * (marksOf40 - lowMarks)) / (highMarks - lowMarks);
 }
+/** The band of one of the four skills. */
+export const bandOfArea = (area, mean) => (BANDS[area] ? bandOf(area, mean) : mean * 9);
+
 /** From the mean of an area to how near his goal is: 0 is far, 1 is there. */
 export function readiness(area, mean, goal = 7) {
   if (area === 'listening' || area === 'reading') return clamp((bandOf(area, mean) - 3) / (goal - 3));

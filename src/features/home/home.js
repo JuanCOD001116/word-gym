@@ -6,6 +6,7 @@ import { examEvents, examTab, fullTab } from '../exam/full-exam.js';
 import { sundayPart, sundayTab } from '../exam/sunday-exam.js';
 import { todayTab } from './today.js';
 import { listeningTab } from '../listening/listening.js';
+import { planTab } from '../plan/plan.js';
 import { shelfSheet } from '../practise/notes.js';
 import { practiseTab, sessionTab } from '../practise/practise.js';
 import { connectBuilder } from '../practise/session-builder.js';
@@ -70,10 +71,11 @@ const TABS = {
   words: wordsTab,
   progress: progressTab,
   mistakes: mistakesTab,
+  plan: planTab,
 };
 
 /** The section that is lit when he is in a screen that is not one of the five. */
-const SECTION_OF = { weekly: 'exam', full: 'exam', mistakes: 'progress' };
+const SECTION_OF = { weekly: 'exam', full: 'exam', mistakes: 'progress', plan: 'progress' };
 
 const isSection = (tab) => SECTIONS.some(([name]) => name === tab);
 
@@ -136,10 +138,17 @@ function saveExamDate(event) {
   event.preventDefault();
   const exam = $('#gd').value;
   if (!exam) return;
-  const goal = { exam, sure: $('#gs').checked, band: state.goal?.band || 7 };
+  const isNewPlan = !state.goal?.from || state.goal.exam < today();
+  const goal = {
+    exam,
+    sure: $('#gs').checked,
+    band: state.goal?.band || 7,
+    minutes: Number($('#gm').value),
+    from: isNewPlan ? today() : state.goal.from,
+  };
   recordRound({ date: today(), round: 'exam date', answers: [], goal });
   if (!state.isDemo) sendOutbox().catch(() => {}); // it stays on this device and goes with the next round
-  goHome(null, '', 'progress');
+  goHome(null, '', 'plan');
 }
 
 function endSession() {

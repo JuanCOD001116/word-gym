@@ -96,7 +96,7 @@ export function loadDemo() {
     ...sampleWords(),
     savedWords: ['You gotta face up'],
     pronunciations: structuredClone(pronunciations),
-    goal: { exam: addDays(today(), DAYS_TO_EXAM), sure: false, band: 7 },
+    goal: { exam: addDays(today(), DAYS_TO_EXAM), sure: false, band: 7, minutes: 60, from: addDays(today(), -27) },
     sentences: [sampleSentence()],
     sessions: sampleSessions(),
     writings: sampleWritings(),

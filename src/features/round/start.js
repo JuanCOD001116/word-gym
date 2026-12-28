@@ -34,6 +34,7 @@ const MAIN_SCREENS = [
   'full',
   'sounds',
   'mistakes',
+  'plan',
 ];
 
 const isInRound = () => !!state.activity && !state.activity.page;

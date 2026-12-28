@@ -6,6 +6,7 @@ import { today, weekday } from '../../lib/dates.js';
 import { html } from '../../lib/html.js';
 import { localStore } from '../../lib/local-store.js';
 import { canSpeak } from '../../services/speech.js';
+import { examPlan } from '../../store/exam-plan.js';
 import { isReadingDone, isSundayExamDone } from '../../store/exam-progress.js';
 import { dueWords } from '../../store/selection.js';
 import { state } from '../../store/state.js';
@@ -96,13 +97,64 @@ function isAreaDone(area, count) {
   );
 }
 
+/** One step for an area. times: how many of the same area are before it. */
+const stepOf = ({ area, go, t: title, s: details, m: time }, times) => ({
+  m: go,
+  t: title,
+  s: `${details}. ${time} min`,
+  i: AREAS_UI[area][1],
+  done: isAreaDone(area, times),
+  minutes: time,
+});
+
+/** How many skills to measure in one day: a bit each day, so it is never a whole exam. */
+const mostToMeasure = (minutes) => (minutes >= A_LOT ? 3 : minutes >= 60 ? 2 : 1);
+
+/**
+ * The skills of the exam that nobody has measured lately go into the path, weakest first. With only 15 minutes, one, and the
+ * shortest first.
+ */
+function measuringActivities(map, minutes) {
+  const activities = unmeasuredSkills(map)
+    .map((area) => ({ area, ...activityFor(area, 0, minutes, map) }))
+    .filter((activity) => activity.go);
+  if (minutes < 60) activities.sort((a, b) => a.m - b.m);
+  return activities.slice(0, mostToMeasure(minutes)).map((activity) => ({
+    ...activity,
+    t: `Measure your ${AREAS_UI[activity.area][0].toLowerCase()}`,
+    s: 'We do not know your level yet',
+  }));
+}
+
+/** The exam goes in the path on Sundays, when it is time to do a long thing. */
+function sundayStep() {
+  const exam = examPlan()?.tasks.find(({ name }) => name === 'full');
+  if (exam && exam.done < exam.total) {
+    const parts = `${exam.done} of ${exam.total} parts done`;
+    return {
+      m: 'full',
+      t: 'A complete test',
+      s: `${parts}. Do as many as you can`,
+      i: 'exam',
+      done: false,
+      minutes: 50,
+    };
+  }
+  return {
+    m: 'weekly',
+    t: 'Sunday exam',
+    s: 'A bit of each skill. One hour, in parts',
+    i: 'exam',
+    done: isSundayExamDone(),
+    minutes: 50,
+  };
+}
+
 /** The steps that are there every day, whatever is weakest. */
 function fixedSteps(map, minutes) {
   const done = state.doneByDay[today()] || new Set();
   const due = dueWords().filter((word) => word.history.length).length;
   const saved = state.savedWords.length;
-  const isSunday = weekday() === 0;
-  const needsExam = minutes >= 60 && (isSunday || unmeasuredSkills(map).length > 2);
   const steps = [
     {
       m: 'ten',
@@ -131,18 +183,7 @@ function fixedSteps(map, minutes) {
       minutes: minutes > 15 ? 3 : 0,
     });
   }
-  if (needsExam) {
-    steps.push({
-      m: 'weekly',
-      t: 'Sunday exam',
-      s: isSunday
-        ? 'A bit of each skill. One hour, in parts'
-        : 'Find your starting point: a bit of each skill, in parts',
-      i: 'exam',
-      done: isSundayExamDone(),
-      minutes: 50,
-    });
-  }
+  if (minutes >= 60 && weekday() === 0) steps.push(sundayStep());
   return steps;
 }
 
@@ -150,19 +191,19 @@ function fixedSteps(map, minutes) {
 export function dayPath() {
   const minutes = minutesOfDay();
   const map = weakMap(true);
-  const steps = fixedSteps(map, minutes);
+  const measuring = measuringActivities(map, minutes);
+  const [ten, ...others] = fixedSteps(map, minutes);
+  // With 15 minutes there is no time for both, and a real practice says more than two mixed questions.
+  const first = minutes < 60 && measuring.length ? [] : [ten];
+  const steps = [...first, ...measuring.map((activity) => stepOf(activity, 0)), ...others];
+  const times = Object.fromEntries(measuring.map(({ area }) => [area, 1]));
   const left = minutes - steps.reduce((sum, step) => sum + step.minutes, 0);
-  const times = {};
-  for (const activity of Agent.spread(map, left, (area, count) => activityFor(area, count, minutes, map))) {
-    const { area, go, t: title, s: details, m: time } = activity;
-    times[area] = (times[area] ?? -1) + 1;
-    steps.push({
-      m: go,
-      t: title,
-      s: `${details}. ${time} min`,
-      i: AREAS_UI[area][1],
-      done: isAreaDone(area, times[area]),
-    });
+  const next = (area, count) =>
+    activityFor(area, count + (measuring.some((one) => one.area === area) ? 1 : 0), minutes, map);
+  for (const activity of Agent.spread(map, left, next)) {
+    const before = times[activity.area] || 0;
+    times[activity.area] = before + 1;
+    steps.push(stepOf(activity, before));
   }
   return steps;
 }

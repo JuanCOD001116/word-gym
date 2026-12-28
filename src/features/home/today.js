@@ -2,13 +2,13 @@
 import { DAILY_ANSWERS, DAILY_MINUTES } from '../../core/leveling.js';
 import { STATE_LABELS, stateOf } from '../../core/word-state.js';
 import { dayOptionsView, dayPath } from './day-path.js';
+import { planCard } from '../plan/plan.js';
 import { reminderCard } from '../reminders/reminders.js';
 import { addDays, hourInColombia, today, weekday } from '../../lib/dates.js';
 import { html } from '../../lib/html.js';
 import { localStore } from '../../lib/local-store.js';
 import { capitalize, escapeHtml } from '../../lib/text.js';
 import { queueRound, sendOutbox } from '../../services/outbox.js';
-import { daysToExam } from '../../store/exam-progress.js';
 import { currentSession } from '../../store/flow.js';
 import { byUrgency, dueWords, unreadDecisions } from '../../store/selection.js';
 import { state } from '../../store/state.js';
@@ -122,7 +122,7 @@ export function todayTab({ streak }) {
         </div>
       </div>
     </section>
-    ${state.isDemo ? '<p class="soft small">Demo with sample words. Nothing is saved.</p>' : ''}${daysToExam() > 0 ? html`<button class="days" data-go="progress"><b>${daysToExam()}</b> ${daysToExam() === 1 ? 'day' : 'days'} to your IELTS${state.goal.sure ? '' : ', more or less'}</button>` : ''}${coachCard()}${pausedCards()}${decisionNews()}${
+    ${state.isDemo ? '<p class="soft small">Demo with sample words. Nothing is saved.</p>' : ''}${planCard()}${coachCard()}${pausedCards()}${decisionNews()}${
       currentSession()
         ? html`<section class="pause">
             <p>
