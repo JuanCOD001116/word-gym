@@ -11,6 +11,7 @@ A [Cloudflare Worker](https://developers.cloudflare.com/workers/) that starts th
 - **The key:** a fine-grained GitHub token for the private repository only, with one permission: _Actions, read and write_. It lives in Cloudflare as the secret `GITHUB_KEY`, never in this code.
 - **No address:** the Worker does not answer to the internet. It only wakes up by itself.
 - **If it fails:** it tries three times and then the moment appears in red in Cloudflare. The schedule of GitHub stays as a reserve, and each reminder is sent only once a day.
+- **What the error means:** _401_, the key is wrong or old. _403_, it does not have the permission _Actions, read and write_. _404_, it cannot see the private repository: choose it in the settings of the key.
 
 ## To change an hour
 
