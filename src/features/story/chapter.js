@@ -73,9 +73,12 @@ function connectVoice(chapter, page) {
       return show(false);
     }
     const isNew = !page.A;
+    if (isNew) $('#hear').textContent = 'Getting the voice…';
     page.A ??= await loadAudio({ id: `story-${chapter.n}`, lines, voices: { A: 'Nora' } });
-    if (!page.A || state.activity !== page) return;
-    if (isNew) page.A.play(() => state.activity === page && show(false));
+    if (state.activity !== page) return;
+    if (!page.A) return void ($('#hear').textContent = 'This device has no voice');
+    // some phones want another touch if the voice took long to arrive
+    if (isNew) page.A.play(() => state.activity === page && show(false))?.catch(() => show(false));
     else page.A.resume();
     show(true);
   };
