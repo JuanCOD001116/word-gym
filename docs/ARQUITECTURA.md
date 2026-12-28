@@ -93,6 +93,10 @@ Las pantallas se abren unas a otras por medio de [`ui/navigation.js`](../src/ui/
 
 [`tools/build.mjs`](../tools/build.mjs) une todo en un solo `index.html`, y GitHub Pages lo publica.
 
+### Las tareas automáticas, con las mismas capas
+
+Lo que trabaja con la app cerrada está en Python, en el repositorio privado, y sigue la misma idea: `domain` (reglas), `adapters` (archivos, Gemini, avisos), `services` (un trabajo en cada archivo) y `cli` (los comandos). Su [guía](https://github.com/JuanCOD001116/obsidian-estudio/blob/main/.agents/skills/study/README.md) dice dónde cambiar cada cosa.
+
 ### Dónde está cada función
 
 | En la app                                         | Archivo                                                                                                                                                            |
