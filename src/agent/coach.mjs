@@ -11,9 +11,14 @@ import {createTools} from './tools.mjs';
 const MEMORY_OF_THE_CHAT = 14; // messages that travel with each question
 
 /** Keeps only the mistakes that are really in his message. */
+/** A comma before "because" is a question of style, but models like to correct it. */
+const onlyStyle = e => /,\s*because\b/i.test(`${e.wrong} ${e.right}`) && e.wrong.replace(/\W+/g, ' ').trim() === e.right.replace(/\W+/g, ' ').trim();
+
 export function readCorrection(o, text, kinds) {
-  const whole = tidy(text), errors = (o?.errors || []).map(e => ({wrong: tidy(e?.wrong), right: tidy(e?.right), rule: tidy(e?.rule).slice(0, 60), kind: kinds.includes(e?.kind) ? e.kind : 'word choice'})).filter((e, i, l) => e.wrong && e.right && e.rule && e.wrong !== e.right && whole.includes(e.wrong) && l.findIndex(x => x.wrong === e.wrong && x.right === e.right) === i);
-  return {english: o?.english !== false, errors, better: tidy(o?.better) === whole ? '' : tidy(o?.better)};
+  const whole = tidy(text), all = (o?.errors || []).map(e => ({wrong: tidy(e?.wrong), right: tidy(e?.right), rule: tidy(e?.rule).slice(0, 60), kind: kinds.includes(e?.kind) ? e.kind : 'word choice'}));
+  const errors = all.filter((e, i) => e.wrong && e.right && e.rule && e.wrong !== e.right && whole.includes(e.wrong) && !onlyStyle(e) && all.findIndex(x => x.wrong === e.wrong && x.right === e.right) === i);
+  const better = tidy(o?.better), same = better === whole || (!errors.length && all.some(onlyStyle));
+  return {english: o?.english !== false, errors, better: same ? '' : better};
 }
 
 export class Team {

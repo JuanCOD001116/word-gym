@@ -103,6 +103,7 @@ test('the corrector only keeps mistakes that are really in his message', () => {
   const o = readCorrection({english: true, better: 'I agree with you.', errors: [{wrong: 'I am agree', right: 'I agree', rule: 'agree is a verb', kind: 'verb form'}, {wrong: 'never said', right: 'x', rule: 'y', kind: 'article'}, {wrong: 'you', right: 'you', rule: 'z', kind: 'article'}, {wrong: 'with you', right: 'with you.', rule: 'full stop', kind: 'invented'}]}, 'I am agree with you', ['verb form', 'article']);
   assert.deepEqual(o.errors.map(e => [e.right, e.kind]), [['I agree', 'verb form'], ['with you.', 'word choice']]); assert.equal(o.better, 'I agree with you.');
   assert.deepEqual(readCorrection(null, 'x', []).errors, []);
+  const comma = readCorrection({better: 'I study at night because I work.', errors: [{wrong: ', because', right: 'because', rule: 'no comma', kind: 'punctuation'}]}, 'I study at night, because I work.', ['punctuation']); assert.deepEqual([comma.errors, comma.better], [[], '']); // style, not a mistake
 });
 test('counting is arithmetic, not an opinion', async () => {
   let asked; const t = createTools({memory: memory({countMistakes: o => (asked = o, {mistakes: 5})}), contract, skills: []}).find(x => x.name === 'count_mistakes');

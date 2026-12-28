@@ -108,7 +108,7 @@ async function coachPage(first){
       const [o,fixed]=demo?await new Promise(r=>setTimeout(()=>r([SAMPLE_CHAT(text),null]),800)):await Promise.all([team.chat(c.list),check1]), secs=Math.min(180,Math.round((Date.now()-last)/1000));last=Date.now();
       if(fixed?.english)o.effects.push({type:'writing',text:fixed.text,errors:fixed.errors});const said=applyEffects(o.effects,c,secs), a=o.effects.find(e=>e.type==='activity');if(fixed?.english)c.list.at(-1).fix={errors:fixed.errors,better:fixed.better};c.list.push({role:'model',text:o.text,...(a?{act:{activity:a.activity,topic:a.topic,why:a.why}}:{}),...(said.length?{said}:{})});c.list=c.list.slice(-40);if(!demo)store.set('chat',c);
       if(R===me)draw();
-    }catch(e){console.error(e);c.list.pop();if(R===me){draw();$('#ct').value=text;$('#cl').insertAdjacentHTML('beforeend',`<p class="err">${whyAI(e)} Your message is still here.</p>`);$('#cl').lastElementChild.scrollIntoView({block:'end'})}}
+    }catch(e){console.error(e);c.list.pop();if(R===me){draw();$('#ct').value=text;$('#cl').insertAdjacentHTML('beforeend',`<p class="err">${whyAI(e)} Your message is still here.</p>${/mistake|error|wrong|fail|how many/i.test(text)?'<p>Your numbers do not need Gemini. They are always here:</p><button class="go" id="cnum">Your mistakes, counted</button>':''}`);if($('#cnum'))$('#cnum').onclick=()=>home(null,'','mistakes');$('#cl').lastElementChild.scrollIntoView({block:'end'})}}
     busy=false;
   };
   const t=$('#ct');t.oninput=()=>{t.style.height='auto';t.style.height=Math.min(180,t.scrollHeight+4)+'px'};t.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(hover:hover)').matches){e.preventDefault();$('#cf').requestSubmit()}};

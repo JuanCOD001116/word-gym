@@ -134,7 +134,8 @@ test('the coach looks at his memory, saves what it has to save, and nothing gets
 
 test('when the coach cannot answer, the message is not lost', async ({page, request}) => {
   await request.get('/mode?is=down'); await page.click('.chip.coach'); await page.fill('#ct', 'Hello there'); await page.click('#cf .go');
-  await expect(page.locator('.err')).toContainText('It is not your limit'); await expect(page.locator('#ct')).toHaveValue('Hello there');
+  await expect(page.locator('.err')).toContainText('It is not your limit'); await expect(page.locator('#ct')).toHaveValue('Hello there'); await expect(page.locator('#cnum')).toHaveCount(0);
+  await page.fill('#ct', 'How many mistakes did I make now?'); await page.click('#cf .go'); await page.click('#cnum'); await expect(page.locator('.nums')).toContainText('2mistakes'); // the numbers do not need Gemini
 });
 
 // ---------- the session and the notes ----------
