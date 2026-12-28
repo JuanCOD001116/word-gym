@@ -13,7 +13,7 @@ Live: https://juancod001116.github.io/word-gym/ ("Try the demo" works without an
 | `src/agent/` | The team of agents: real modules that know nothing about the page |
 | `sw.js`, `manifest.webmanifest`, `icons/` | What makes it an app: reminders, installation and opening without connection |
 | `build.mjs` | Joins everything into `index.html`, which is what GitHub Pages serves |
-| `ipa/` | Pronunciation of 56,000 words, one file per letter ([credits](ipa/CREDITS.md)) |
+| `ipa/` | Pronunciation of 56,000 words from dictionaries. `ipa/more/` has 228,000 rare words, calculated with rules and shown with ≈ ([credits](ipa/CREDITS.md)) |
 | `tests/` | `unit/`: the agents alone. The rest, in a real browser with an invented memory and a pretend GitHub and Gemini |
 | `evals/` | The exam of the agents, with the real Gemini and cases with a known answer |
 
@@ -35,9 +35,9 @@ flowchart LR
 | `known.mjs` | What the code can explain without asking anybody, and when it is worth asking |
 | `diagnosis.mjs` | The question of the detective, and what is accepted as an answer |
 | `loop.mjs` | Think, use a tool, look, answer. With a maximum of steps. What the tools change is saved only if the whole turn went well |
-| `tools.mjs` | What the coach can look up and save. The arguments are always checked |
+| `tools.mjs` | What the coach can look up and save. The arguments are always checked. Mistakes are counted here, by the code: the model only reads the number |
 | `reader.mjs` | Texts made to measure, checked by a second reader |
-| `coach.mjs` | `Team`: what the screens use |
+| `coach.mjs` | `Team`: what the screens use. In the chat, one agent answers and another corrects the message, at the same time |
 
 The instructions are not here. They are in the private vault of the student (`00-System/agent/coach.md`, `contract.json`, `config.json`), so he can change how it teaches without touching the code.
 

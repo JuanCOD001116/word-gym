@@ -8,7 +8,7 @@ import {readDiagnosis} from '../../src/agent/diagnosis.mjs';
 import {knownCause, worthAsking} from '../../src/agent/known.mjs';
 import {onlySolved, readText} from '../../src/agent/reader.mjs';
 import {schemaOf, instructions, student} from '../../src/agent/prompts.mjs';
-import {Team} from '../../src/agent/coach.mjs';
+import {readCorrection, Team} from '../../src/agent/coach.mjs';
 
 const contract = {causes: {spanish: 'Spanish got in the way', rule: 'The rule', slip: 'A slip', spelling: 'Spelling', new: 'New to you', 'mixed-up': 'Mixed'}, activities: {weak: 'Hard ones', topic: 'A topic'}, diagnosis: {type: 'OBJECT', properties: {cause: {type: 'STRING', enum: 'causes'}}}, reader: {type: 'OBJECT'}};
 const memoryStore = (o = {}) => ({get: (k, d) => k in o ? structuredClone(o[k]) : d, set: (k, v) => { o[k] = structuredClone(v); }, o});
@@ -62,7 +62,7 @@ test('the free day starts again at midnight in California', () => {
 
 // ---------- the loop ----------
 const memory = (over = {}) => ({words: () => [{item: 'scarce', meaning: 'not enough', topic: 'nature', history: []}], find: i => i === 'scarce' ? {item: 'scarce', meaning: 'not enough', history: []} : null, stateOf: () => 'hard', infoOf: () => ({}), attempts: () => [], writingRules: () => [], exercisesOf: () => [], skill: async n => `# ${n}`, topics: () => ['nature'], today: () => '2027-01-10', ...over});
-const tools = () => createTools({memory: memory(), contract, skills: ['word'], kinds: ['article', 'word choice']});
+const tools = () => createTools({memory: memory(), contract, skills: ['word']});
 const call = (name, args, signature) => ({functionCall: {name, args}, ...(signature ? {thoughtSignature: signature} : {})});
 
 test('the agent uses a tool, sees the result and answers', async () => {
@@ -99,11 +99,14 @@ test('the arguments of a model are never trusted', () => {
   assert.throws(() => checkArguments(rule, {}), /missing/); assert.throws(() => checkArguments(rule, {n: 1, s: 'b'}), /one of/); assert.throws(() => checkArguments(rule, {n: 1, l: 'x'}), /list/);
 });
 
-test('log_writing only keeps mistakes that are really in his message', async () => {
-  const effects = [], t = tools().find(x => x.name === 'log_writing');
-  t.run({text: 'I am agree with you', errors: [{wrong: 'I am agree', right: 'I agree', rule: 'agree is a verb', kind: 'verb form'}, {wrong: 'never said', right: 'x', rule: 'y', kind: 'article'}]}, effects);
-  assert.equal(effects[0].errors.length, 1); assert.equal(effects[0].errors[0].kind, 'word choice');
-  assert.throws(() => t.run({text: 'again'}, effects), /already/);
+test('the corrector only keeps mistakes that are really in his message', () => {
+  const o = readCorrection({english: true, better: 'I agree with you.', errors: [{wrong: 'I am agree', right: 'I agree', rule: 'agree is a verb', kind: 'verb form'}, {wrong: 'never said', right: 'x', rule: 'y', kind: 'article'}, {wrong: 'you', right: 'you', rule: 'z', kind: 'article'}, {wrong: 'with you', right: 'with you.', rule: 'full stop', kind: 'invented'}]}, 'I am agree with you', ['verb form', 'article']);
+  assert.deepEqual(o.errors.map(e => [e.right, e.kind]), [['I agree', 'verb form'], ['with you.', 'word choice']]); assert.equal(o.better, 'I agree with you.');
+  assert.deepEqual(readCorrection(null, 'x', []).errors, []);
+});
+test('counting is arithmetic, not an opinion', async () => {
+  let asked; const t = createTools({memory: memory({countMistakes: o => (asked = o, {mistakes: 5})}), contract, skills: []}).find(x => x.name === 'count_mistakes');
+  assert.deepEqual(t.run({days: 0, exercise: 'Dictation'}), {mistakes: 5}); assert.deepEqual(asked, {days: 1, exercise: 'Dictation', kind: ''});
 });
 
 // ---------- the detective ----------

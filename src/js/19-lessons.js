@@ -27,11 +27,11 @@ async function explain(text,known){
   return sortSimilar(L);
 }
 const sortSimilar=L=>{for(const p of L.pieces){p.r.also=p.sim.filter(s=>s.same).map(({same,...s})=>s);p.near=p.sim.filter(s=>!s.same).map(({same,gap,...s})=>s)}return L}; // the ones that can take its place, and the ones that only look similar
-const soundsOf=L=>learnSounds([L.clean,...L.pieces.flatMap(p=>[p.r.item,...p.ex.map(fullOf),...p.sim.map(s=>s.answer)])]);
+const soundsOf=L=>learnSounds([L.clean,...L.pieces.flatMap(p=>[p.r.item,...p.ex.map(fullOf),...p.sim.map(s=>s.answer),...p.slips.map(m=>m[1])])]);
 const pieceHTML=(p,head)=>{const {r}=p, list=[...(r.also||[]),...p.near];return `${head?`<h3>${esc(r.item)}${lv(r.cefr)}</h3>${GRAM(r)?'':sound(r.item,spoken(r))}`:''}<p class="${head?'':'ask'}">${esc(r.meaning)}</p>${p.form||p.use?`<div class="lesson">${p.form?`<p class="form">${esc(p.form)}</p>`:''}${p.use?`<p>${esc(p.use)}</p>`:''}</div>`:''}
   <h4>Examples</h4>${p.ex.map(e=>`<div class="exa">${reader(fullOf(e))}${canSpeak?`<button class="say1" data-say="${esc(fullOf(e))}" aria-label="Hear the sentence">${icon('sound')}</button>`:''}</div>`).join('')}
   ${list.length?`<h4>Similar words</h4><ul class="alts">${list.map(a=>`<li><b>${esc(a.answer)}</b>${lv(a.cefr)}${small(a.answer)}${esc(a.note)}</li>`).join('')}</ul>`:''}${slipsHTML(p.slips)}${extra(r)}`};
-const slipsHTML=l=>l?.length?`<h4>Typical mistakes</h4><ul class="alts why">${l.map(([w,g,y])=>`<li><s>${esc(w)}</s><br><b>${esc(g)}</b><br>${esc(y)}</li>`).join('')}</ul>`:'';
+const slipsHTML=l=>l?.length?`<h4>Typical mistakes</h4><ul class="alts why">${l.map(([w,g,y])=>`<li><s>${esc(w)}</s>${reader(g)}${esc(y)}</li>`).join('')}</ul>`:'';
 const TONE={slang:'Slang: only with friends',informal:'Informal',formal:'Formal',academic:'Academic: good for essays',literary:'Literary',neutral:'Neutral: anywhere'};
 function lessonHTML(L){
   const one=L.pieces.length===1&&L.kind!=='sentence', p0=L.pieces[0];

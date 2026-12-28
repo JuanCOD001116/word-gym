@@ -4,11 +4,17 @@ import {diagnosisRequest, readDiagnosis, MAX_ATTEMPTS} from './diagnosis.mjs';
 import {GeminiError} from './gemini.mjs';
 import {knownCause, worthAsking} from './known.mjs';
 import {runTurn} from './loop.mjs';
-import {instructions, student} from './prompts.mjs';
+import {instructions, schemaOf, student, tidy} from './prompts.mjs';
 import {onlySolved, readerRequest, readText, solverInput, SOLVER_FORM, SOLVER_RULES} from './reader.mjs';
 import {createTools} from './tools.mjs';
 
 const MEMORY_OF_THE_CHAT = 14; // messages that travel with each question
+
+/** Keeps only the mistakes that are really in his message. */
+export function readCorrection(o, text, kinds) {
+  const whole = tidy(text), errors = (o?.errors || []).map(e => ({wrong: tidy(e?.wrong), right: tidy(e?.right), rule: tidy(e?.rule).slice(0, 60), kind: kinds.includes(e?.kind) ? e.kind : 'word choice'})).filter((e, i, l) => e.wrong && e.right && e.rule && e.wrong !== e.right && whole.includes(e.wrong) && l.findIndex(x => x.wrong === e.wrong && x.right === e.right) === i);
+  return {english: o?.english !== false, errors, better: tidy(o?.better) === whole ? '' : tidy(o?.better)};
+}
 
 export class Team {
   /** @param {object} deps client, memory (a port), and book(): {text, contract, config, profile} read from the vault */
@@ -37,10 +43,17 @@ export class Team {
     try { return readDiagnosis(o, list, b.contract); } catch { throw new GeminiError('bad', 'A diagnosis that makes no sense'); }
   }
 
+  // ---------- the corrector of the chat ----------
+  /** Every message in English is read by somebody who does nothing else, so no mistake is lost in the conversation. */
+  async correct(text) {
+    const b = this.#needBook(), o = await this.ask('corrector', {system: instructions(b.text, 'correct'), input: `HIS MESSAGE: ${JSON.stringify(text)}`, schema: schemaOf(b.contract, 'correction'), models: b.config.models?.medium, ms: 20_000});
+    return {text: tidy(text), ...readCorrection(o, text, this.kinds)};
+  }
+
   // ---------- the coach ----------
   /** One turn of the conversation. "history" is [{role: 'user' | 'model', text}], and its last message is his. */
   async chat(history) {
-    const b = this.#needBook(), tools = createTools({memory: this.memory, contract: b.contract, skills: b.config.skills || [], kinds: this.kinds});
+    const b = this.#needBook(), tools = createTools({memory: this.memory, contract: b.contract, skills: b.config.skills || []});
     const system = `${instructions(b.text, 'chat')}\n\nToday is ${this.memory.today()}.\nSTUDENT:\n${JSON.stringify(student(b.profile, this.memory.attempts().slice(-6)))}`;
     let recent = history.slice(-MEMORY_OF_THE_CHAT); while (recent.length > 1 && recent[0].role !== 'user') recent = recent.slice(1);
     return runTurn({client: this.client, system, history: recent, tools, maxSteps: b.config.max_steps || 5, models: this.modelsOf('coach'), who: 'coach'});

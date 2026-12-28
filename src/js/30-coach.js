@@ -63,7 +63,7 @@ function coachBox(el,logs){
 /** The same for listening and reading, where the answers are not words of his memory. */
 function examLogs(t,mine,rights,skill){
   const id=()=>new Date().toISOString().replace(/\D/g,'')+'-'+Math.random().toString(36).slice(2,6);
-  return t.q.map((q,i)=>rights[i]?null:{id:id(),item:t.title,kind:q.t==='tfn'?'reading-tfn':skill,ask:q.s.replace(/\{.*?\}/,'____'),given:mine[i]||'no idea',want:q.t==='gap'?q.s.match(/\{(.*?)\}/)[1].split('/')[0]:q.a,full:skill==='listening'?t.lines[q.line][1]:q.why||'',result:'wrong',slips:[]}).filter(Boolean);
+  return t.q.map((q,i)=>rights[i]?null:{id:id(),item:t.title,kind:q.t==='tfn'?'reading-tfn':skill,ask:q.s.replace(/\{.*?\}/,'____'),given:mine[i]?shown(q,t,mine[i]):'no idea',want:shown(q,t,goodAnswers(q)[0]),full:skill==='listening'?t.lines[q.line][1]:q.why||'',result:'wrong',slips:[]}).filter(Boolean);
 }
 function begin1(activity,topic){ // from the name of an activity to the activity
   if(activity==='topic'&&topic)return start('topic',slug(topic)); return start(activity==='topic'?'weak':activity);
@@ -84,11 +84,12 @@ function applyEffects(effects,c,secs){ // what the tools of the coach wanted to 
   for(const e of effects){
     if(e.type==='word'&&!saved.some(x=>low(x)===low(e.text))){o.wanted.push(e.text);saved.push(e.text);said.push(`On your list: ${e.text}`)}
     if(e.type==='answer'){o.answers.push({item:e.item,result:e.result,mode:'use'});now.answers.push(o.answers.at(-1));said.push(`${e.item}: ${e.result==='right'?'goes up':'comes back soon'}`)}
-    if(e.type==='writing')o.written.push({text:e.text,errors:e.errors,now_right:[]});
+    if(e.type==='writing'){o.written.push({text:e.text,where:'app coach',errors:e.errors,now_right:[]});wroteOf({date:today(),written:[o.written.at(-1)]})}
     if(e.type==='note'){o.notes.push(e.text);said.push('I will remember that')}
   }
   absorb(now);return said;
 }
+const pencil=f=>f.errors.length?`<div class="pencil"><b>Your English: ${f.errors.length} ${f.errors.length===1?'mistake':'mistakes'}</b>${slipList(f.errors)}${f.better?`<p><b>Better:</b> ${esc(f.better)}</p>`:''}</div>`:`<p class="pencil well">✓ Well written.${f.better?` <span class="soft">More natural: ${esc(f.better)}</span>`:''}</p>`;
 async function coachPage(first){
   if(!ai&&!demo)return coachNeeds(); await bankReady;if(!team.ready())return home('The coach is not here yet. Try again in a minute.','fb mid');
   if(R&&!R.page)return; const c=demo?{date:today(),list:[],out:null}:chatOf(), me=page('Coach',()=>{if(!demo)flushChat();home()},'reading chat'); let busy=false, last=Date.now();
@@ -96,22 +97,23 @@ async function coachPage(first){
   const hello=plan?.date===today()?plan.message:`I have your ${rows.length} words, your last ${tries.length} mistakes and your exam in front of me. Ask me anything.`;
   const act=a=>a?`<button class="act" data-act="${esc(a.activity)}" data-top="${esc(a.topic||'')}">${icon('bell',1)}<span><b>${esc(a.topic?cap(a.topic):book.contract.activities[a.activity])}</b><small>${esc(a.why)}</small></span></button>`:'';
   const draw=wait=>{
-    $('#cl').innerHTML=`<div class="msg him">${kilo('happy')}<div>${md1(hello)}</div></div>`+c.list.map(m=>m.role==='user'?`<div class="msg me">${md1(m.text)}</div>`:`<div class="msg him">${kilo('happy')}<div>${m.fix?`<div class="pencil"><b>Your English</b>${slipList(m.fix)}</div>`:''}${md1(m.text)}${act(m.act)}${m.said?.length?`<small class="done2">${m.said.map(esc).join(' · ')}</small>`:''}</div></div>`).join('')+(wait?`<div class="msg him">${kilo('think')}<div class="soft" role="status">Thinking…</div></div>`:'')+(!wait&&c.list.length<2?`<div class="pills wrap">${TALKS.map(([t],i)=>`<button type="button" data-q="${i}">${t}</button>`).join('')}</div>`:'');
-    $('#cl').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>send(TALKS[b.dataset.q][1]));$('#cl').querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{if(!demo)flushChat();outside();begin1(b.dataset.act,b.dataset.top)});
+    $('#cl').innerHTML=`<div class="msg him">${kilo('happy')}<div>${md1(hello)}</div></div>`+c.list.map(m=>m.role==='user'?`<div class="msg me">${md1(m.text)}</div>${m.fix?pencil(m.fix):''}`:`<div class="msg him">${kilo('happy')}<div>${md1(m.text)}${act(m.act)}${m.said?.length?`<small class="done2">${m.said.map(esc).join(' · ')}</small>`:''}</div></div>`).join('')+(wait?`<div class="msg him">${kilo('think')}<div class="soft" role="status">Thinking…</div></div>`:'')+(!wait&&c.list.length<2?`<div class="pills wrap">${TALKS.map(([t],i)=>`<button type="button" data-q="${i}">${t}</button>`).join('')}</div>`:'');
+    $('#cl').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>send(TALKS[b.dataset.q][1],true));$('#cl').querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{if(!demo)flushChat();outside();begin1(b.dataset.act,b.dataset.top)});
     $('#cl').lastElementChild.scrollIntoView({block:'end'});
   };
-  const send=async text=>{
+  const send=async(text,preset)=>{
     if(busy||!text.trim())return;busy=true;c.list.push({role:'user',text:text.trim()});draw(true);
     try{
-      const o=demo?await new Promise(r=>setTimeout(()=>r(SAMPLE_CHAT(text)),800)):await team.chat(c.list), secs=Math.min(180,Math.round((Date.now()-last)/1000));last=Date.now();
-      const said=applyEffects(o.effects,c,secs), a=o.effects.find(e=>e.type==='activity'), fix1=o.effects.find(e=>e.type==='writing')?.errors;c.list.push({role:'model',text:o.text,...(a?{act:{activity:a.activity,topic:a.topic,why:a.why}}:{}),...(fix1?.length?{fix:fix1}:{}),...(said.length?{said}:{})});c.list=c.list.slice(-40);if(!demo)store.set('chat',c);
+      const check1=!demo&&nw(text)>2&&!TALKS.some(x=>x[1]===text)&&!preset?team.correct(text).catch(e=>{console.error(e);return null}):null;
+      const [o,fixed]=demo?await new Promise(r=>setTimeout(()=>r([SAMPLE_CHAT(text),null]),800)):await Promise.all([team.chat(c.list),check1]), secs=Math.min(180,Math.round((Date.now()-last)/1000));last=Date.now();
+      if(fixed?.english)o.effects.push({type:'writing',text:fixed.text,errors:fixed.errors});const said=applyEffects(o.effects,c,secs), a=o.effects.find(e=>e.type==='activity');if(fixed?.english)c.list.at(-1).fix={errors:fixed.errors,better:fixed.better};c.list.push({role:'model',text:o.text,...(a?{act:{activity:a.activity,topic:a.topic,why:a.why}}:{}),...(said.length?{said}:{})});c.list=c.list.slice(-40);if(!demo)store.set('chat',c);
       if(R===me)draw();
     }catch(e){console.error(e);c.list.pop();if(R===me){draw();$('#ct').value=text;$('#cl').insertAdjacentHTML('beforeend',`<p class="err">${whyAI(e)} Your message is still here.</p>`);$('#cl').lastElementChild.scrollIntoView({block:'end'})}}
     busy=false;
   };
   const t=$('#ct');t.oninput=()=>{t.style.height='auto';t.style.height=Math.min(180,t.scrollHeight+4)+'px'};t.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(hover:hover)').matches){e.preventDefault();$('#cf').requestSubmit()}};
   $('#cf').onsubmit=e=>{e.preventDefault();const v=t.value;t.value='';t.style.height='auto';send(v)};
-  draw();if(first)send(first);
+  draw();if(first)send(first,true);
 }
 function coachNeeds(){page('Coach',()=>home());app.innerHTML=`<div class="end">${kilo('think')}<h2>Your coach needs a key</h2><p>It answers with your whole memory in front: your words, your mistakes and your exam. It uses your free Gemini key on this device.</p></div><button class="go" id="k1">Add my key</button><button id="k2" style="width:100%;text-align:center;margin-top:10px">Or copy "study" for my tutor in Antigravity</button>`;$('#k1').onclick=()=>{setup();$('#ak')?.scrollIntoView({block:'center'});$('#ak')?.focus()};$('#k2').onclick=e=>copyTo(e.currentTarget,'study')}
 const coachCard=()=>{ // on the first screen: what matters today, and one button

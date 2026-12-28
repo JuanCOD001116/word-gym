@@ -25,4 +25,4 @@ function remember(){
   navigator.storage?.persist?.().catch(()=>{});
   if(window.PasswordCredential)try{navigator.credentials.store(new PasswordCredential({id:cfg.repo,password:cfg.token,name:'Word gym'})).catch(()=>{})}catch{}
 }
-function route(){const h=location.hash.slice(1);if(/^(today|new|weak|listen|check|write|lab|test|ielts|fresh|coach|exam|practise|words|progress|session|full|learn|numbers|hear|desk|listening|speaking|writing|weekly|talk-[a-z0-9]+)$/.test(h))start(h);else if(h.startsWith('topic-'))start('topic',h.slice(6));else home()}
+function route(){const h=location.hash.slice(1);if(/^(today|new|weak|listen|check|write|lab|test|ielts|fresh|coach|exam|practise|words|progress|session|full|sounds|mistakes|learn|numbers|hear|desk|listening|speaking|writing|weekly|talk-[a-z0-9]+)$/.test(h))start(h);else if(h.startsWith('topic-'))start('topic',h.slice(6));else home()}

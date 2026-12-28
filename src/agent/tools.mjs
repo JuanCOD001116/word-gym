@@ -10,9 +10,8 @@ const short = (s, n = 160) => tidy(s).slice(0, n);
  * @param {object} memory  the memory of the student, seen through a few questions (see src/js/31-coach.js)
  * @param {object} contract  contract.json: activities and causes
  * @param {string[]} skills  the skills of his tutor that it can read
- * @param {string[]} kinds  the names of the kinds of mistake
  */
-export function createTools({memory, contract, skills, kinds}) {
+export function createTools({memory, contract, skills}) {
   const word = r => ({item: r.item, meaning: short(r.meaning, 120), topic: r.topic || '', state: memory.stateOf(r)});
   const mustFind = item => { const r = memory.find(item); if (!r) throw new Error(`"${item}" is not in his words. Use find_words, or save_word to add it`); return r; };
   return [
@@ -34,12 +33,17 @@ export function createTools({memory, contract, skills, kinds}) {
       },
     },
     {
-      name: 'recent_mistakes', description: 'His last wrong answers with his exact words, and the writing rules that he fails most. Use it when he asks why he fails, or what to improve.',
+      name: 'recent_mistakes', description: 'His last wrong answers in the exercises, one by one, with his exact words and the cause if it is known. Use it when he asks why he fails something. To count, use count_mistakes.',
       parameters: form({rule: TEXT('only the ones about this rule or word')}, []),
       run({rule = ''}) {
         const has = x => JSON.stringify(x).toLowerCase().includes(rule.toLowerCase());
         return {attempts: memory.attempts().filter(has).slice(-10).map(a => ({date: a.date, item: a.item, exercise: a.kind, question: short(a.ask), he_wrote: a.given, right: a.want, cause: a.cause || ''})), writing_rules: memory.writingRules().filter(has).slice(0, 8)};
       },
+    },
+    {
+      name: 'count_mistakes', description: 'The exact count of his mistakes when he writes: capitals, punctuation, spelling, verbs, articles... by kind, by rule and by exercise, with what he wrote. ALWAYS use it when he asks how many, how often, which are the most common, or about his mistakes in an exercise. "Find the mistake", "correct the sentence" and "repair" are the exercise "Fix the sentence".',
+      parameters: form({days: {type: 'INTEGER', description: '1 for today or "now", 7 for this week, 30 for the month, 365 for everything. 7 if he does not say it'}, exercise: ONE(['Fix the sentence', 'Dictation', 'Fill the gap', 'Speaking', 'Writing desk', 'With your tutor'], 'only one exercise, if he names it'), kind: TEXT('only one kind, if he names it: capital, comma, spelling, verb...')}, []),
+      run({days = 7, exercise = '', kind = ''}) { return memory.countMistakes({days: Math.max(1, days), exercise, kind}); },
     },
     {
       name: 'new_exercises', description: 'Exercises about one item that he has not seen yet, with the answer for you. Use them to ask him something. Never show the answer before he tries.',
@@ -60,15 +64,6 @@ export function createTools({memory, contract, skills, kinds}) {
       name: 'record_answer', description: 'Saves how he did with an item of his memory that you have just asked him here. right only if he did it alone.',
       parameters: form({item: TEXT('the item, as it is in his words'), result: ONE(['right', 'unsure', 'wrong'], 'how it went')}),
       run({item, result}, effects) { const r = mustFind(item); if (effects.some(e => e.type === 'answer' && e.item === r.item)) throw new Error('It is already saved'); effects.push({type: 'answer', item: r.item, result}); return 'Saved'; },
-    },
-    {
-      name: 'log_writing', description: 'Corrects his last message: every mistake of English that it has, or none. The app shows him the corrections above your answer. Use it first, and once, for each message that he writes in English.',
-      parameters: form({text: TEXT('his message, copied exactly'), errors: {type: 'ARRAY', description: 'every mistake, or an empty list', items: form({wrong: TEXT('copied exactly from his message'), right: TEXT('the correction'), rule: TEXT('a short name for the rule'), kind: ONE(kinds, 'kind of mistake')})}}, ['text']),
-      run({text, errors = []}, effects) {
-        if (effects.some(e => e.type === 'writing')) throw new Error('This message is already saved');
-        const good = errors.map(e => ({wrong: tidy(e?.wrong), right: tidy(e?.right), rule: short(e?.rule, 60), kind: kinds.includes(e?.kind) ? e.kind : 'word choice'})).filter(e => e.wrong && e.right && e.rule && e.wrong !== e.right && tidy(text).includes(e.wrong));
-        effects.push({type: 'writing', text: tidy(text), errors: good}); return `Saved with ${good.length} mistakes`;
-      },
     },
     {
       name: 'remember', description: 'Remembers one thing about him that helps to teach him: a goal, an interest, what works for him. One short sentence. Never health, money, politics, religion or other people.',

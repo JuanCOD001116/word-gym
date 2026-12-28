@@ -27,11 +27,14 @@ const LISTEN = [
   talk('two', 2, [['A', 'Welcome.'], ['A', 'The wall was built because of the wind.']], [{t: 'mc', s: 'Why was the wall built?', a: 'The wind', no: ['Thieves', 'Deer'], line: 1}]),
 ];
 const READ = [{id: 'glass', title: 'Glass', band: 7, minutes: 10, text: ['Glass is made of sand.'], q: [{t: 'tfn', s: 'Glass is made of sand.', a: 'True', why: 'It says it.'}, {t: 'gap', s: 'Glass is made of {sand}.', max: 2, why: 'It says it.'}]}];
+READ.push({id: 'kinds', title: 'All the kinds', band: 8, minutes: 10, lists: {headings: [{k: 'i', t: 'First idea'}, {k: 'ii', t: 'Second idea'}, {k: 'iii', t: 'Extra'}]}, text: ['One.', 'Two.'], q: [{t: 'opt', from: 'headings', s: 'Paragraph A', a: 'i', why: 'x'}, {t: 'opt', from: 'headings', s: 'Paragraph B', a: 'ii', why: 'x'}, {t: 'tfn', yn: 1, s: 'He likes it.', a: 'Not given', why: 'x'}]},
+  {id: 'box', title: 'A box', band: 8, minutes: 10, lists: {words: [{k: 'sun'}, {k: 'moon'}]}, text: ['The sun.'], q: [{t: 'opt', from: 'words', s: 'The ____ is hot.', a: 'sun', why: 'x'}]});
+LISTEN.push({...talk('plan', 2, [['A', 'The café is on the left.'], ['A', 'Ann is against it.']], [{t: 'opt', from: 'map', s: 'Café', a: 'A', line: 0}, {t: 'opt', from: 'people', s: 'Against it', a: 'B', line: 1}]), map: {w: 100, h: 60, parts: [{r: [0, 0, 40, 40], k: 'A'}, {r: [50, 0, 40, 40], k: 'B'}]}, lists: {map: [{k: 'A'}, {k: 'B'}], people: [{k: 'A', t: 'Tom'}, {k: 'B', t: 'Ann'}]}});
 const PROMPTS = {part1: [{t: 'Home', q: ['Where do you live?', 'Do you like it?', 'What would you change?', 'Will you stay there?']}], cards: [{t: 'a place you like', say: ['where it is', 'why you like it'], part3: ['Why do people travel?', 'Is it good?', 'Will it change?']}], explain: ['how a lift works'], task2: [{id: 't2-1', q: 'Should museums be free?', type: 'opinion'}], task1: [{id: 'c1', title: 'Water used by two sectors', kind: 'line', unit: 'litres', x: ['2000', '2010', '2020'], y: {Farming: [60, 65, 50], Homes: [10, 20, 30]}}]};
-const RULES = '# x\n\n---\n\n## explain\n\nEXPLAIN\n\n## explain-check\n\nCHECK\n\n## speaking\n\nSPEAKING\n\n## writing\n\nWRITING\n';
+const RULES = '# x\n\n---\n\n## explain\n\nEXPLAIN\n\n## explain-check\n\nCHECK\n\n## speaking\n\nSPEAKING\n\n## writing\n\nWRITING\n\n## plan\n\nPLAN\n';
 const CONTRACT = {
   causes: {spanish: 'Spanish got in the way', rule: 'The rule is not clear yet', 'mixed-up': 'You mixed two words', form: 'Right idea, wrong form', spelling: 'Spelling', ear: 'Your ear missed it', reading: 'You read too fast', slip: 'A slip: you know this', new: 'New to you', 'not-sure': 'I am not sure why'},
-  activities: {weak: 'Hard ones', lab: 'Grammar lab', topic: 'A topic', listen: 'Listen and write'}, diagnosis: {type: 'OBJECT', properties: {}}, reader: {type: 'OBJECT', properties: {}},
+  activities: {weak: 'Hard ones', lab: 'Grammar lab', topic: 'A topic', listen: 'Listen and write'}, diagnosis: {type: 'OBJECT', properties: {}}, correction: {type: 'OBJECT', properties: {}}, reader: {type: 'OBJECT', properties: {}},
 };
 const CONFIG = {models: {fast: ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.8-flash']}, team: {corrector: {job: 'Decides', models: 'fast', per_day: 80}, detective: {job: 'Finds why', models: 'fast', per_day: 60}, coach: {job: 'Talks', models: 'fast', per_day: 60}}, questions_per_day: 300, analysis: 'smart', skills: ['word']};
 const shelf = (id, title, group, topics) => ({id, title, level: 'B2', group, topics, sources: [], note: `10-English-IELTS/Notes/${id}.md`, section: 'Verbs'});
@@ -41,8 +44,10 @@ const fresh = () => ({
   '00-System/progress.jsonl': jsonl(PROGRESS), '00-System/queue.jsonl': jsonl(QUEUE), '00-System/bank.jsonl': jsonl(BANK), '00-System/listenings.jsonl': jsonl(LISTEN), '00-System/readings.jsonl': jsonl(READ),
   '00-System/prompts.json': JSON.stringify(PROMPTS), '00-System/teacher-rules.md': RULES, '00-System/goal.json': JSON.stringify({exam: day(50), sure: false, band: 7}), '00-System/exercise-rules.md': '# x\n---\nWRITE',
   '00-System/sessions.jsonl': jsonl([{date: day(-1), project: 'english', skill: 'vocabulary', minutes: 9, correct: 8, total: 10, band: null, topic: "app: Today's round"}]),
-  '00-System/agent/coach.md': '# x\n\n## identity\nWHO\n\n## diagnose\nDIAGNOSE\n\n## chat\nCHAT\n\n## reader\nREADER\n', '00-System/agent/contract.json': JSON.stringify(CONTRACT), '00-System/agent/config.json': JSON.stringify(CONFIG), '00-System/shelves.json': JSON.stringify(SHELVES),
+  '00-System/agent/coach.md': '# x\n\n## identity\nWHO\n\n## diagnose\nDIAGNOSE\n\n## chat\nCHAT\n\n## correct\nCORRECTOR\n\n## talk\nTALKER\n\n## reader\nREADER\n', '00-System/agent/contract.json': JSON.stringify(CONTRACT), '00-System/agent/config.json': JSON.stringify(CONFIG), '00-System/shelves.json': JSON.stringify(SHELVES),
   '00-System/coach.json': JSON.stringify({date: day(0), headline: 'Today: scarce', message: 'You failed it twice.', focus: ['scarce'], pick: {activity: 'weak', topic: '', why: 'Five minutes.'}, push: 'x'}),
+  '00-System/sounds-lab.json': JSON.stringify({pairs: [{a: 'ship', b: 'sheep', tip: 'Long.'}], endings: [{w: 'worked', e: '/t/'}, {pair: ['I walk.', 'I walked.'], tip: 'Small.'}], stress: [{s: ['pho', 'to', 'graph'], i: 0}], links: [{p: 'an apple', how: 'Join them.'}], aloud: [{s: 'The three brothers.', focus: 'th'}]}),
+  '00-System/writing.jsonl': jsonl([{date: day(0), where: 'app', exercise: 'Fix the sentence', text: 'although it rained, i left', errors: [{rule: 'capital at the start of a sentence', kind: 'capital letter', wrong: 'although', right: 'Although'}, {rule: 'capital I', kind: 'capital letter', wrong: 'i', right: 'I'}]}, {date: day(-20), where: 'app', text: 'old', errors: [{rule: 'spelling: x', kind: 'spelling', wrong: 'old', right: 'x'}]}]),
   '00-System/push.json': JSON.stringify({key: PUSH_KEY, devices: [], sent: {}}), '10-English-IELTS/Notes/phrasal.md': '# Mine\n\n## Nouns\n\nNOT THIS\n\n## Verbs\n\n| Verb | Means |\n| -- | -- |\n| **run out of** | [[x|to have no more]] |\n\n## After\n\nNOT THIS\n',
   '01-Inbox/Words-to-learn.md': '# Words\n\n- You gotta face up\n- Deeds\n',
 });
@@ -56,8 +61,9 @@ const why = (n, cause) => ({n, cause, confidence: 'medium', why: `Because of rea
 /** The coach of the tests: first it looks, then it saves, then it answers. */
 function chat(contents) {
   const step = contents.filter(c => c.parts.some(p => p.functionResponse)).length, said = contents.filter(c => c.role === 'user' && c.parts[0].text).at(-1).parts[0].text;
+  if (/how many/.test(said)) { const r = contents.at(-1).parts[0].functionResponse?.response.result; return r ? [{text: `TOTAL ${r.mistakes}: ${r.kinds.map(k => `${k.kind} ${k.times}`).join(', ')}`}] : [{functionCall: {name: 'count_mistakes', args: {exercise: 'Fix the sentence', days: 1}}}]; }
   if (step === 0) return [{functionCall: {name: 'word_details', args: {item: 'scarce'}}, thoughtSignature: 'sig'}];
-  if (step === 1) return [{functionCall: {name: 'log_writing', args: {text: said, errors: [{wrong: 'I am agree', right: 'I agree', rule: 'agree is a verb', kind: 'verb form'}]}}}, {functionCall: {name: 'save_word', args: {text: 'to be over the moon'}}}, {functionCall: {name: 'suggest_activity', args: {activity: 'weak', why: 'Five minutes.'}}}];
+  if (step === 1) return [{functionCall: {name: 'save_word', args: {text: 'to be over the moon'}}}, {functionCall: {name: 'suggest_activity', args: {activity: 'weak', why: 'Five minutes.'}}}];
   return [{text: 'You failed **scarce** <img src=x> once.\n\n- One idea'}];
 }
 function gemini(rules, parts) {
@@ -68,6 +74,9 @@ function gemini(rules, parts) {
     const w = his.toLowerCase().replace(/s$/, ''); return {kind: 'word', clean: his, fixed: '', idea: `The idea of ${w}.`, tone: 'neutral', when: 'Any day.', skeleton: '', pieces: [piece(w, 'word', w)]};
   }
   if (rules.includes('DIAGNOSE')) { const l = JSON.parse(text.split('ATTEMPTS:')[1]); return {items: l.map(a => why(a.n, 'spanish')), pattern: {name: 'you translate', evidence: 'Twice.', advice: 'Think first.'}, next: {activity: 'lab', topic: '', reason: 'It trains it.'}, good: ''}; }
+  if (rules.includes('CORRECTOR')) { const his = JSON.parse(text.replace('HIS MESSAGE: ', '')); return {english: true, better: '', errors: his.includes('I am agree') ? [{wrong: 'I am agree', right: 'I agree', rule: 'agree is a verb', kind: 'verb form'}, {wrong: 'not in his text', right: 'x', rule: 'y', kind: 'article'}] : []}; }
+  if (rules.includes('TALKER')) return {heard: 'I live here.', question: 'You live here! Why do you like it?'};
+  if (rules === 'PLAN') return {comments: [{part: 'opinion', good: true, note: 'Clear.'}, {part: 'ex1', good: false, note: 'Too general.'}], answers_question: true, errors: [], better: [{part: 'ex1', text: 'In my town, the bus is free.'}], next: 'Be concrete.'};
   if (rules.includes('READER')) return {title: 'My text', text: ['A baker in a small town had a problem with flour, and it was scarce. '.repeat(6), 'The town was quiet and cold in winter. '.repeat(8)], used: ['scarce'], questions: [{type: 'tfn', question: 'Flour was scarce.', answer: 'True', wrong: [], quote: 'it was scarce', why: 'Yes.'}, {type: 'gap', question: 'The baker lived in a small ____.', answer: 'town', wrong: [], quote: 'a small town', why: 'Yes.'}, {type: 'tfn', question: 'He had a dog.', answer: 'Not given', wrong: [], quote: '', why: 'Nothing about it.'}]};
   if (rules.includes('IELTS examiner. Read the text')) return [{n: 1, answer: 'True', good: true}, {n: 2, answer: 'town', good: true}, {n: 3, answer: 'Not given', good: true}];
   if (rules === 'CHECK') return text.split('\n').map(l => ({n: parseInt(l), ok: !l.includes('INVENTED')}));

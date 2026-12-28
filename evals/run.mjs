@@ -15,7 +15,7 @@ const profile = {date: '2027-01-10', causes: [{name: 'spanish', times: 5}], rule
 const words = lines('bank.jsonl').filter(b => b.item).slice(0, 40).map(b => ({item: b.item, meaning: b.use || b.item, topic: 'connectors', history: [['2027-01-08', 'wrong']]}));
 words.push({item: 'although', meaning: 'despite the fact that; followed by subject + verb', topic: 'connectors', history: [['2027-01-08', 'wrong'], ['2027-01-09', 'wrong']]});
 const attempts = [{id: '1', item: 'although', kind: 'gap', ask: '____ the rain, we went out.', given: 'although', want: 'despite', date: '2027-01-08'}, {id: '2', item: 'although', kind: 'turn', ask: 'He is rich, but he is not happy.', given: 'Although he is rich, but he is not happy.', want: 'Although he is rich, he is not happy.', date: '2027-01-09'}];
-const memory = {words: () => words, find: i => words.find(w => w.item.toLowerCase() === i.toLowerCase().trim()), stateOf: () => 'hard', infoOf: () => ({}), attempts: () => attempts, writingRules: () => profile.writing_mistakes, exercisesOf: () => [], skill: async n => readFileSync(`${vault}/.agents/skills/${n}/SKILL.md`, 'utf8'), topics: () => ['connectors', 'conditionals and wishes'], today: () => '2027-01-10'};
+const memory = {words: () => words, find: i => words.find(w => w.item.toLowerCase() === i.toLowerCase().trim()), stateOf: () => 'hard', countMistakes: o => ({from: '2027-01-04', asked: o, texts: 6, clean: 2, mistakes: 7, kinds: [{kind: 'capital letter', times: 4, rules: [{rule: 'capital at the start of a sentence', times: 4, examples: [{wrote: 'although', right: 'Although'}]}]}, {kind: 'punctuation', times: 3, rules: [{rule: 'missing comma', times: 3, examples: [{wrote: 'late we', right: 'late, we'}]}]}], exercises: [{exercise: 'Fix the sentence', texts: 6, mistakes: 7}], sentences_fixed: {right: 2, total: 6}}), infoOf: () => ({}), attempts: () => attempts, writingRules: () => profile.writing_mistakes, exercisesOf: () => [], skill: async n => readFileSync(`${vault}/.agents/skills/${n}/SKILL.md`, 'utf8'), topics: () => ['connectors', 'conditionals and wishes'], today: () => '2027-01-10'};
 const o = {}, store = {get: (k, d) => o[k] ?? d, set: (k, v) => { o[k] = v; }};
 const team = new Team({client: new GeminiClient({key: () => process.env.GEMINI_API_KEY, models: config.models.fast, base: 'https://generativelanguage.googleapis.com', store}), memory, book: () => ({text, contract, config, profile}), kinds: ['verb form', 'word order', 'preposition', 'article', 'word choice', 'punctuation', 'capital letter']});
 const wait = ms => new Promise(r => setTimeout(r, ms)), has = (s, re) => new RegExp(re, 'i').test(s);
@@ -49,6 +49,10 @@ for (const c of cases.chat) await run('chat', c.name, async () => {
   if (c.not) list.push(['it says what it should not', !has(a.text, c.not)]);
   if (c.notText) list.push(['it corrects what is right', !a.text.includes(c.notText)]);
   return [check(list), `(${a.used.join(', ')}) ${a.text}`];
+});
+for (const c of cases.correct) await run('english', c.name, async () => {
+  const o = await team.correct(c.say), all = o.errors.map(e => e.right).join(' · ');
+  return [check(c.spanish ? [['it corrects Spanish', !o.english || !o.errors.length]] : c.clean ? [[`it invents: ${all}`, !o.errors.length]] : [[`only ${o.errors.length} mistakes`, o.errors.length >= c.min], ...c.find.map(w => [`"${w}" is missing`, has(`${all} ${o.better}`, `\\b${w}\\b`)])]), `${o.errors.map(e => `${e.wrong} > ${e.right} (${e.rule})`).join('; ')} · ${o.better}`];
 });
 const rules = read('instant-check.md').split('\n---\n').slice(1).join('\n---\n').trim(), CHECK = {type: 'OBJECT', properties: {valid: {type: 'BOOLEAN'}, fits: {type: 'BOOLEAN'}, form: {type: 'STRING'}, base: {type: 'STRING'}, cefr: {type: 'STRING', enum: ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']}, note: {type: 'STRING'}}, required: ['valid', 'fits', 'form', 'base', 'cefr', 'note']};
 for (const c of cases.corrector) await run('check', c.name, async () => {

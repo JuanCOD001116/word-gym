@@ -13,6 +13,7 @@ const gem=(who,rules,input,schema,{temperature=0,ms=14000,key}={})=>team.ask(who
 const memory={
   today, words:()=>[...rows,...queue], find, attempts:()=>tries,
   stateOf:r=>({mastered:'mastered','getting there':'getting there',new:'new'})[state(r)]||'hard', infoOf:info,
+  countMistakes:o=>{const c=countMistakes(o);return{...c,sentences_fixed:o.exercise==='Fix the sentence'||!o.exercise?fixedWell(o.days):undefined,kinds:c.kinds.slice(0,8).map(k=>({...k,rules:k.rules.slice(0,4)}))}},
   writingRules:()=>book.profile?.writing_mistakes||[],
   exercisesOf:r=>exs(r).filter(e=>!seenAny(e.id)&&e.k!=='q').map(e=>({level:e.l,question:e.k==='v'?e.s.replace(VERB,'[$1]'):e.k==='c'?`${e.s.replace('{}','____')} (${mix([e.a,...e.no.map(x=>x[0])]).join(' / ')})`:`${e.from?e.from+' > ':''}${e.s.replace(GAP,'____')}`,answer:fullOf(e)||e.a})),
   topics:()=>[...new Set([...rows,...queue].map(r=>r.topic).filter(Boolean))],
@@ -20,7 +21,7 @@ const memory={
 };
 const team=new Agent.Team({client:gemini,memory,book:()=>book,kinds:KINDS});
 async function loadAgents(get){ // after the bank, in the background
-  const [text,contract,config,profile,morning,shelf,push1,log]=await Promise.all([get('agent/coach.md'),get('agent/contract.json','json'),get('agent/config.json','json'),get('learner.json','json'),get('coach.json','json'),get('shelves.json','json'),get('push.json','json'),get('attempts.jsonl')]);
+  const [text,contract,config,profile,morning,shelf,push1,log]=await Promise.all([get('agent/coach.md'),get('agent/contract.json','json'),get('agent/config.json','json'),get('learner.json','json'),get('coach.json','json'),get('shelves.json','json'),get('push.json','json'),get('attempts.jsonl')]);if(contract&&!contract.correction)console.warn('contract.json is old');
   book={text:text||'',contract,config,profile};plan=morning;shelves=shelf||[];pushInfo=push1;tries=lines(log||'');for(const d of later)attemptsOf(d);
   if(config?.models)gemini.models=[...new Set(Object.values(config.models).flat())];
 }
