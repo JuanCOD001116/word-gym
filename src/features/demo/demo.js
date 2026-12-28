@@ -6,6 +6,7 @@ import pronunciations from '../../demo/data/pronunciations.json';
 import readings from '../../demo/data/readings.json';
 import shelves from '../../demo/data/shelves.json';
 import soundsLab from '../../demo/data/sounds-lab.json';
+import story from '../../demo/data/story.json';
 import words from '../../demo/data/words.json';
 import { SAMPLE_CONTRACT } from '../../demo/samples.js';
 import { addDays, today } from '../../lib/dates.js';
@@ -90,6 +91,21 @@ const sampleDayPlan = () => ({
   pick: { activity: 'lab', topic: '', why: 'It has three exercises about exactly that.' },
 });
 
+/** The last four days counted, so there is a streak and some chapters are open. */
+function sampleDays() {
+  const names = {
+    4: ["Today's round", 'Story 1'],
+    3: ['Ten questions', 'Story 2', 'Box f4'],
+    2: ['Hard ones'],
+    1: ["Today's round"],
+  };
+  const days = Object.entries(names).map(([ago, done]) => [addDays(today(), -ago), new Set(done)]);
+  return {
+    doneByDay: Object.fromEntries(days),
+    workByDay: Object.fromEntries(days.map(([day]) => [day, { answers: 12, minutes: 16, kilos: 100 }])),
+  };
+}
+
 export function loadDemo() {
   Object.assign(state, {
     isDemo: true,
@@ -101,8 +117,12 @@ export function loadDemo() {
     sessions: sampleSessions(),
     writings: sampleWritings(),
     attempts: [],
-    workByDay: {},
-    doneByDay: {},
+    ...sampleDays(),
+    story: {
+      index: { ...structuredClone(story.index), from: addDays(today(), -30) },
+      finds: story.finds,
+      parts: { 1: story.part },
+    },
     recentRounds: [],
     pausedRounds: { at: 0, list: [] },
     pendingAnswers: [],

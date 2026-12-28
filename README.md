@@ -15,6 +15,7 @@ A web app to learn English for the IELTS: spaced repetition, listening, speaking
 - **The code decides, the AI explains.** What to practise next comes from [a small statistical model](src/agent/mastery.js), with tests. No number on the screen is written by a language model.
 - **Agents with limits.** Before asking Gemini, [the code explains what it can](src/agent/known.js). Each agent has one job, a daily limit and a fallback model, and a second reader checks what the first one writes.
 - **Works on several devices without a database.** Each round is a new file in an inbox, so two devices never write the same file.
+- **Rewards that follow learning.** Three missions, a mystery in 40 chapters, and locks made with the student's own mistakes. [Why it is like this, and its limits](docs/decisions/0006-rewards-that-follow-learning.md).
 - **It works without a connection.** The page and the last copy of the memory stay on the device. What the student does offline waits there and is sent later.
 - **The key is protected by the browser.** [A strict content policy](docs/decisions/0005-the-key-in-the-browser.md) runs only this program, and lets it talk only to GitHub and Gemini. The tests try to break it.
 - **Accessible.** Every main screen passes the automatic checks of [axe](https://github.com/dequelabs/axe-core) for WCAG 2.2 AA, in both colours.

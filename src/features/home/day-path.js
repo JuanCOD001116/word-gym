@@ -2,6 +2,7 @@
 import * as Agent from '../../agent/index.js';
 import { AREAS_UI, DEALT_QUESTIONS, partName, reasonText, TALK_KIND, weakestPart } from '../../core/areas.js';
 import { isStructure } from '../../core/word-state.js';
+import { withMissions } from './missions.js';
 import { today, weekday } from '../../lib/dates.js';
 import { html } from '../../lib/html.js';
 import { localStore } from '../../lib/local-store.js';
@@ -105,6 +106,7 @@ const stepOf = ({ area, go, t: title, s: details, m: time }, times) => ({
   i: AREAS_UI[area][1],
   done: isAreaDone(area, times),
   minutes: time,
+  isWeakest: true,
 });
 
 /** How many skills to measure in one day: a bit each day, so it is never a whole exam. */
@@ -187,7 +189,7 @@ function fixedSteps(map, minutes) {
   return steps;
 }
 
-/** The path: the steps of every day, and the rest of the time dealt by what he needs most. */
+/** The path: the three missions, the steps of every day, and the rest of the time dealt by what he needs most. */
 export function dayPath() {
   const minutes = minutesOfDay();
   const map = weakMap(true);
@@ -205,7 +207,7 @@ export function dayPath() {
     times[activity.area] = before + 1;
     steps.push(stepOf(activity, before));
   }
-  return steps;
+  return withMissions(steps);
 }
 
 const tenSummary = (map) =>

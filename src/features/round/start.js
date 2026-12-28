@@ -1,6 +1,7 @@
 // Every button that starts something arrives here, with the name of what it starts.
 import { freshRound } from './fresh-round.js';
 import { planRound, stepsOf } from './rounds.js';
+import { openStory } from '../story/story.js';
 import { $, app, element } from '../../lib/dom.js';
 import { pickOne } from '../../lib/random.js';
 import { serializeSteps } from '../../store/activity.js';
@@ -9,6 +10,7 @@ import { nextListening } from '../../store/weak-points.js';
 import {
   beginRound,
   goHome,
+  openBox,
   openCoach,
   openDesk,
   openLessons,
@@ -104,6 +106,8 @@ export async function startActivity(mode, topic, push = 0) {
     scrollTo(0, 0);
     return goHome(null, '', mode);
   }
+  if (mode === 'story') return openStory();
+  if (mode === 'box') return openBox();
   if (mode === 'learn') return openLessons(state.savedWords, 'words');
   if (mode === 'numbers') return openNumbers();
   if (mode === 'hear') return startListening();

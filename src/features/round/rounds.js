@@ -7,7 +7,7 @@ import { capitalize, slug } from '../../lib/text.js';
 import { canSpeak } from '../../services/speech.js';
 import { isOnHold } from '../../store/answers.js';
 import { exercisesOf } from '../../store/bank.js';
-import { byUrgency, dueWords, newWords, sentenceTasks } from '../../store/selection.js';
+import { byUrgency, dueWords, failedBefore, newWords, sentenceTasks } from '../../store/selection.js';
 import { state } from '../../store/state.js';
 
 const wordsHeHasMet = () => state.words.filter((word) => word.history.length && !isOnHold(word));
@@ -33,6 +33,9 @@ const ROUNDS = {
     title: 'Hard ones',
     list: byUrgency(wordsHeHasMet().filter((word) => ['not clear', 'struggling'].includes(stateOf(word)))).slice(0, 12),
   }),
+
+  /** Without help on the way: he has already met them, and they won. */
+  revenge: () => ({ title: 'Revenge', list: byUrgency(failedBefore()).slice(0, 5) }),
 
   listen: () => ({
     title: 'Listen and write',

@@ -16,7 +16,19 @@ async function problems(page) {
   );
 }
 
-const TABS = ['today', 'practise', 'exam', 'full', 'weekly', 'words', 'progress', 'plan', 'mistakes', 'session'];
+const TABS = [
+  'today',
+  'practise',
+  'exam',
+  'full',
+  'weekly',
+  'words',
+  'progress',
+  'plan',
+  'mistakes',
+  'session',
+  'story',
+];
 const SKILLS = ['ielts', 'listening', 'speaking', 'writing', 'sounds'];
 
 for (const tone of ['green', 'blue']) {
@@ -44,6 +56,10 @@ const ACTIVITIES = {
   speaking: (page) => look(page, "startActivity('talk-p2')"),
   coach: (page) => look(page, 'openCoach()'),
   'an exercise': (page) => openExercise(page, 'scarce', 'recall'),
+  'a chapter of the story': (page) =>
+    look(page, "((state.workByDay[today()]={answers:12,minutes:20,kilos:0}),startActivity('story'),0)"),
+  'a lock': (page) => look(page, '(openLock(partInfo(1)),0)'),
+  'a box': (page) => look(page, "(openBox(state.story.finds[0],'Chest'),0)"),
   'the card of a word': (page) => look(page, "(openWordCard(findWord('scarce')),0)"),
 };
 

@@ -1,6 +1,7 @@
 // The screen at the end of a round: the marks and every mistake with its explanation.
 import { GEAR } from '../../core/leveling.js';
 import { isGrammar, spokenForm } from '../../core/word-state.js';
+import { overcomeCard } from '../story/then-and-now.js';
 import { whenText } from '../../lib/dates.js';
 import { html } from '../../lib/html.js';
 import { escapeHtml } from '../../lib/text.js';
@@ -112,7 +113,7 @@ const rightBox = (good) =>
     : '';
 
 export function reviewView(round) {
-  const { good, waiting, decided, isTest, kilosWon, bestRow, streakDays, isDayDone, next } = round;
+  const { good, waiting, decided, isTest, kilosWon, bestRow, streakDays, isDayDone, next, left } = round;
   return html`<div class="end">
       <h2>${title(round)}</h2>
       <div class="nums">
@@ -127,11 +128,12 @@ export function reviewView(round) {
       isTest
         ? '<p class="soft">This was a test: no hints and no corrections until now. Read each mistake below.</p>'
         : ''
-    }${streak(streakDays)}${waitingBox(waiting)}${mistakesBox(round)}${rightBox(good)}
+    }${streak(streakDays)}${overcomeCard(good.map((answer) => answer.of || answer.item))}${waitingBox(waiting)}${mistakesBox(round)}${rightBox(good)}
     <div id="cb"></div>
     <h2>One more step</h2>
     <p>Say one of these words out loud in a sentence about your day. That is how it becomes yours.</p>
     ${isDayDone ? '<p class="soft">Your day is complete. Stopping here is fine too.</p>' : ''}
+    ${left ? html`<p class="soft">${left}</p>` : ''}
     <button id="again" class="go" style="margin-top:16px">${next ? `Next: ${next.t}` : 'One more round'}</button>
     <button id="hm" style="width:100%;text-align:center;margin-top:10px">Back to today</button>`;
 }

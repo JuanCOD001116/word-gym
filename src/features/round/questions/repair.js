@@ -99,7 +99,7 @@ export function askRepair(step) {
   const broken = brokenText(step, sentence);
   const start = broken.replaceAll(VERB_START, '').replaceAll(VERB_END, '');
   const todo = thingsToRepair(step, sentence);
-  const canHint = !state.activity.exam && (step.kind === 'verbs' || !!step.typo);
+  const canHint = !state.activity.exam && !state.activity.locks && (step.kind === 'verbs' || !!step.typo);
   let helped = false;
 
   app.innerHTML = html`${repeatNote(step)}${heading(step, 'Repair the sentence')}

@@ -7,6 +7,7 @@ import { gemini } from './gemini.js';
 import { githubFile } from './github.js';
 import { forgetOldRounds } from './offline-copy.js';
 import { INBOX, PAUSED_FILE } from './outbox.js';
+import { loadStory } from './story.js';
 import { addAttempts, addRoundToBank, addSavedSession, addWritings, applyRound } from '../store/apply-round.js';
 import { addToBank } from '../store/bank.js';
 import { state } from '../store/state.js';
@@ -186,6 +187,6 @@ async function loadCoach() {
 }
 
 async function loadMaterial() {
-  await Promise.all([loadBank(), loadExamMaterial(), loadCoach()]);
+  await Promise.all([loadBank(), loadExamMaterial(), loadCoach(), loadStory()]);
   whenLoaded();
 }

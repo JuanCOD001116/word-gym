@@ -9,3 +9,4 @@ One page for each choice that shapes the project: what the problem was, what was
 | 3   | [Small agents with limits, and the code goes first](0003-agents-with-limits.md)                  |
 | 4   | [Layers of plain modules, without a framework](0004-layers-without-a-framework.md)               |
 | 5   | [The key stays in the browser, so the browser has to protect it](0005-the-key-in-the-browser.md) |
+| 6   | [Rewards that follow learning, not time in the app](0006-rewards-that-follow-learning.md)        |

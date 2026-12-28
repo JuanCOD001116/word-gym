@@ -2,6 +2,8 @@
 import { kilosFor } from '../../core/leveling.js';
 import { coachBox } from '../coach/diagnosis.js';
 import { dayPath } from '../home/day-path.js';
+import { missionsLeft, nextReward } from '../home/rewards.js';
+import { finishLock } from '../story/lock.js';
 import { packRound } from './pack.js';
 import { reviewView } from './review.js';
 import { connectSecondLook } from './second-look.js';
@@ -42,7 +44,8 @@ function whatComesNext(title) {
   const step = nextInFlow();
   if (step) return step;
   if (title === 'Sunday language') return { m: 'weekly', t: 'back to the Sunday exam' };
-  return dayPath().find((option) => !option.done && option.m);
+  const steps = dayPath();
+  return nextReward(steps) || steps.find((option) => !option.done && option.m);
 }
 
 /** The same mistakes again, now. They do not change his progress: he has just seen the answers. */
@@ -98,6 +101,7 @@ export async function finishRound() {
   const decided = answers.length - waiting.length;
   const fresh = saveNewAnswers(activity, minutes);
   finishFlowStep(`${good.length} of ${decided} right`);
+  if (activity.locks) return finishLock(activity.locks);
   const streakDays = state.isDemo ? 0 : newStreakDays();
   const round = {
     answers,
@@ -113,6 +117,7 @@ export async function finishRound() {
     streakDays,
     isDayDone: !!streakDays || dayPath().every((step) => step.done),
     next: whatComesNext(activity.title),
+    left: missionsLeft(dayPath()),
   };
 
   state.plates = answers.map((answer) => answer.result);

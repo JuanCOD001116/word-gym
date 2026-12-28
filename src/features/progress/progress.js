@@ -1,6 +1,8 @@
 // The tab Progress: level, streak, what to train next, skills and words.
 import { DAILY_ANSWERS, DAILY_MINUTES, formatKilos, GEAR, kilosForLevel } from '../../core/leveling.js';
+import { DAYS_FOR_A_REST, MOST_RESTS } from '../../core/rest-days.js';
 import { weakestList } from '../practise/weakest.js';
+import { thenAndNow } from '../story/then-and-now.js';
 import { goalView, skillsView } from './skills-graph.js';
 import { addDays, today } from '../../lib/dates.js';
 import { html } from '../../lib/html.js';
@@ -9,6 +11,14 @@ import { state } from '../../store/state.js';
 import { dayCounts } from '../../store/streak.js';
 import { icon } from '../../ui/icons.js';
 import { kilo, scene } from '../../ui/kilo.js';
+
+/** The days that do not break the streak. He wins them, so losing a day is not losing everything. */
+function restText({ rests, towards }) {
+  const saved = rests ? `${rests} rest ${rests === 1 ? 'day' : 'days'} saved. If you miss a day, it covers you.` : '';
+  if (rests === MOST_RESTS) return `${saved} That is the most that you can save.`;
+  const left = DAYS_FOR_A_REST - towards;
+  return `${saved} ${left} more ${left === 1 ? 'day' : 'days'} of study and you win ${rests ? 'another' : 'a'} rest day.`;
+}
 
 export function progressTab({ mastered, improving, weak, streak, kilos, level }) {
   const days = new Set([
@@ -47,12 +57,13 @@ export function progressTab({ mastered, improving, weak, streak, kilos, level })
         const ok = dayCounts(day);
         return html`<span
           >${new Date(`${day}T12:00:00`).toLocaleDateString('en-GB', { weekday: 'narrow' })}<i
-            class="${ok ? 'on' : days.has(day) ? 'half' : ''} ${i === 6 ? 't' : ''}"
+            class="${ok ? 'on' : streak.covered.includes(day) ? 'rest' : days.has(day) ? 'half' : ''} ${i === 6 ? 't' : ''}"
             >${ok ? '✓' : ''}</i
           ></span
         >`;
       }).join('')}
     </div>
+    <p class="soft small rests">${icon('rest')}<span>${restText(streak)}</span></p>
     ${goalView()}
     <h2>What to train next</h2>
     <p class="soft small">The most urgent is first.</p>
@@ -65,6 +76,7 @@ export function progressTab({ mastered, improving, weak, streak, kilos, level })
         ><small>${mistakes ? `${mistakes} in the last 7 days. See each kind` : 'None in the last 7 days'}</small></span
       >
     </button>
+    ${thenAndNow()}
     <h2>Your words</h2>
     <div class="nums">
       <div><b>${mastered}</b>mastered</div>

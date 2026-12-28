@@ -15,6 +15,7 @@ export const retry = ({ step, word, isSentence }, more) => ({
   kinds: isSentence && step.kind === 'verbs' ? ['verbs', 'fix'] : RETRY_KINDS[step.kind],
   not: step.x,
   again: true,
+  ...(step.lock && { lock: step.lock }),
   ...more,
 });
 
@@ -194,7 +195,14 @@ function adjustDifficulty({ step, result, isOtherValid }) {
   if (['fix', 'verbs'].includes(step.kind)) adjustRepairLevel(isRight);
 }
 
+/** In a lock of the story, a mistake opens when he gets it right without help, also in another try. */
+function openLock({ step, isPerfect }) {
+  const { locks } = state.activity;
+  if (locks && step.lock && isPerfect && !locks.open.includes(step.lock)) locks.open.push(step.lock);
+}
+
 export function recordAnswer(outcome) {
+  openLock(outcome);
   if (outcome.isWaiting) recordWaiting(outcome);
   else if (outcome.step.waits) recordAfterWaiting(outcome);
   else if (outcome.isOtherValid) recordOtherValid(outcome);

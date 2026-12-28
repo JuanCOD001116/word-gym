@@ -40,6 +40,7 @@ export const state = {
   audioIndex: {},
   prompts: { part1: [], cards: [], explain: [], task1: [], task2: [] },
   soundsLab: { pairs: [], endings: [], stress: [], links: [], aloud: [] },
+  story: { index: null, finds: [], parts: {} }, // see services/story.js
   exerciseRules: '',
   teacherRules: {},
   seenExercises: {},

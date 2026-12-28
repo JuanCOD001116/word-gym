@@ -8,7 +8,7 @@ export const serializeSteps = (steps) =>
 export const countedAnswers = () => state.activity.answers.filter((answer) => !answer.bonus);
 
 export const snapshot = () => {
-  const { id, mode, title, exam, push, plan, i, answers, sent, total, flow } = state.activity;
+  const { id, mode, title, exam, push, plan, i, answers, sent, total, flow, locks } = state.activity;
   return {
     flow,
     id,
@@ -21,6 +21,7 @@ export const snapshot = () => {
     answers,
     sent,
     total,
+    ...(locks && { locks }),
     steps: serializeSteps(state.activity.steps),
     date: today(),
   };

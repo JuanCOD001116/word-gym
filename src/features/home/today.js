@@ -2,6 +2,7 @@
 import { DAILY_ANSWERS, DAILY_MINUTES } from '../../core/leveling.js';
 import { STATE_LABELS, stateOf } from '../../core/word-state.js';
 import { dayOptionsView, dayPath } from './day-path.js';
+import { pathView } from './path-view.js';
 import { planCard } from '../plan/plan.js';
 import { reminderCard } from '../reminders/reminders.js';
 import { addDays, hourInColombia, today, weekday } from '../../lib/dates.js';
@@ -108,7 +109,6 @@ function greeting({ days, isDoneToday, answers, minutes }, steps) {
 
 export function todayTab({ streak }) {
   const steps = dayPath();
-  const now = steps.findIndex((step) => !step.done);
   const [mood, big, small] = greeting(streak, steps);
   const part = streak.isDoneToday
     ? 100
@@ -135,25 +135,8 @@ export function todayTab({ streak }) {
           </section>`
         : ''
     }${reminderCard()}
-    <h2>Your path today</h2>
-    ${dayOptionsView()}
-    <ol class="path">
-      ${steps
-        .map(
-          (step, i) =>
-            html`<li class="${step.done ? 'done' : i === now ? 'now' : ''}">
-              <span class="dot">${icon(step.done ? 'check' : step.i)}</span
-              ><button data-m="${step.m}">
-                <b>${escapeHtml(step.t)}</b
-                ><small>${step.done ? 'Done. You can repeat it.' : escapeHtml(step.s)}</small>
-              </button>
-            </li>`,
-        )
-        .join('')}
-    </ol>
-    <p class="soft small">
-      It starts with what you need most. <button class="link" data-go="progress">See why</button>
-    </p>
+    <h2>Your three missions</h2>
+    ${dayOptionsView()}${pathView(steps)}
     ${todayWords()}${
       state.isDemo
         ? ''

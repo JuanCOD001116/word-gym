@@ -5,6 +5,9 @@ import { connectedTest as test, expect, inbox, look } from '../support/app.mjs';
 const plan = (page) => page.evaluate(() => window.T('JSON.parse(JSON.stringify(examPlan()))'));
 const taskOf = async (page, name) => (await plan(page)).tasks.find((task) => task.name === name);
 
+/** Of every step, also of the surprise that is still hidden. */
+const namesOfPath = (page) => look(page, 'dayPath().map((step) => step.t)');
+
 test('the first screen says which week it is, and opens the plan', async ({ page }) => {
   await expect(page.locator('.days')).toContainText('Week 1 of');
   await page.click('.days');
@@ -64,10 +67,10 @@ test('what nobody has measured goes into the path, a bit each day', async ({ pag
     expect(await measures(), `${minutes} minutes`).toBe(count);
   }
   await page.click('[data-day="60"]');
-  const names = await page.locator('.path b').allTextContents();
+  const names = await namesOfPath(page);
   await look(
     page,
     "(applyRound({date:today(),round:'IELTS glass',minutes:9,answers:[],exam:{skill:'reading',right:6,total:10}}),goHome(null,'','today'))",
   );
-  expect(await page.locator('.path b').allTextContents()).toEqual(names);
+  expect(await namesOfPath(page)).toEqual(names);
 });

@@ -315,6 +315,14 @@ export const unreadDecisions = () => {
   return state.decidedAnswers.filter((answer) => !seen.includes(answer.id) && addDays(answer.decided, 7) >= today());
 };
 
+/** What he has failed twice or more on other days and does not dominate yet. The answers of today do not change it. */
+export const failedBefore = () =>
+  state.words.filter((word) => {
+    const before = word.history.filter((entry) => entry[0] < today());
+    const wrong = before.filter((entry) => entry[1] === 'wrong').length;
+    return wrong > 1 && word.type !== 'concept' && !isOnHold(word) && before.at(-1)[1] !== 'right';
+  });
+
 export const hardWords = (count) =>
   shuffle(
     byUrgency(

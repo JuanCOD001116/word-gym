@@ -1,0 +1,269 @@
+/* the story, the lock and the box */
+.path .gift .dot {
+  background: var(--gold);
+  color: #1c1503;
+}
+.path .gift > button {
+  border-color: var(--gold);
+}
+.path .shut > button {
+  background: none;
+  border-style: dashed;
+}
+/* the drawings say their own lines */
+.isle,
+.chest {
+  stroke: none;
+}
+.isle {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 18px;
+  overflow: hidden;
+}
+.beam {
+  animation: turn 9s ease-in-out infinite alternate;
+}
+@keyframes turn {
+  from {
+    transform: rotate(-14deg);
+  }
+  to {
+    transform: rotate(16deg);
+  }
+}
+.tale > h2 {
+  font-size: 25px;
+  line-height: 1.2;
+  margin: 26px 0 12px;
+}
+.tale .kind + h2 {
+  margin-top: 4px;
+}
+.tale .kind {
+  margin: 16px 0 0;
+}
+#tale {
+  font-size: 18px;
+  line-height: 1.75;
+  margin-top: 18px;
+  transition: filter 0.2s;
+}
+#tale p {
+  margin: 0 0 1.1em;
+}
+#tale em {
+  color: var(--blue);
+  font-style: normal;
+}
+#tale.blur {
+  filter: blur(9px);
+  user-select: none;
+  pointer-events: none;
+}
+.his {
+  display: inline;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-bottom: 2px solid var(--green);
+  border-radius: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+}
+.sq {
+  border-top: 1px solid var(--line);
+  margin-top: 26px;
+  padding-top: 8px;
+  scroll-margin-top: 74px;
+}
+.sq h2 {
+  font-size: 19px;
+}
+.sq .kind {
+  margin-bottom: 0;
+}
+.tale-end {
+  border-top: 1px solid var(--line);
+  margin-top: 26px;
+  scroll-margin-top: 74px;
+}
+.teaser {
+  font-size: 22px;
+  line-height: 1.4;
+  font-weight: 600;
+  color: var(--gold);
+  margin: 26px 0;
+}
+.bolts,
+.chapters,
+.versus-list {
+  list-style: none;
+  margin: 14px 0;
+  padding: 0;
+}
+.bolts li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  border-radius: 12px;
+  background: var(--card);
+}
+.bolts svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  color: var(--bad);
+}
+.bolts .open svg {
+  color: var(--green);
+}
+.bolts .open span {
+  color: var(--soft);
+}
+.chest {
+  width: 170px;
+  height: auto;
+}
+.closed {
+  display: block;
+  margin: 0 auto;
+  background: none;
+  border: 0;
+  padding: 10px;
+  animation: knock 2.4s ease-in-out infinite;
+}
+@keyframes knock {
+  0%,
+  72%,
+  100% {
+    transform: none;
+  }
+  78%,
+  90% {
+    transform: rotate(-4deg);
+  }
+  84%,
+  96% {
+    transform: rotate(4deg);
+  }
+}
+.chest .lid {
+  transform-origin: 60px 48px;
+  transition: transform 0.35s;
+}
+.chest.open .lid {
+  transform: translateY(-20px) rotate(-9deg);
+}
+.find {
+  border-radius: 20px;
+  border: 2px solid var(--line);
+  background: var(--card);
+  padding: 16px 18px;
+}
+.find h2 {
+  margin: 4px 0 8px;
+}
+.find .kind {
+  margin: 0;
+}
+.find.r2 {
+  border-color: var(--blue);
+}
+.find.r3 {
+  border-color: var(--gold);
+}
+.finds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.finds button {
+  min-height: 44px;
+  padding: 8px 14px;
+  font-size: 15px;
+}
+.finds .r2 {
+  border-color: var(--blue);
+}
+.finds .r3 {
+  border-color: var(--gold);
+}
+.parts {
+  margin-top: 14px;
+}
+.chapters li {
+  margin-bottom: 8px;
+}
+.chapters button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.chapters svg,
+.trophy svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+}
+.chapters .shut {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  color: var(--soft);
+}
+.trophy {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--soft);
+}
+.trophy.got {
+  color: var(--gold);
+  font-weight: 600;
+}
+.versus {
+  border-radius: 18px;
+  background: var(--mid-bg);
+  padding: 4px 18px;
+  margin-top: 14px;
+}
+.versus-list li {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  border-radius: 14px;
+  background: var(--card);
+}
+.versus-list span:last-child {
+  color: var(--green);
+}
+.rests {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.rests svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--blue);
+}
+.week .rest {
+  border-color: var(--blue);
+}
+@media (prefers-reduced-motion: reduce) {
+  .beam,
+  .closed {
+    display: block;
+    margin: 0 auto;
+    animation: none;
+  }
+}

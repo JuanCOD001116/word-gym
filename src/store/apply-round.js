@@ -116,6 +116,7 @@ function applySessions(round) {
   if (answers.length) {
     sessions.push({ date, skill: 'vocabulary', correct: countRight(answers), total: answers.length, topic });
   }
+  if (round.reward && !sessions.length) sessions.push({ date, skill: '', topic }); // a chapter or a box
   // how each part of a skill went: with the first line, so nothing is counted twice
   if (skills && !sessions.length) sessions.push({ date, skill: '', topic });
   if (skills) sessions[0].skills = skills;
@@ -130,8 +131,8 @@ export function applyRound(round) {
   applySessions(round);
   for (const answer of round.answers || []) applyAnswer(answer, round.date);
   addWork(round);
-  const { answers, sentences, pending, exam, explain, chat } = round;
-  const countsAsDone = answers?.length || sentences || pending?.length || exam || explain?.length || chat;
+  const { answers, sentences, pending, exam, explain, chat, reward } = round;
+  const countsAsDone = answers?.length || sentences || pending?.length || exam || explain?.length || chat || reward;
   if (round.round && countsAsDone) markDone(round.date, round.round);
 }
 
@@ -172,13 +173,13 @@ function addToDay(date, { answers, minutes = 0, kilos }) {
 }
 
 function addWork(round) {
-  const { date, answers = [], pending = [], sentences, explain, chat, minutes = 0 } = round;
+  const { date, answers = [], pending = [], sentences, explain, chat, reward, minutes = 0 } = round;
   const exams = examsOf(round);
   const sum = (field) => exams.reduce((total, exam) => total + (exam[field] || 0), 0);
   const asked = answers.length + pending.length + (sentences?.total || 0) + sum('total');
-  if (!asked && !exams.length && !explain && !chat) return;
+  if (!asked && !exams.length && !explain && !chat && !reward) return;
   const right = countRight(answers) + (sentences?.right || 0) + sum('right');
-  const countsMinutes = exams.some((exam) => !exam.total) || chat || (explain && !asked);
+  const countsMinutes = exams.some((exam) => !exam.total) || chat || reward || (explain && !asked);
   const kilos = kilosFor(right, asked - right) + (countsMinutes ? minutes * KILOS_A_MINUTE : 0);
   addToDay(date, { answers: asked, minutes, kilos });
 }

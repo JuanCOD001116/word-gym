@@ -1,6 +1,7 @@
 // The days in a row, the kilos and the level.
 import { DAILY_ANSWERS, DAILY_MINUTES, kilosForLevel } from '../core/leveling.js';
-import { addDays, today } from '../lib/dates.js';
+import { runOfDays } from '../core/rest-days.js';
+import { today } from '../lib/dates.js';
 import { localStore } from '../lib/local-store.js';
 import { state } from './state.js';
 
@@ -10,17 +11,12 @@ export function dayCounts(date) {
   return !!day && (day.answers >= DAILY_ANSWERS || day.minutes >= DAILY_MINUTES);
 }
 
-/** The days in a row, and what he has done today. The day of today is never a reason to lose it. */
+const firstDay = () => Object.keys(state.workByDay).filter(dayCounts).sort().at(0) || today();
+
+/** The days in a row with his rest days, and what he has done today. The day of today is never a reason to lose it. */
 export function streak() {
-  let days = 0;
-  let day = today();
-  if (!dayCounts(day)) day = addDays(day, -1);
-  while (dayCounts(day)) {
-    days++;
-    day = addDays(day, -1);
-  }
   const { answers = 0, minutes = 0 } = state.workByDay[today()] || {};
-  return { days, isDoneToday: dayCounts(today()), answers, minutes };
+  return { ...runOfDays(dayCounts, firstDay(), today()), isDoneToday: dayCounts(today()), answers, minutes };
 }
 
 export const newStreakDays = () => {

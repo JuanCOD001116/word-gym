@@ -1,5 +1,6 @@
 // An invented vault for the tests: words, material, prompts and rules. Nothing here is about a real person.
 import { createECDH } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 
 const PUSH_KEY = (() => {
   const k = createECDH('prime256v1');
@@ -230,6 +231,14 @@ const SHELVES = [
   shelf('phrasal', 'Phrasal verbs', 'C1 notebook', ['phrasal verbs']),
   shelf('green', 'The environment', 'B2 notebook', ['environment']),
 ];
+/** The first part of the story, as in the demo, and a second one with only one chapter. */
+const STORY = JSON.parse(readFileSync(new URL('../../src/demo/data/story.json', import.meta.url)));
+const LAST = { ...STORY.part[0], n: 6, title: 'The notebook' };
+const STORY_INDEX = {
+  ...STORY.index,
+  from: day(0),
+  parts: [...STORY.index.parts, { ...STORY.index.parts[0], part: 2, title: 'Two', chapters: [LAST] }],
+};
 const jsonl = (l) => `${l.map((x) => JSON.stringify(x)).join('\n')}\n`;
 /** The files of the vault as they are before each test: { path: text } */
 export const newVault = () => ({
@@ -295,6 +304,10 @@ export const newVault = () => ({
       errors: [{ rule: 'spelling: x', kind: 'spelling', wrong: 'old', right: 'x' }],
     },
   ]),
+  '00-System/story/index.json': JSON.stringify(STORY_INDEX),
+  '00-System/story/finds.json': JSON.stringify(STORY.finds),
+  '00-System/story/part-1.json': JSON.stringify(STORY.part),
+  '00-System/story/part-2.json': JSON.stringify([LAST]),
   '00-System/push.json': JSON.stringify({ key: PUSH_KEY, devices: [], sent: {} }),
   '10-English-IELTS/Notes/phrasal.md':
     '# Mine\n\n## Nouns\n\nNOT THIS\n\n## Verbs\n\n| Verb | Means |\n| -- | -- |\n| **run out of** | [[x|to have no more]] |\n\n## After\n\nNOT THIS\n',

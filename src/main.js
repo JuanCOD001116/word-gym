@@ -21,6 +21,8 @@ import { offlineScreen } from './features/settings/connection.js';
 import { openSettings } from './features/settings/settings.js';
 import { openSoundsRound } from './features/sounds/sounds.js';
 import { openSpeaking } from './features/speaking/speaking.js';
+import { openBox } from './features/story/box.js';
+import { openChapter } from './features/story/chapter.js';
 import { openTenQuestions } from './features/ten-questions/ten-questions.js';
 import { openWordCard } from './features/words/word-card.js';
 import { openEssayPlan } from './features/writing/essay-plan.js';
@@ -136,6 +138,8 @@ registerScreens({
   openEssayPlan,
   openSessionStep,
   openFullPart,
+  openChapter,
+  openBox,
   reconnect,
 });
 Object.assign(abilities, {

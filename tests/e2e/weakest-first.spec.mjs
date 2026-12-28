@@ -1,6 +1,9 @@
 // What the weights decide: the ten questions, the day and the map.
 import { connectedTest as test, expect, inbox, look, saved } from '../support/app.mjs';
 
+/** Of every step, also of the surprise that is still hidden. */
+const namesOfPath = (page) => look(page, 'dayPath().map((step) => step.t)');
+
 test('ten questions: every kind can be answered, and the round says how each part went', async ({
   page,
   request,
@@ -36,12 +39,12 @@ test('the day changes with the time that he has, and it does not move while he t
   const few = await steps();
   await page.click('[data-day="120"]');
   expect(await steps()).toBeGreaterThan(few);
-  const names = await page.locator('.path b').allTextContents();
+  const names = await namesOfPath(page);
   await look(
     page,
     "applyRound({date:today(),round:'Listening one',minutes:4,answers:[],exam:{skill:'listening',right:1,total:3},skills:{listening:{'part 1':[1,3]}}}),goHome(null,'','today')",
   );
-  expect(await page.locator('.path b').allTextContents()).toEqual(names);
+  expect(await namesOfPath(page)).toEqual(names);
 });
 
 test('he sees what is weakest and why, and a whole session starts with it', async ({ page }) => {

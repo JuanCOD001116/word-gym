@@ -12,6 +12,7 @@ test('nothing is wider than a phone', async ({ page }) => {
     'words',
     'progress',
     'plan',
+    'story',
     'listening',
     'speaking',
     'writing',

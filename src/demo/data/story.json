@@ -1,0 +1,290 @@
+{
+  "index": {
+    "title": "The Night Archive",
+    "from": "2026-12-28",
+    "parts": [
+      {
+        "part": 1,
+        "title": "Machine Four",
+        "trophy": "The key of the warm room",
+        "before": "The steel door behind machine four has no handle and no keyhole. It has a small microphone and five red lamps. When I touch it, a calm recorded voice says a sentence with a mistake, and then it waits. It wants the sentence again, but right. The strange part is that these are not anybody's mistakes. They are mine.",
+        "after": "The fifth lamp turns green and the door opens by itself, only a few centimetres. Behind it there is no treasure and no body. There is a chair, a desk lamp that is still warm, and a notebook with a name on the cover: Idris Bell.",
+        "chapters": [
+          {
+            "n": 1,
+            "title": "The only rule",
+            "teaser": "A machine without a cable cannot turn. This one did."
+          },
+          {
+            "n": 2,
+            "title": "Nine minutes past three",
+            "teaser": "The tape is sixty-four years old. So why did it wait for my answer?"
+          },
+          {
+            "n": 3,
+            "title": "What Callum said",
+            "teaser": "Eleven weeks. One ferry. And one passenger who was never counted."
+          },
+          {
+            "n": 4,
+            "title": "The accent",
+            "teaser": "She thought that she was alone when she recorded it. She was not."
+          },
+          {
+            "n": 5,
+            "title": "The red ferry",
+            "teaser": "It has no handle. It has a microphone, and it knows my mistakes."
+          }
+        ]
+      }
+    ]
+  },
+  "part": [
+    {
+      "n": 1,
+      "title": "The only rule",
+      "text": [
+        "I took the job because nobody else wanted it. “Night technician, Skerra Sound Archive,” the advert said. “Must be careful. Must not mind silence.” I was twenty-four, I had come from Medellín with one suitcase, and I had spent three months fixing headphones in Glasgow. Silence sounded like a holiday.",
+        "Skerra is an island in the far north of Scotland. The ferry goes there once a week, weather permitting, which means that sometimes it does not go at all. The archive is in an old signal station on the cliff, and it holds eleven thousand tapes: fishermen, storms, songs, people who died long before I was born. My task was to copy them before they fell apart.",
+        "Mrs Muir, the director, showed me around on my first evening. She was seventy-four, thin and straight, and she spoke as if every word cost money. Four tape machines stood against the wall of the studio. She pointed at the first three. “These are yours,” she said.",
+        "“And the fourth one?”",
+        "She did not look at it. “Machine four is out of order. You will not clean it, you will not repair it, and you will not switch it on. That is the only rule we have here, Miss Vidal. I hope you can bear it in mind.”",
+        "I promised. It was an easy promise. There was no tape in machine four, and its cable lay on the floor like a dead snake. It was not even plugged in.",
+        "At nine minutes past three that night, it started to turn."
+      ],
+      "q": [
+        {
+          "s": "Why did the promise seem easy to keep?",
+          "a": "The machine did not even have electricity",
+          "no": ["Nora never touched old machines", "Mrs Muir had locked the machine away"],
+          "why": "Its cable was on the floor and it was not plugged in, so there was nothing to switch on."
+        },
+        {
+          "s": "“Weather permitting” means that the ferry goes...",
+          "a": "only if the weather allows it",
+          "no": ["whatever the weather is like", "when the weather office gives permission"],
+          "why": "It is a short way to say “if the weather permits it”."
+        }
+      ],
+      "guess": {
+        "s": "Why did machine four start?",
+        "o": ["It has a battery inside", "Somebody controls it from another place", "Nora dreamt it"],
+        "a": 1
+      },
+      "teaser": "A machine without a cable cannot turn. This one did."
+    },
+    {
+      "n": 2,
+      "title": "Nine minutes past three",
+      "text": [
+        "My first thought was that I had fallen asleep. My second thought was that I should not be thinking so slowly.",
+        "The reels of machine four were turning. A tape that had not been there an hour before was moving from left to right, and a small green light shone on the front panel. The cable was still on the floor. I remember staring at it for what felt like a long time, because a cable on the floor made sense, and nothing else did.",
+        "Then a woman spoke. She was not in the room. Her voice came out of the loudspeaker, low and close, as if she did not want to wake somebody up.",
+        "“Lesson one,” she said. “Good evening. My name is not important. Yesterday I go to the harbour and I see the boats.”",
+        "She stopped. The tape kept turning. It was a very particular silence, the silence of a person who is waiting. When I was at school, our teacher used to leave silences like that, and one of us always ended up filling them.",
+        "“Yesterday I go to the harbour,” the woman repeated, more slowly, “and I see the boats.”",
+        "“Went,” I said aloud. “Yesterday I went.”",
+        "I felt ridiculous. I was correcting a tape. But the green light went off, came on again, and the woman continued with the next sentence, as though she had heard me.",
+        "It lasted nine minutes exactly. When the machine stopped, I finally did what I should have done at the beginning. I looked at the label on the reel. It was handwritten, in brown ink that had faded with the years. *Series 309. February 1962.*"
+      ],
+      "q": [
+        {
+          "s": "What was special about the woman's silence?",
+          "a": "It seemed to ask for an answer",
+          "no": ["It showed that the tape was broken", "It was longer than nine minutes"],
+          "why": "“The silence of a person who is waiting”: Nora feels that she has to fill it."
+        },
+        {
+          "s": "“One of us always ended up filling them” means that a student...",
+          "a": "filled them in the end, even without planning it",
+          "no": ["was the last one to speak", "refused to fill them"],
+          "why": "“To end up doing something”: to do it finally, often without wanting to."
+        }
+      ],
+      "guess": {
+        "s": "Who is the woman?",
+        "o": ["An actress from the radio", "A teacher of the island", "Somebody who was learning English in 1962"],
+        "a": 2
+      },
+      "teaser": "The tape is sixty-four years old. So why did it wait for my answer?"
+    },
+    {
+      "n": 3,
+      "title": "What Callum said",
+      "text": [
+        "I did not tell Mrs Muir. I had been on the island for less than two days, and “your broken machine talks to me” is not a sentence that makes a good impression.",
+        "Instead, I went down to the harbour in the morning, half asleep, and bought a coffee from the man who repairs the ferry. His name was Callum. He had a beard, a radio that only picked up weather reports, and the kind of face that hides nothing.",
+        "“So you're the new one,” he said. “How long are you staying?”",
+        "“A year. Why?”",
+        "“The last one said a year as well.” He wiped his hands on a cloth that was dirtier than they were. “Idris. Nice lad, quiet. He lasted eleven weeks.”",
+        "“Did he get fed up with the nights?”",
+        "Callum thought it over. Behind him, the sea was the colour of a knife. “That's what Mrs Muir says. She says he packed his things and took the ferry one Thursday, without so much as a goodbye.”",
+        "“And you don't believe her?”",
+        "“I'm not saying that she lies. I'm only telling you what I know, and I know one thing.” He lowered his voice, although there was nobody else in the harbour apart from a seagull. “There's one ferry a week, and I'm on it. I tie the ropes, I count the passengers and I close the gate. I've done it every Thursday for nine years.”",
+        "He gave me my change, coin by coin.",
+        "“Idris Bell never left this island,” he said. “Not on my boat.”"
+      ],
+      "q": [
+        {
+          "s": "Why is Callum so sure about Idris?",
+          "a": "He has been on every ferry",
+          "no": ["He helped him to pack", "Mrs Muir told him the truth"],
+          "why": "There is one ferry a week, and he counts the passengers of all of them."
+        },
+        {
+          "s": "“Without so much as a goodbye” tells us that Idris...",
+          "a": "did not even say goodbye",
+          "no": ["said goodbye too many times", "said goodbye only to her"],
+          "why": "“Without so much as” means “without even”."
+        }
+      ],
+      "guess": {
+        "s": "Where is Idris?",
+        "o": ["He left on another boat", "He is still on the island", "He never existed"],
+        "a": 1
+      },
+      "teaser": "Eleven weeks. One ferry. And one passenger who was never counted."
+    },
+    {
+      "n": 4,
+      "title": "The accent",
+      "text": [
+        "On my third night I was ready. At three o'clock I sat in front of machine four with a pencil, a notebook and my own recorder. Whatever this was, I was going to treat it as work.",
+        "At nine minutes past three the green light came on.",
+        "“Lesson two,” said the woman. “I am agree with you. The sea is more cold than the air. I have twenty-two years.”",
+        "I wrote down each sentence, and beside it the right one. I agree with you. The sea is colder than the air. And then my pencil stopped, because the third sentence had gone through me like cold water.",
+        "*I have twenty-two years.*",
+        "Nobody who learns English makes that mistake by chance. A German does not make it, nor does a Pole. You say it because, in your head, years are something that you have, not something that you are. *Tengo veintidós años.* I had said exactly the same thing to a police officer at Glasgow airport, three months before, and he had been kind enough not to laugh.",
+        "I listened to my recording again and again until it got light. Now that I knew what to look for, it was everywhere: the soft d in “cold”, the e that she put before “speak”. The woman on the tape spoke Spanish. She was far from home, on an island where nobody could pronounce her name, and she was practising in the dark so that nobody would hear her fail.",
+        "I knew that feeling so well that I forgot to be afraid.",
+        "Then I reached the last minute of the recording. I had not noticed it during the night. Under her voice, very faint, somebody else was breathing."
+      ],
+      "q": [
+        {
+          "s": "How did Nora know that the woman spoke Spanish?",
+          "a": "By the kind of mistakes that she made",
+          "no": ["Because she said a word in Spanish", "Because the label said it"],
+          "why": "“I have twenty-two years” is a direct translation of “Tengo veintidós años”."
+        },
+        {
+          "s": "“Whatever this was, I was going to treat it as work.” What does Nora do?",
+          "a": "She decides to be calm and practical",
+          "no": ["She asks for more money", "She refuses to continue"],
+          "why": "She takes notes and records it, like any other job."
+        }
+      ],
+      "guess": {
+        "s": "Whose breathing is it?",
+        "o": ["A machine that sounds like a person", "Nora's own breathing", "A person who was with her in 1962"],
+        "a": 2
+      },
+      "teaser": "She thought that she was alone when she recorded it. She was not."
+    },
+    {
+      "n": 5,
+      "title": "The red ferry",
+      "text": [
+        "By the end of the first week I had a theory, and I was rather proud of it. Somebody had connected machine four to a timer. The cable on the floor was only for show, and there had to be another one inside the wall. The tapes were old, the trick was new, and the one playing it was probably bored. It all made sense.",
+        "It made sense until Friday.",
+        "“Lesson five,” the woman said that night. “Today I am at the window. I see the harbour. There is a boat what goes every Thursday. It is red.”",
+        "A boat that goes, I wrote. Then I read my own note, and something cold walked slowly up my back.",
+        "I ran down to the harbour as soon as it was light. Callum was painting a door. “The ferry,” I said, still out of breath. “How long has it been red?”",
+        "“Good morning to you too.” He pointed with his brush. “Since October. It was blue until then. Before that it was white, and before that there wasn't a ferry at all. In my grandfather's day you went in a fishing boat or you stayed at home. Why?”",
+        "I could not answer him. I was counting. A label from 1962. Ink that had faded with the years. And a woman who had looked out of a window and had seen something that had existed for less than three months.",
+        "I went back up the hill, unlocked the studio, and did the one thing that I had promised not to do. I put both hands on machine four and pulled it away from the wall.",
+        "Behind it there was a steel door."
+      ],
+      "q": [
+        {
+          "s": "Why does the red boat destroy Nora's theory?",
+          "a": "Because the voice cannot be from 1962",
+          "no": ["Because there is no ferry on Thursdays", "Because Callum lied to her"],
+          "why": "The ferry has been red only since October, so the woman saw it a few weeks ago."
+        },
+        {
+          "s": "“The cable was only for show” means that it...",
+          "a": "was there to deceive people",
+          "no": ["was connected to a screen", "was for an exhibition"],
+          "why": "Something “only for show” has no real use: it is there so that people see it."
+        }
+      ],
+      "guess": {
+        "s": "What is behind the door?",
+        "o": ["More tapes", "A way down to the sea", "A place where somebody has been living"],
+        "a": 2
+      },
+      "teaser": "It has no handle. It has a microphone, and it knows my mistakes."
+    }
+  ],
+  "finds": [
+    {
+      "id": "f1",
+      "r": 1,
+      "text": "to have a sweet tooth",
+      "meaning": "to love sweet food",
+      "example": "My sister has a sweet tooth: she keeps chocolate in her desk."
+    },
+    {
+      "id": "f2",
+      "r": 1,
+      "text": "to call the shots",
+      "meaning": "to be the person who decides",
+      "example": "On this project, it is the client who calls the shots."
+    },
+    {
+      "id": "f4",
+      "r": 1,
+      "text": "to cut corners",
+      "meaning": "to do something badly in order to save time or money",
+      "example": "They cut corners when they built the bridge, and now it is closed."
+    },
+    {
+      "id": "f6",
+      "r": 1,
+      "text": "in the nick of time",
+      "meaning": "at the last possible moment",
+      "example": "The doctor arrived in the nick of time."
+    },
+    {
+      "id": "f12",
+      "r": 1,
+      "text": "to hit a nerve",
+      "meaning": "to say something that hurts or upsets somebody",
+      "example": "My joke about his cooking clearly hit a nerve."
+    },
+    {
+      "id": "f18",
+      "r": 1,
+      "text": "to be on thin ice",
+      "meaning": "to be in a risky situation",
+      "example": "After three late essays, he is on thin ice."
+    },
+    {
+      "id": "f41",
+      "r": 2,
+      "text": "to be none the wiser",
+      "meaning": "to understand no more than before, even after an explanation",
+      "example": "He explained it twice, and I was none the wiser."
+    },
+    {
+      "id": "f42",
+      "r": 2,
+      "text": "to err on the side of caution",
+      "meaning": "to choose the safer option when you are not sure",
+      "example": "Let's err on the side of caution and leave at six."
+    },
+    {
+      "id": "f45",
+      "r": 2,
+      "text": "to hang in the balance",
+      "meaning": "to be uncertain, with two possible results",
+      "example": "The future of the library hangs in the balance."
+    },
+    {
+      "id": "f57",
+      "r": 3,
+      "title": "The label of tape 309",
+      "page": "*Series 309. Skerra signal station. Operator: A. Muir (aged 10). Voice: my friend. Do not lend.* The last three words are written with so much force that you can feel them on the back of the paper."
+    }
+  ]
+}

@@ -21,6 +21,7 @@ import { reminderCardEvents } from '../reminders/reminders.js';
 import { resumeRound } from '../round/lifecycle.js';
 import { soundsTab } from '../sounds/sounds.js';
 import { speakingTab } from '../speaking/speaking.js';
+import { storyEvents, storyTab } from '../story/archive.js';
 import { wordEvents, wordsTab } from '../words/words.js';
 import { writingTab } from '../writing/writing.js';
 import { today } from '../../lib/dates.js';
@@ -74,10 +75,11 @@ const TABS = {
   progress: progressTab,
   mistakes: mistakesTab,
   plan: planTab,
+  story: storyTab,
 };
 
 /** The section that is lit when he is in a screen that is not one of the five. */
-const SECTION_OF = { weekly: 'exam', full: 'exam', mistakes: 'progress', plan: 'progress' };
+const SECTION_OF = { weekly: 'exam', full: 'exam', mistakes: 'progress', plan: 'progress', story: 'today' };
 
 const isSection = (tab) => SECTIONS.some(([name]) => name === tab);
 
@@ -196,6 +198,7 @@ function connectButtons() {
   connectBuilder(startSession);
   examEvents();
   mistakesEvents();
+  storyEvents();
   weakestEvents();
   reminderCardEvents();
   if (state.tab === 'words') wordEvents();
