@@ -27,7 +27,7 @@ import { openTenQuestions } from './features/ten-questions/ten-questions.js';
 import { openWordCard } from './features/words/word-card.js';
 import { openEssayPlan } from './features/writing/essay-plan.js';
 import { openDesk } from './features/writing/writing.js';
-import { drawBar } from './ui/header.js';
+import { drawBar, setStatus } from './ui/header.js';
 import { openHelp } from './ui/help.js';
 import { registerScreens } from './ui/navigation.js';
 import { playOnClick } from './ui/pronunciation.js';
@@ -35,7 +35,7 @@ import { setTone, tone } from './ui/theme.js';
 import { listenToErrors, noteError } from './services/error-log.js';
 import { isGeminiResting } from './services/gemini.js';
 import { explainGithubError } from './services/github.js';
-import { loadMemory, onBankLoaded } from './services/memory.js';
+import { loadMemory, onBankLoaded, openCopy, refreshMemory } from './services/memory.js';
 import { queueRound, savePausedRounds, sendOutbox, syncPausedRounds } from './services/outbox.js';
 import { checkReminders } from './services/push.js';
 import { canWorkOffline, serviceWorkerReady } from './services/service-worker.js';
@@ -87,31 +87,56 @@ function recoverLastRound() {
   }
 }
 
-/** The connection is back: what waits goes to GitHub, and the last copy gives way to the real memory. */
+/** What needs the real memory, and not the copy. */
+function afterLoading() {
+  flushChat();
+  state.bankReady.then(checkReminders).catch(noteError);
+  if (state.outbox.length) sendOutbox().catch(() => {});
+  syncPausedRounds();
+  wakeWaitingWords();
+}
+
+const showKeyProblem = (error) => openSettings(explainGithubError(error));
+
+/** The copy is on the screen, and GitHub brings what is new. */
+const refresh = () =>
+  refreshMemory()
+    .then(() => state.isOffline || afterLoading())
+    .catch((error) => (state.activity ? noteError(error) : showKeyProblem(error)));
+
+/** The connection is back: what waits goes to GitHub, and the copy gives way to the real memory. */
 async function reconnect() {
   if (state.isDemo || !state.connection) return;
   if (state.outbox.length) await sendOutbox().catch(() => {});
-  if (!state.isOffline || state.activity) return;
-  await loadMemory().then(refreshHome).catch(noteError);
+  if (state.isOffline) await refresh();
+}
+
+const MANY_SECONDS = 5000;
+
+/** The first time on a device there is no copy: his words have to arrive. */
+async function openWithoutCopy() {
+  const slow = setTimeout(() => setStatus('Your connection is slow. Your words are still on their way…'), MANY_SECONDS);
+  try {
+    await loadMemory();
+    openLink();
+    afterLoading();
+  } catch (error) {
+    [401, 403, 404].includes(error.status) ? showKeyProblem(error) : offlineScreen(error);
+  } finally {
+    clearTimeout(slow);
+  }
 }
 
 async function openApp() {
   if (!state.connection) return openSettings();
   const start = performance.now();
-  const rememberTime = () =>
-    localStore.set('loads', [...localStore.get('loads', []), Math.round(performance.now() - start)].slice(-10));
-  try {
-    await loadMemory();
-    state.bankReady.then(rememberTime).catch(() => {});
-    flushChat();
-    state.bankReady.then(checkReminders).catch(noteError);
-    if (state.outbox.length) sendOutbox().catch(() => {});
-    syncPausedRounds();
-    wakeWaitingWords();
+  if (await openCopy()) {
     openLink();
-  } catch (error) {
-    [401, 403, 404].includes(error.status) ? openSettings(explainGithubError(error)) : offlineScreen(error);
-  }
+    refresh();
+  } else await openWithoutCopy();
+  await state.bankReady;
+  const times = [...localStore.get('opens', []), Math.round(performance.now() - start)];
+  localStore.set('opens', times.slice(-10));
 }
 
 listenToErrors();

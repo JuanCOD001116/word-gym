@@ -61,11 +61,13 @@ sequenceDiagram
 
 Cada ronda es **un archivo nuevo**, y nunca se edita uno que otro dispositivo pueda estar usando. Por eso puedes practicar en el celular y en la tablet sin que se pisen.
 
-### Sin conexión
+### Señal mala o sin conexión
 
-- La página la guarda [`sw.js`](../sw.js), que siempre prueba primero la red para que tengas la última versión.
-- [`offline-copy.js`](../src/services/offline-copy.js) guarda la última copia de cada archivo que la app leyó. Si GitHub no responde, se usa esa copia y la pantalla lo dice.
-- Lo que practicas queda en el dispositivo y sale solo cuando vuelve la conexión.
+- La página la guarda [`sw.js`](../sw.js). Espera la red segundo y medio; si no llega, abre la que ya tienes y la nueva queda para la próxima vez.
+- [`offline-copy.js`](../src/services/offline-copy.js) guarda la última copia de cada archivo que la app leyó. **La app siempre abre con esa copia**, sin esperar a GitHub.
+- [`memory.js`](../src/services/memory.js) pide después todos los archivos a la vez y cambia los datos de una sola vez. Si estás en medio de una actividad, espera a que termines.
+- [`new-rounds.js`](../src/store/new-rounds.js) hace que cada ronda cuente una sola vez, esté en el dispositivo, en camino o ya en tu progreso.
+- Si GitHub no responde, la pantalla dice de cuándo es la copia. Lo que practicas queda en el dispositivo y sale solo cuando vuelve la conexión.
 - El Coach y la corrección de speaking y writing sí necesitan internet. Los audios guardados en GitHub no se copian: sin conexión lee la voz del dispositivo.
 
 ## 3. Las capas del código

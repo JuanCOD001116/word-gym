@@ -32,9 +32,13 @@ export const forgetCopy = (repository, path) => inCache((cache) => cache.delete(
 
 export const forgetAllCopies = async () => isPossible && caches.delete(CACHE).catch(() => false);
 
+/** Two changes of the list of the inbox go one after another, so none of them loses the other. */
+let inboxQueue = Promise.resolve();
+const inInbox = (action) => (inboxQueue = inboxQueue.then(() => inCache(action)));
+
 /** A round that has just been sent: GitHub has it, so the copy has to have it too. */
 export async function addSentRound(repository, folder, name, round) {
-  await inCache(async (cache) => {
+  await inInbox(async (cache) => {
     const old = await cache.match(addressOf(repository, folder));
     const listing = old ? await old.json() : [];
     if (!listing.some((file) => file.name === name)) listing.push({ name });
@@ -43,10 +47,13 @@ export async function addSentRound(repository, folder, name, round) {
   });
 }
 
-/** The rounds that are already in his progress leave the copy, so it never grows. */
-export async function forgetOldRounds(repository, folder, names) {
+/** The inbox as it is now: [{ name, data }]. What is already in his progress leaves the copy, so it never grows. */
+export async function keepRoundsOfInbox(repository, folder, rounds) {
   const start = addressOf(repository, `${folder}/`);
-  await inCache(async (cache) => {
+  const names = rounds.map((round) => round.name);
+  await inInbox(async (cache) => {
+    await cache.put(addressOf(repository, folder), asResponse(JSON.stringify(names.map((name) => ({ name })))));
+    for (const { name, data } of rounds) await cache.put(start + name, asResponse(JSON.stringify(data)));
     for (const { url } of await cache.keys()) {
       if (url.startsWith(start) && !names.includes(url.slice(start.length))) await cache.delete(url);
     }

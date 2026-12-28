@@ -29,6 +29,7 @@ import { $, app, onClick } from '../../lib/dom.js';
 import { html } from '../../lib/html.js';
 import { localStore } from '../../lib/local-store.js';
 import { escapeHtml } from '../../lib/text.js';
+import { useNews } from '../../services/memory.js';
 import { recordRound, savePausedRounds, sendOutbox } from '../../services/outbox.js';
 import { findWord } from '../../store/answers.js';
 import { keepSession } from '../../store/flow.js';
@@ -207,6 +208,7 @@ function connectButtons() {
 /** note: a message over the screen, with the class "look". tab: the screen, or the same one if there is none. */
 export function goHome(note, look = 'err', tab) {
   closeActivity();
+  useNews();
   if (tab) state.tab = tab;
   if (!['session', 'full'].includes(tab)) state.flow = null;
   else if (note) state.tab = 'today';

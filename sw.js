@@ -2,7 +2,7 @@
 const CACHE = 'word-gym-3';
 const VAULT = 'word-gym-vault'; // the copy of his files, from src/services/offline-copy.js
 const SHELL = ['./', 'manifest.webmanifest', 'icons/192.png', 'fonts/lexend.woff2'];
-const PATIENCE = 6000; // with a bad connection, the copy opens the page instead of a white screen
+const PATIENCE = 1500; // with a bad connection, the copy opens the page. The new version is there the next time
 
 self.addEventListener('install', (e) => {
   e.waitUntil(

@@ -73,6 +73,7 @@ export async function sendOutbox() {
     } catch (error) {
       if (error.status !== 422) throw error;
     } // 422: that file already exists, so it was saved
+    state.sentRounds.push(upload);
     await addSentRound(state.connection.repo, INBOX, upload.name, upload.data);
     state.outbox = state.outbox.filter((one) => one !== upload);
     localStore.set('unsaved', state.outbox);

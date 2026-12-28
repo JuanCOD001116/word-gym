@@ -21,7 +21,7 @@ export function limitNote() {
 const SLOW_LOAD_MS = 6000;
 
 export function speedNote() {
-  const loads = localStore.get('loads', []);
+  const loads = localStore.get('opens', []);
   const answers = state.words.reduce((total, word) => total + word.history.length, 0);
   if (!loads.length || !answers) return '';
   const median = [...loads].sort((a, b) => a - b)[loads.length >> 1];

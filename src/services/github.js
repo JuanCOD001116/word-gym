@@ -24,26 +24,31 @@ async function askGithub(path, opt) {
   return response;
 }
 
-/** The last copy, if there is one, when GitHub cannot be reached or has a problem of its own. */
-async function copyInstead(path, error) {
-  if (error.status && error.status < 500) throw error;
-  const copy = await readCopy(state.connection.repo, path);
-  if (!copy) throw error;
-  state.isOffline = true;
-  return copy;
-}
+const LONGEST_WAIT = 60000; // with a very bad signal, it is better to try again than to wait for ever
 
-export async function githubFile(path, opt = {}) {
-  if (opt.method && opt.method !== 'GET') return askGithub(path, opt);
+/** The last version of a file, and its copy stays on this device. The browser only downloads it if it has changed. */
+export async function freshFile(path, opt = {}) {
   const { repo } = state.connection;
   try {
-    const response = await askGithub(path, opt);
-    keepCopy(repo, path, response.clone()).catch(() => {});
+    const response = await askGithub(path, { cache: 'no-cache', signal: AbortSignal.timeout(LONGEST_WAIT), ...opt });
+    if (!opt.accept) keepCopy(repo, path, response.clone()).catch(() => {});
     return response;
   } catch (error) {
     if (error.status === 404) forgetCopy(repo, path);
-    return copyInstead(path, error);
+    throw error;
   }
+}
+
+/** Any other thing: an audio, or saving something. */
+export const githubFile = (path, opt = {}) => askGithub(path, opt);
+
+/** For what almost never changes: the copy at once, and the last version for the next time. */
+export async function copyFirst(path) {
+  const copy = await readCopy(state.connection.repo, path);
+  const fresh = freshFile(path);
+  if (!copy) return fresh;
+  fresh.catch(() => {});
+  return copy;
 }
 
 export const explainGithubError = (error) =>
