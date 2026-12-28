@@ -7,7 +7,7 @@ const form = (properties, required = Object.keys(properties)) => ({type: 'OBJECT
 const short = (s, n = 160) => tidy(s).slice(0, n);
 
 /**
- * @param {object} memory  the memory of the student, seen through a few questions (see src/js/31-coach.js)
+ * @param {object} memory  the memory of the student, seen through a few questions (see src/js/17-the-team.js)
  * @param {object} contract  contract.json: activities and causes
  * @param {string[]} skills  the skills of his tutor that it can read
  */

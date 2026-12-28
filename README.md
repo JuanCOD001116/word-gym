@@ -4,6 +4,8 @@ A web app to learn English: spaced repetition, IELTS listening, speaking, writin
 
 Live: https://juancod001116.github.io/word-gym/ ("Try the demo" works without any key)
 
+**[How it works inside, step by step (in Spanish)](docs/ARQUITECTURA.md)**: the parts, the agents, the statistical model with an example, and where each thing is.
+
 ## How it is made
 
 | Path | What it is |

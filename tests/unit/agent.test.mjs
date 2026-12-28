@@ -1,4 +1,5 @@
 // The agent without a browser and without Gemini: node --test tests/unit
+import {existsSync, readFileSync} from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {GeminiClient, GeminiError, nextFreeDay} from '../../src/agent/gemini.mjs';
@@ -218,4 +219,10 @@ test('the explanation that comes next to a button is not lost, and a button alon
 test('each number of the weights travels with its name', async () => {
   const t = createTools({memory: memory({weakPoints: () => [{area: 'listening', ready: 41, answers: 64, days_ago: 1, share_of_time: 34, parts: [{part: 'part 3', ready: 22, answers: 16}]}, {area: 'speaking', ready: null, answers: 0, days_ago: null, share_of_time: 24, parts: []}]}), contract, skills: ['word']}).find(x => x.name === 'weak_points');
   const [a, b] = t.run({}).most_urgent_first; assert.equal(a.weakest_parts_first[0], 'listening, only part 3: 22% of the way to his goal, from 16 answers'); assert.match(b.all_of_it, /never measured/); assert.equal(t.run({area: 'speaking'}).most_urgent_first.length, 1);
+});
+
+// ---------- the guide ----------
+test('every file that the guide names is really there', () => {
+  const guide = new URL('../../docs/ARQUITECTURA.md', import.meta.url), links = [...readFileSync(guide, 'utf8').matchAll(/\]\((\.\.\/[^)#]+)\)/g)].map(m => m[1]);
+  assert.ok(links.length > 30); for (const l of new Set(links)) assert.ok(existsSync(new URL(l, guide)), l);
 });

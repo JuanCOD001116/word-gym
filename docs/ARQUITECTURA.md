@@ -1,0 +1,276 @@
+# Cómo funciona Word gym
+
+Guía de la app por dentro: qué piezas tiene, dónde está cada una, qué hace la IA y qué hace el cálculo. Los ejemplos con números son inventados.
+
+> Los enlaces a `obsidian-estudio` solo abren con la cuenta del dueño, porque ese repositorio es privado.
+
+## 1. La idea en una frase
+
+La app no tiene servidor ni base de datos. Es una página que lee y escribe archivos en un repositorio privado de GitHub, y unas tareas automáticas trabajan sobre esos mismos archivos cuando la app está cerrada.
+
+```mermaid
+flowchart LR
+  subgraph D[Tu celular, tablet o PC]
+    APP[Word gym: la página]
+    CAL[Cálculo de pesos]
+    AG[Equipo de agentes]
+  end
+  subgraph G[GitHub]
+    PUB[(word-gym: código, público)]
+    PRI[(obsidian-estudio: tu memoria, privado)]
+    ACT[Actions: tareas automáticas]
+  end
+  GEM[Gemini]
+  TUT[Obsidian y Antigravity]
+  PUB -->|GitHub Pages sirve la página| APP
+  APP <-->|lee tu progreso, guarda cada ronda| PRI
+  APP --- CAL
+  APP --- AG
+  AG <-->|preguntas| GEM
+  ACT <-->|actualiza tu memoria| PRI
+  ACT <-->|escribe contenido y revisa| GEM
+  ACT -->|notificación| APP
+  TUT <--> PRI
+```
+
+| Repositorio | Qué guarda | Quién lo ve |
+| :-- | :-- | :-- |
+| `word-gym` | Solo el código. Ningún dato personal | Todos |
+| `obsidian-estudio` | Palabras, respuestas, textos, audios, instrucciones de los agentes y las skills del tutor | Solo su dueño |
+
+## 2. Qué pasa cuando respondes una pregunta
+
+```mermaid
+sequenceDiagram
+  participant T as Tú
+  participant A as La app
+  participant I as Gemini
+  participant R as Repositorio privado
+  participant X as Actions
+  T->>A: Escribes una respuesta
+  A->>A: El código la compara con las respuestas válidas
+  opt No coincide, pero podría ser válida
+    A->>I: Corrector: ¿también está bien?
+    I-->>A: Sí o no, y por qué
+  end
+  A-->>T: Corrección con explicación
+  A->>R: Al terminar, un archivo nuevo en app-inbox
+  R->>X: Ese archivo despierta la tarea "Save app rounds"
+  X->>R: Suma la ronda al progreso, recalcula los pesos y borra el archivo
+```
+
+Cada ronda es **un archivo nuevo**, y nunca se edita uno que otro dispositivo pueda estar usando. Por eso puedes practicar en el celular y en la tablet sin que se pisen. Si no hay conexión, la ronda queda en el dispositivo y sale después.
+
+## 3. Las cuatro capas del código
+
+| Capa | Carpeta | Qué hace |
+| :-- | :-- | :-- |
+| Pantallas | [`src/js/`](../src/js), [`src/css/`](../src/css) | Lo que ves y tocas. Archivos pequeños, en el orden de su número |
+| Cerebro | [`src/agent/`](../src/agent) | Los agentes y el cálculo. No saben nada de la página, así que se prueban solos |
+| Memoria | [`00-System/`](https://github.com/JuanCOD001116/obsidian-estudio/tree/main/00-System) | Tus datos, en archivos de texto |
+| Tareas | [`.github/workflows/`](https://github.com/JuanCOD001116/obsidian-estudio/tree/main/.github/workflows) y [`scripts/`](https://github.com/JuanCOD001116/obsidian-estudio/tree/main/.agents/skills/study/scripts) | Lo que trabaja con la app cerrada, en Python |
+
+[`build.mjs`](../build.mjs) une pantallas y cerebro en un solo `index.html`, y GitHub Pages lo publica.
+
+### Dónde está cada función
+
+| En la app | Archivo |
+| :-- | :-- |
+| Leer y guardar en GitHub | [`02-memory.js`](../src/js/02-memory.js) |
+| Racha, kilos y niveles | [`03-streak-and-kilos.js`](../src/js/03-streak-and-kilos.js) |
+| IPA y voces | [`06-voice-and-ipa.js`](../src/js/06-voice-and-ipa.js), [`16-dictionary.js`](../src/js/16-dictionary.js) |
+| Qué ejercicio toca y su dificultad | [`09-levels-and-choice.js`](../src/js/09-levels-and-choice.js) |
+| Una ronda, pregunta por pregunta | [`13-round.js`](../src/js/13-round.js) |
+| Arreglar oraciones y reconocer el tiempo verbal | [`11-repair.js`](../src/js/11-repair.js) |
+| Aprender lo que guardaste | [`19-lessons.js`](../src/js/19-lessons.js) |
+| Reading, listening, números | [`15-reading.js`](../src/js/15-reading.js), [`20-listening.js`](../src/js/20-listening.js), [`21-numbers.js`](../src/js/21-numbers.js) |
+| Speaking, writing, pronunciación | [`22-speaking.js`](../src/js/22-speaking.js), [`23-writing.js`](../src/js/23-writing.js), [`37-sounds.js`](../src/js/37-sounds.js) |
+| Exámenes | [`24-sunday-exam.js`](../src/js/24-sunday-exam.js), [`33-exam.js`](../src/js/33-exam.js) |
+| Coach | [`30-coach.js`](../src/js/30-coach.js) |
+| Errores contados | [`38-mistakes.js`](../src/js/38-mistakes.js) |
+| **Lo más débil y el camino del día** | [`39-weakest.js`](../src/js/39-weakest.js) |
+| **Ronda de 10** | [`40-ten.js`](../src/js/40-ten.js) |
+| Notificaciones | [`34-reminders.js`](../src/js/34-reminders.js), [`sw.js`](../sw.js) |
+
+## 4. Los agentes
+
+Un agente aquí es una pregunta a Gemini con un solo trabajo, sus propias instrucciones, un tamaño de modelo y un límite diario. Solo el **Coach** es un agente completo: decide qué herramienta usar, mira el resultado y sigue, con un máximo de 5 pasos.
+
+| Agente | Cuándo trabaja | Modelo primero |
+| :-- | :-- | :-- |
+| Corrector | Tu respuesta no es la esperada, pero podría valer. También corrige cada mensaje que escribes al Coach | Pequeño |
+| Revisor | Resuelve lo que otro agente escribió, sin ver la respuesta, y quita lo dudoso | Pequeño |
+| Detective | Fallaste y el código no sabe por qué | Mediano |
+| Profesor | Explica las palabras y oraciones que guardas | Mediano |
+| Examinador | Corrige tu voz y tus textos, con bandas estimadas | Mediano |
+| Escritor | Crea ejercicios y textos con tus palabras | Mediano |
+| Coach | Conversa contigo y organiza la lección | Mediano |
+
+"Pequeño" y "mediano" son `gemini-3.1-flash-lite` y `gemini-3.5-flash-lite`. Si uno no responde, prueba el siguiente. Se cambia en [`config.json`](https://github.com/JuanCOD001116/obsidian-estudio/blob/main/00-System/agent/config.json).
+
+### Primero el código, después la IA
+
+```mermaid
+flowchart TD
+  F[Fallaste una pregunta] --> C{¿El código sabe por qué?}
+  C -->|Mayúscula, ortografía, 15 por 50, mismo error de antes| R[Explicación del código: inmediata y sin gastar cuota]
+  C -->|No| V{¿Vale la pena preguntar?}
+  V -->|Varios fallos sin explicar, o se repite| D[Detective]
+  V -->|No| B[Queda un botón para pedirla]
+  D --> E[Explicación de Gemini: causa, regla y truco]
+```
+
+### Las herramientas del Coach
+
+El Coach no recibe toda tu memoria. La consulta con herramientas:
+
+- **Leer:** `find_words`, `word_details`, `recent_mistakes`, `count_mistakes`, `weak_points`, `new_exercises`, `read_skill`
+- **Proponer un cambio:** `save_word`, `record_answer`, `remember`, `suggest_activity`
+
+Las que cambian algo solo lo anotan. La app lo guarda cuando la conversación terminó bien, así que un fallo a mitad de camino no deja datos a medias.
+
+### Dónde ver cada pieza
+
+| Pieza | Archivo |
+| :-- | :-- |
+| La única puerta a Gemini: turnos, descansos y límites | [`gemini.mjs`](../src/agent/gemini.mjs) |
+| El equipo que usan las pantallas | [`coach.mjs`](../src/agent/coach.mjs) |
+| El ciclo pensar, usar herramienta, mirar, responder | [`loop.mjs`](../src/agent/loop.mjs) |
+| Las herramientas | [`tools.mjs`](../src/agent/tools.mjs) |
+| Lo que el código explica sin IA | [`known.mjs`](../src/agent/known.mjs) |
+| La pregunta del detective y qué se acepta | [`diagnosis.mjs`](../src/agent/diagnosis.mjs) |
+| Textos a tu medida, con segundo lector | [`reader.mjs`](../src/agent/reader.mjs) |
+| Las instrucciones, en texto que puedes editar | [`coach.md`](https://github.com/JuanCOD001116/obsidian-estudio/blob/main/00-System/agent/coach.md) |
+
+## 5. El modelo que decide qué te sale
+
+Está en un solo archivo, [`mastery.mjs`](../src/agent/mastery.mjs). Es **estadística, no una red neuronal**: una media con prior al estilo Beta-Bernoulli, a la que se le añade olvido. No usa IA, así que no puede inventar un número. Sí puede equivocarse si hay pocos datos, y por eso también calcula su propia duda.
+
+Trabaja con 8 áreas (listening, reading, writing, speaking, grammar, words, sentences, sounds) y con las partes de cada una: la parte 3 de listening, los números, el pasado perfecto, las comas.
+
+### Los cinco pasos
+
+1. **Evidencia.** Cada respuesta cuenta. Recordar una palabra vale 1; elegirla entre opciones, 0.85; con ayuda, 0.4; fallar, 0. Un acierto en un texto difícil vale más que en uno fácil.
+2. **Media con olvido.** Una respuesta pierde la mitad de su peso en 45 días.
+
+   `peso = preguntas × 0.5 ^ (días / 45)`
+
+   `media = (4 × valor inicial + N × media ponderada) / (4 + N)`
+
+   `N` es el número de preguntas. Ese 4 evita que tres aciertos con suerte te declaren experto.
+3. **Duda.** `duda = raíz(4 / (4 + suma de pesos))`. Vale 1 si nunca lo mediste y baja con cada respuesta. El tiempo sube la duda, pero no mejora tu nota.
+4. **Cercanía a la meta.** De 0 a 1. En listening y reading, los aciertos se pasan a banda con una tabla aproximada, y 1 es banda 7. En palabras y gramática, 1 es 85 % de aciertos.
+5. **Prioridad.**
+
+   `prioridad = importancia × (1 − cercanía + 0.4 × duda) × descanso`
+
+   Las cuatro habilidades del examen pesan 1; gramática y palabras, 0.75; oraciones, 0.65; pronunciación, 0.55. El descanso baja lo que entrenaste hoy o ayer, para que una sola debilidad no se coma la semana.
+
+La parte de cada área es su prioridad elevada a 1.5, dividida por la suma de todas.
+
+### Un ejemplo
+
+Resultados inventados, de hace 5 o 6 días:
+
+| Área | Resultado | Cercanía | Duda | Prioridad | De 8 preguntas |
+| :-- | :-- | --: | --: | --: | --: |
+| Speaking | banda 5.5 | 0.58 | 0.59 | 0.65 | 2 |
+| Listening | 16 de 40 | 0.50 | 0.31 | 0.63 | 2 |
+| Writing | banda 6 | 0.67 | 0.59 | 0.57 | 2 |
+| Reading | 28 de 40 | 0.87 | 0.31 | 0.26 | 1 |
+| Sentences | 14 de 20 | 0.81 | 0.42 | 0.23 | 1 |
+
+Listening tiene la nota más baja, pero speaking queda primero por poco: hay menos evidencia y más duda. Gramática, palabras y pronunciación están cerca de la meta y no reciben ninguna de estas 8. Las otras 2 preguntas de la ronda son siempre algo nuevo.
+
+### Dónde se aplica
+
+| Dónde | Qué decide |
+| :-- | :-- |
+| Ronda de 10 | Cuántas preguntas de cada habilidad: `deal()` |
+| Camino del día y sesiones | Cuántos minutos para cada una: `spread()` |
+| Botón *Your weakest here* | Qué parte entrenar |
+| Rondas de palabras y gramática | Los temas débiles salen antes |
+| Ejercicios y audios nuevos | GitHub empieza por lo que más fallas |
+| Coach | Lee los pesos con `weak_points`, no los calcula |
+| Tu tutor de Antigravity | Lee [`weak-points.json`](https://github.com/JuanCOD001116/obsidian-estudio/blob/main/00-System/weak-points.json) |
+
+GitHub usa el mismo código por medio de [`tools/weak-points.mjs`](../tools/weak-points.mjs). Hay un solo cálculo.
+
+### La parte que aprende
+
+`tune()` recorre tus respuestas en orden y trata de predecir las de cada día solo con lo que se sabía antes. Prueba 20 combinaciones de memoria y confianza, y se queda con la que menos se equivoca. Solo actúa con 200 respuestas comparables y si mejora de verdad. Es aprendizaje automático sencillo: ajusta dos parámetros con tus datos.
+
+### Repaso espaciado
+
+Es otro cálculo, para **cuándo** vuelve cada palabra. Si aciertas, el intervalo crece: 1, 3, 7, 14, 30, 60 y 90 días. Si fallas, baja dos niveles y vuelve mañana.
+
+### Dónde sí hay redes neuronales
+
+En modelos ya entrenados por otros: Gemini, que entiende y escribe, y Kokoro, que da voz a los audios nuevos en GitHub. Ninguno se entrena con esta app.
+
+## 6. Lo que trabaja con la app cerrada
+
+| Tarea de GitHub | Cuándo | Qué hace |
+| :-- | :-- | :-- |
+| Save app rounds | Al terminar una ronda | Suma la ronda y recalcula los pesos |
+| Daily words | Cada mañana, con varios intentos | Palabras del día, plan del Coach y notificación |
+| Evening reminder | Al final de la tarde | Te avisa solo si falta la tarea |
+| New exercises | 9:11 a. m. y 12:37 p. m. | Ejercicios, textos y audios nuevos cuando quedan pocos |
+| Voices for the new audios | Cuando hay un audio nuevo | Le pone voz con Kokoro |
+| Listening audio | Dos veces al día | Cambia unas voces por las de Gemini |
+| Second reader | 4:17 a. m. | Responde lo nuevo sin ver las respuestas y retira lo dudoso |
+| Pronunciation | Cuando hay palabras nuevas | Escribe su IPA con diccionarios |
+| Weekly check | Domingo por la tarde | Resumen y tres metas |
+| Exam of the agent | Lunes, o si cambian sus instrucciones | Examina al Coach con casos de respuesta conocida |
+| Tests | Al cambiar los scripts o los datos | Comprueba que nada se rompió |
+
+GitHub puede empezar una tarea programada más tarde de lo previsto.
+
+## 7. Los archivos de tu memoria
+
+| Archivo en `00-System/` | Qué tiene |
+| :-- | :-- |
+| `progress.jsonl` | Tus palabras y estructuras, con el historial de cada una |
+| `queue.jsonl` | Lo que espera su turno |
+| `sessions.jsonl` | Cada práctica o examen, con aciertos, banda y detalle por parte |
+| `writing.jsonl` | Lo que escribiste, con sus errores |
+| `attempts.jsonl` | Tus fallos y su causa. Aparece con el primero |
+| `bank.jsonl` | El banco de ejercicios |
+| `listenings.jsonl`, `readings.jsonl` | Audios y textos con sus preguntas |
+| `weak-points.json` | El resultado del cálculo de pesos |
+| `agent/` | Instrucciones, límites y formatos de los agentes |
+
+`.jsonl` es un archivo de texto con un dato por línea. Se puede leer, comparar y recuperar cualquier versión anterior.
+
+## 8. Cómo se evita que la IA invente
+
+1. Los conteos y los pesos los hace el código. La IA solo lee el resultado.
+2. Salvo en la conversación del Coach, Gemini responde en un formato fijo, y la app descarta lo que no encaja. Un error que señala tiene que estar, letra por letra, en tu texto.
+3. Un segundo lector resuelve los ejercicios sin ver la respuesta.
+4. El Coach tiene un examen propio: [`evals/cases.json`](../evals/cases.json).
+
+Esto reduce los errores, pero no los elimina. Las bandas de speaking y writing son estimaciones de Gemini, no notas oficiales.
+
+## 9. Patrones de diseño
+
+| Patrón | Dónde | Para qué |
+| :-- | :-- | :-- |
+| Inyección de dependencias | `GeminiClient`, `Team` | Probar los agentes con un Gemini de mentira |
+| Puerto y adaptador | `memory` en [`17-the-team.js`](../src/js/17-the-team.js) | El Coach no sabe que los datos están en GitHub. Con una base de datos cambiarían la lectura y el guardado, no los agentes |
+| Cadena de respaldo y descanso | `gemini.mjs` | Pasar a otro modelo y no insistir con el agotado |
+| Bandeja de entrada | `app-inbox/` | Varios dispositivos sin conflictos |
+| Efectos al final | `loop.mjs`, `tools.mjs` | O se guarda todo el turno, o nada |
+| Funciones puras | `mastery.mjs`, `known.mjs` | Mismos datos, mismo resultado |
+
+## 10. Verlo por tu cuenta
+
+1. Abre [`mastery.mjs`](../src/agent/mastery.mjs) y lee el comentario del principio: resume las reglas.
+2. Mira [`agent.test.mjs`](../tests/unit/agent.test.mjs): cada prueba dice en su nombre qué debe pasar.
+3. En la app, entra en *Progress → What to train next* y compara con `weak-points.json`.
+4. En la pestaña **Actions** de cada repositorio están todas las ejecuciones y sus registros.
+
+```bash
+npm install
+npm test                                              # todas las pruebas
+node tools/weak-points.mjs ../obsidian-estudio        # tus pesos, calculados en tu PC
+```
