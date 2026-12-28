@@ -273,3 +273,9 @@
   border-radius: 16px;
   background: var(--card);
 }
+#pf {
+  margin-top: 18px;
+}
+#pf .go {
+  margin-top: 8px;
+}

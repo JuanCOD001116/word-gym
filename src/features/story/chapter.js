@@ -1,5 +1,6 @@
 // One chapter: he reads it or hears it, answers two questions and says what he thinks that will happen.
 import { storyArt } from '../../ui/story-art.js';
+import { connectPrediction, predictionView } from './prediction.js';
 import { askAbout } from './questions.js';
 import { connectWords, paragraphView } from './story-words.js';
 import { today } from '../../lib/dates.js';
@@ -117,7 +118,7 @@ const endView = ({ chapter, before, result, levelBefore, isRepeated }) =>
     ${guessView(before)}
     <p class="soft">${result.right} of ${result.total} right about the chapter.</p>
     <p id="sv" role="status">${isRepeated ? 'You had already read this one.' : 'Saving to your progress…'}</p>
-    ${isRepeated ? '' : celebration(levelBefore)}${nextView()}
+    ${isRepeated ? '' : celebration(levelBefore) + predictionView()}${nextView()}
     <button id="hm" class="wide1">Back to today</button>
   </section>`;
 
@@ -136,6 +137,7 @@ async function finish(chapter, before, page) {
     goHome(null, '', 'today');
     startActivity('story');
   });
+  connectPrediction();
   $('#hm').onclick = () => {
     goHome(null, '', 'today');
     scrollTo(0, 0);

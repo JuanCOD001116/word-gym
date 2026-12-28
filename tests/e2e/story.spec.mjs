@@ -34,6 +34,24 @@ test('the chapter opens when the day counts, he reads it, and the next one waits
   await expect(node(page, 'Chapter 2')).toContainText('It opens tomorrow');
 });
 
+test('after a chapter he can write what will happen, and his mistakes go to his list', async ({ page, request }) => {
+  await todayCounts(page);
+  await look(page, "startActivity('story'),0");
+  await readChapter(page);
+  await page.fill('#pt', 'Maybe.');
+  await page.click('#pf .go');
+  await expect(page.locator('#pn')).toContainText('one whole sentence');
+  await page.fill('#pt', 'I am agree with Nora, somebody controls it.');
+  await page.click('#pf .go');
+  await expect(page.locator('.tale-end .fix')).toContainText('I agree');
+  await expect
+    .poll(async () => (await inbox(request)).at(-1)?.written?.[0])
+    .toMatchObject({
+      where: 'app writing',
+      errors: [{ right: 'I agree', kind: 'verb form' }],
+    });
+});
+
 test('the next chapter says if he was right about what would happen', async ({ page }) => {
   const yesterday = addDays(today(), -1);
   await redraw(page, `state.story.index.from='${yesterday}',${count(today())},${count(yesterday)}`);

@@ -251,6 +251,7 @@ GitHub usa el mismo código por medio de [`tools/weak-points.mjs`](../tools/weak
 
 - **Capítulos:** cada día que cuenta (10 respuestas o 15 minutos) abre uno. No se pierden: si no lo lees, sigue abierto.
 - **Candados:** cada cinco capítulos. El código busca las reglas que más rompes al escribir y las palabras que más fallas en 30 días, y elige una oración distinta para cada una.
+- **Predicción:** al terminar un capítulo puedes escribir qué crees que pasará. El corrector revisa tu inglés, y esos errores alimentan el siguiente candado.
 - **Cofres:** salen del número que da la fecha, así que el de hoy es igual en todos tus dispositivos. Nunca sale algo que ya tienes.
 - **Días de descanso:** cinco días de estudio ganan uno, y guardas hasta dos. El repositorio privado hace la misma cuenta en Python, y los dos se prueban con la misma tabla de ejemplos.
 
