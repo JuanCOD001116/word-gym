@@ -13,7 +13,10 @@ function chapterRow(chapter, read, now) {
   const isRead = read.has(String(chapter.n));
   const isNow = now.kind === 'chapter' && now.chapter.n === chapter.n;
   if (!isRead && !isNow) {
-    return html`<li class="shut">${icon('lock')}<span>${chapter.n}. ${escapeHtml(chapter.title)}</span></li>`;
+    const isNext = now.chapter?.n === chapter.n; // the titles of the others would tell too much
+    return html`<li class="shut">
+      ${icon('lock')}<span>${chapter.n}. ${isNext ? escapeHtml(chapter.title) : '…'}</span>
+    </li>`;
   }
   return html`<li>
     <button data-ch="${chapter.n}" class="${isNow ? 'go' : ''}">
@@ -23,9 +26,10 @@ function chapterRow(chapter, read, now) {
 }
 
 function partView(part, { read, locks, now }) {
+  const isReached = part.chapters.some(({ n }) => read.has(String(n)) || now.chapter?.n === n);
+  if (!isReached) return html`<p class="trophy">${icon('lock')}<span>Part ${part.part}</span></p>`;
   const isWon = locks.has(String(part.part));
-  const isHere = part.chapters.some(({ n }) => read.has(String(n)) || now.chapter?.n === n);
-  return html`<details ${isHere && !isWon ? 'open' : ''}>
+  return html`<details ${isWon ? '' : 'open'}>
     <summary>Part ${part.part}: ${escapeHtml(part.title)}</summary>
     <ol class="chapters">
       ${part.chapters.map((chapter) => chapterRow(chapter, read, now)).join('')}

@@ -118,6 +118,8 @@ test('three missions open one box a day, and the surprise is a secret until he d
   await page.click('#hm');
   await expect(node(page, 'Your box of today')).toContainText(inside);
   await look(page, "goHome(null,'','story')");
+  await expect(page.locator('.chapters')).toContainText('The only rule');
+  await expect(page.locator('.parts')).not.toContainText('The red ferry'); // no title tells what comes
   await expect(page.locator('.finds button')).toHaveText([inside]);
   await page.click('.finds button');
   await expect(page.locator('#wd')).toContainText(inside);
