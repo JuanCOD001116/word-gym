@@ -1,0 +1,28 @@
+[
+  {
+    "name": "a text with his targets",
+    "targets": [
+      {
+        "item": "to run out of",
+        "meaning": "to have no more left"
+      },
+      {
+        "item": "scarce",
+        "meaning": "in very short supply"
+      },
+      {
+        "item": "despite",
+        "meaning": "without being affected by"
+      },
+      {
+        "item": "to come up with",
+        "meaning": "to think of an idea"
+      },
+      {
+        "item": "third conditional",
+        "meaning": "an unreal past"
+      }
+    ],
+    "level": 7
+  }
+]

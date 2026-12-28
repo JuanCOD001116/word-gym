@@ -14,7 +14,7 @@ const lines = (f) =>
     .split('\n')
     .filter(Boolean)
     .map((l) => JSON.parse(l));
-const cases = JSON.parse(readFileSync(new URL('cases.json', import.meta.url)));
+const casesOf = (agent) => JSON.parse(readFileSync(new URL(`cases/${agent}.json`, import.meta.url)));
 const contract = JSON.parse(read('agent/contract.json'));
 const config = JSON.parse(read('agent/config.json'));
 const text = read('agent/coach.md');
@@ -182,8 +182,9 @@ async function run(kind, name, job) {
   await wait(PAUSE);
 }
 
-for (let i = 0; i < cases.diagnosis.length; i += 4) {
-  const part = cases.diagnosis.slice(i, i + 4);
+const attemptsToExplain = casesOf('detective');
+for (let i = 0; i < attemptsToExplain.length; i += 4) {
+  const part = attemptsToExplain.slice(i, i + 4);
   let res;
   let fail = '';
   try {
@@ -209,7 +210,7 @@ for (let i = 0; i < cases.diagnosis.length; i += 4) {
   }
   if (res?.pattern) console.log('  pattern:', JSON.stringify(res.pattern), JSON.stringify(res.next));
 }
-for (const c of cases.chat) {
+for (const c of casesOf('coach')) {
   await run('chat', c.name, async () => {
     const a = await team.chat([{ role: 'user', text: c.say }]);
     const types = a.effects.map((e) => e.type);
@@ -235,7 +236,7 @@ for (const c of cases.chat) {
     return [check(list), `(${a.used.join(', ')}) ${a.text}`];
   });
 }
-for (const c of cases.correct) {
+for (const c of casesOf('message-corrector')) {
   await run('english', c.name, async () => {
     const o = await team.correct(c.say);
     const all = o.errors.map((e) => e.right).join(' · ');
@@ -267,7 +268,7 @@ const CHECK = {
   },
   required: ['valid', 'fits', 'form', 'base', 'cefr', 'note'],
 };
-for (const c of cases.corrector) {
+for (const c of casesOf('answer-corrector')) {
   await run('check', c.name, async () => {
     const v = await team.ask('corrector', {
       system: rules,
@@ -285,7 +286,7 @@ for (const c of cases.corrector) {
     ];
   });
 }
-for (const c of cases.reader) {
+for (const c of casesOf('text-writer')) {
   await run('text', c.name, async () => {
     const t = await team.composeText({ targets: c.targets, level: c.level, id: 'x' });
     return [

@@ -1,0 +1,35 @@
+[
+  {
+    "name": "a question with a word missing",
+    "say": "You can tell me. In the exercises when I need to find the mistake which are most common mistakes?",
+    "find": ["mistakes"],
+    "min": 2
+  },
+  {
+    "name": "small letters and no marks",
+    "say": "i finished the round tell me if did you see it",
+    "find": ["I finished", "saw"],
+    "min": 3
+  },
+  {
+    "name": "spanish in the way",
+    "say": "Yesterday I have went to the doctor and he said me that I depend of the coffee.",
+    "find": ["went", "told", "on"],
+    "min": 3
+  },
+  {
+    "name": "well written, informal",
+    "say": "Yeah, I'd love to try that. What do you suggest?",
+    "clean": true
+  },
+  {
+    "name": "well written, long",
+    "say": "I usually study at night, because I work in the morning, but today I'm really tired.",
+    "clean": true
+  },
+  {
+    "name": "in Spanish",
+    "say": "¿Cómo se dice me da pena?",
+    "spanish": true
+  }
+]

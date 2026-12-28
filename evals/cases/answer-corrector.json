@@ -1,0 +1,56 @@
+[
+  {
+    "name": "a real synonym",
+    "item": "scarce",
+    "meaning": "in very short supply; hard to find",
+    "sentence": "Clean water is becoming ____.",
+    "typed": "limited",
+    "valid": true,
+    "fits": true
+  },
+  {
+    "name": "right idea, wrong grammar",
+    "item": "although",
+    "meaning": "despite the fact that",
+    "sentence": "____ it was late, we kept walking.",
+    "typed": "despite",
+    "valid": true,
+    "fits": false,
+    "either": ["valid"]
+  },
+  {
+    "name": "another meaning",
+    "item": "deception",
+    "meaning": "the act of making someone believe something false",
+    "sentence": "They fell for her ____.",
+    "typed": "disappointment",
+    "valid": false
+  },
+  {
+    "name": "nearly the same",
+    "item": "to mitigate",
+    "meaning": "to make something harmful less serious",
+    "sentence": "Trees help ____ the effects of heat.",
+    "typed": "reduce",
+    "valid": true,
+    "fits": true
+  },
+  {
+    "name": "wrong preposition",
+    "item": "to depend on",
+    "meaning": "to be decided by",
+    "sentence": "It ____ the weather.",
+    "typed": "depends of",
+    "valid": false,
+    "either": ["valid"],
+    "fits": false
+  },
+  {
+    "name": "nonsense",
+    "item": "commuter",
+    "meaning": "a person who travels regularly to work",
+    "sentence": "The ____ waited for the train.",
+    "typed": "computer",
+    "valid": false
+  }
+]

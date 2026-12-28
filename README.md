@@ -42,7 +42,7 @@ flowchart TD
 | `src/lib/`      | Text, dates, random, safe HTML                                                                                                                          |
 | `tests/`        | `unit/` runs in Node in a second. `e2e/` uses a real browser with an invented GitHub and Gemini (`support/`)                                            |
 | `tools/`        | The build, and the weights for the scheduled jobs of the vault                                                                                          |
-| `evals/`        | The exam of the agents: the real Gemini, with cases whose answer is known                                                                               |
+| `evals/`        | The exam of the agents: the real Gemini, with [cases whose answer is known](evals/README.md), one file for each agent                                   |
 | `ipa/`          | Pronunciation of 56,000 words from dictionaries. `ipa/more/` has 228,000 rare words, calculated with rules and shown with ≈ ([credits](ipa/CREDITS.md)) |
 
 More detail:

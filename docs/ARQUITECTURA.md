@@ -275,7 +275,7 @@ GitHub puede empezar una tarea programada más tarde de lo previsto.
 1. Los conteos y los pesos los hace el código. La IA solo lee el resultado.
 2. Salvo en la conversación del Coach, Gemini responde en un formato fijo, y la app descarta lo que no encaja. Un error que señala tiene que estar, letra por letra, en tu texto.
 3. Un segundo lector resuelve los ejercicios sin ver la respuesta.
-4. El Coach tiene un examen propio: [`evals/cases.json`](../evals/cases.json).
+4. El Coach tiene un examen propio: [`evals/`](../evals), con un archivo de casos para cada agente.
 
 Esto reduce los errores, pero no los elimina. Las bandas de speaking y writing son estimaciones de Gemini, no notas oficiales.
 
