@@ -15,8 +15,8 @@ export function remindersView() {
   const on = areRemindersOn();
   return html`<h2 id="rem">Reminders</h2>
     <p>
-      A notification in the morning, when your task is ready, and another one in the evening only if the day is not done
-      yet. GitHub sends them, so your computer can be off. It is often late: between 7 and 11 in the morning is normal.
+      A notification at 8:40 in the morning, when your task is ready, and another one at 6:50 in the evening only if the
+      day is not done yet. They can take one or two minutes. Your computer can be off.
     </p>
     <p id="rs" role="status" class="soft">${on ? 'They are on, on this device.' : 'They are off, on this device.'}</p>
     <div class="row">
@@ -24,11 +24,8 @@ export function remindersView() {
       ><button type="button" id="r2" ${on ? '' : 'disabled'}>Send me a test</button>
     </div>
     <details>
-      <summary>I want it at an exact hour</summary>
-      <p>
-        Your calendar is exact, and GitHub is not. This opens Google Calendar with a daily event, and you only press
-        Save.
-      </p>
+      <summary>I want it at another hour</summary>
+      <p>This opens Google Calendar with a daily event, and you only press Save.</p>
       <label for="ct1">Hour</label><input id="ct1" type="time" value="09:00" /><a
         class="btn"
         id="cg"
