@@ -1,10 +1,10 @@
-// A link can open a screen: the reminders use #today, #coach...
+// A link can open a screen: the reminders use #ten, #coach...
 import { goHome, startActivity } from '../../ui/navigation.js';
 
 export function openLink() {
   const link = location.hash.slice(1);
   if (
-    /^(today|new|weak|listen|check|write|lab|test|ielts|fresh|coach|exam|practise|words|progress|session|full|sounds|mistakes|plan|story|learn|numbers|hear|desk|listening|speaking|writing|weekly|talk-[a-z0-9]+)$/.test(
+    /^(today|ten|new|weak|listen|check|write|lab|test|ielts|fresh|coach|exam|practise|words|progress|session|full|sounds|mistakes|plan|story|learn|numbers|hear|desk|listening|speaking|writing|weekly|talk-[a-z0-9]+)$/.test(
       link,
     )
   ) {

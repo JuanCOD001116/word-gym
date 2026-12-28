@@ -1,5 +1,4 @@
 // The path of today on the screen: the three missions, the chapter, the box, and more if he has time.
-import { DAILY_ANSWERS, DAILY_MINUTES } from '../../core/leveling.js';
 import { missionsOf } from './missions.js';
 import { html } from '../../lib/html.js';
 import { escapeHtml } from '../../lib/text.js';
@@ -34,13 +33,6 @@ const stepView = (step, isNow) => {
   });
 };
 
-/** What is left for today to count, with the shortest way. */
-function leftToday() {
-  const { answers, minutes } = streak();
-  const left = Math.max(1, DAILY_ANSWERS - answers);
-  return `${left} more ${left === 1 ? 'answer' : 'answers'}, or ${Math.max(1, DAILY_MINUTES - minutes)} minutes`;
-}
-
 function storyNode() {
   const now = storyNow();
   if (!now) return '';
@@ -61,7 +53,9 @@ function storyNode() {
   if (now.kind === 'chapter') {
     return nodeView({ ...base, title: `Chapter ${n}: ${title}`, text: 'It is open. 3 min', look: 'gift' });
   }
-  const text = streak().isDoneToday ? 'It opens tomorrow, when the day counts' : `It opens with ${leftToday()}`;
+  const text = streak().isDoneToday
+    ? 'It opens tomorrow, when the day counts'
+    : 'It opens when you finish any activity';
   return nodeView({ ...base, picture: 'lock', title: `Chapter ${n}: ${title}`, text, look: 'shut' });
 }
 

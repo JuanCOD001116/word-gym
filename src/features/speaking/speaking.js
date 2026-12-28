@@ -8,7 +8,7 @@ import { escapeHtml } from '../../lib/text.js';
 import { loadSounds } from '../../services/dictionary.js';
 import { correctTalk } from '../../services/examiner.js';
 import { explainGeminiError } from '../../services/gemini.js';
-import { recordRound, saveAndReport } from '../../services/outbox.js';
+import { recordActivity, saveAndReport } from '../../services/outbox.js';
 import { Recorder } from '../../services/recorder.js';
 import { playEffect } from '../../services/sound-effects.js';
 import { canSpeak, speak } from '../../services/speech.js';
@@ -314,7 +314,7 @@ class Talk {
     const isFullTest = this.how === 'full';
     const usedWords = wordsUsedWell(correction);
     const levelBefore = currentLevel();
-    recordRound(
+    recordActivity(
       talkToSave({
         kind: this.kind,
         round: isFullTest ? fullName('') : this.title,

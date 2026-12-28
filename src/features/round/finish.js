@@ -7,13 +7,17 @@ import { finishLock } from '../story/lock.js';
 import { packRound } from './pack.js';
 import { reviewView } from './review.js';
 import { connectSecondLook } from './second-look.js';
-import { today } from '../../lib/dates.js';
 import { $, app } from '../../lib/dom.js';
-import { queueRound, saveAndReport, savePausedRounds, syncPausedRounds } from '../../services/outbox.js';
+import {
+  recordActivity,
+  recordRound,
+  saveAndReport,
+  savePausedRounds,
+  syncPausedRounds,
+} from '../../services/outbox.js';
 import { playEffect } from '../../services/sound-effects.js';
-import { countedAnswers, minutesSpent } from '../../store/activity.js';
+import { activityDay, countedAnswers, minutesSpent } from '../../store/activity.js';
 import { findWord } from '../../store/answers.js';
-import { applyRound } from '../../store/apply-round.js';
 import { finishFlowStep, nextInFlow } from '../../store/flow.js';
 import { state } from '../../store/state.js';
 import { currentLevel, newStreakDays, totalKilos } from '../../store/streak.js';
@@ -30,13 +34,12 @@ const kilosOf = (answers) =>
     answers.filter((answer) => answer.item && !answer.bonus && !isRight(answer)).length,
   );
 
-function saveNewAnswers({ title, answers, sent }, minutes) {
+const SHORTEST_ACTIVITY = 5; // looking at one word is not yet an activity
+
+function saveNewAnswers({ title, answers, sent, t: startedAt }, minutes) {
   const fresh = answers.slice(sent);
-  if (fresh.length) {
-    const data = packRound(today(), title, minutes, fresh);
-    queueRound(data);
-    applyRound(data);
-  }
+  const save = answers.length >= SHORTEST_ACTIVITY ? recordActivity : recordRound;
+  if (fresh.length) save(packRound(activityDay(startedAt), title, minutes, fresh), startedAt);
   return fresh;
 }
 

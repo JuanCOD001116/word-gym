@@ -1,7 +1,6 @@
 // The correction of a talk: what is saved and what he reads.
 import { correctedText } from '../../core/sentence-check.js';
 import { stemOfItem } from '../../core/word-state.js';
-import { today } from '../../lib/dates.js';
 import { html } from '../../lib/html.js';
 import { countWords, escapeHtml, lower } from '../../lib/text.js';
 import { findWord } from '../../store/answers.js';
@@ -31,7 +30,6 @@ function wordsPerMinute(answers) {
 }
 
 export const talkToSave = ({ kind, round, title, minutes, correction, usedWords }) => ({
-  date: today(),
   round,
   minutes,
   answers: usedWords.slice(0, 8).map((word) => ({ item: word.item, result: 'right', mode: 'use' })),

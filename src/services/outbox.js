@@ -1,14 +1,16 @@
 // What leaves this device: one new file for each round, so two devices never write on each other.
 import { localStore } from '../lib/local-store.js';
 import { toBase64 } from '../lib/text.js';
+import { quietReminders } from './day-done.js';
 import { takeErrors } from './error-log.js';
 import { gemini } from './gemini.js';
 import { explainGithubError, githubFile } from './github.js';
 import { addSentRound } from './offline-copy.js';
 import { usageOfToday } from './usage.js';
-import { snapshot } from '../store/activity.js';
+import { activityDay, snapshot } from '../store/activity.js';
 import { applyRound } from '../store/apply-round.js';
 import { state } from '../store/state.js';
+import { dayCounts } from '../store/streak.js';
 
 // Rounds he left half done. They live in his repository, so any device can continue them.
 export const PAUSED_FILE = '00-System/app-paused.json';
@@ -123,4 +125,10 @@ export async function saveAndReport(el) {
 export function recordRound(data) {
   queueRound(data);
   applyRound(data);
+  state.lastDay = data.date;
+  if (!state.isDemo && dayCounts(data.date)) quietReminders(data.date);
 }
+
+/** An activity that he has done until the end. It is of the day when he started it, and it is enough for that day. */
+export const recordActivity = (data, startedAt) =>
+  recordRound({ ...data, date: activityDay(startedAt), finished: true });

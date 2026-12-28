@@ -1,6 +1,6 @@
 // The tab Progress: level, streak, what to train next, skills and words.
-import { DAILY_ANSWERS, DAILY_MINUTES, formatKilos, GEAR, kilosForLevel } from '../../core/leveling.js';
-import { DAYS_FOR_A_REST, MOST_RESTS } from '../../core/rest-days.js';
+import { formatKilos, GEAR, kilosForLevel } from '../../core/leveling.js';
+import { DAYS_FOR_A_SHIELD, MOST_SHIELDS } from '../../core/shields.js';
 import { weakestList } from '../practise/weakest.js';
 import { thenAndNow } from '../story/then-and-now.js';
 import { goalView, skillsView } from './skills-graph.js';
@@ -12,12 +12,12 @@ import { dayCounts } from '../../store/streak.js';
 import { icon } from '../../ui/icons.js';
 import { kilo, scene } from '../../ui/kilo.js';
 
-/** The days that do not break the streak. He wins them, so losing a day is not losing everything. */
-function restText({ rests, towards }) {
-  const saved = rests ? `${rests} rest ${rests === 1 ? 'day' : 'days'} saved. If you miss a day, it covers you.` : '';
-  if (rests === MOST_RESTS) return `${saved} That is the most that you can save.`;
-  const left = DAYS_FOR_A_REST - towards;
-  return `${saved} ${left} more ${left === 1 ? 'day' : 'days'} of study and you win ${rests ? 'another' : 'a'} rest day.`;
+/** The shields save the streak on a day without study. He wins them, and he sees it when he comes back. */
+function shieldText({ shields, towards }) {
+  const has = `${shields} of ${MOST_SHIELDS} shields. `;
+  if (shields === MOST_SHIELDS) return `${has}That is the most that you can have.`;
+  const left = DAYS_FOR_A_SHIELD - towards;
+  return `${has}${left} more ${left === 1 ? 'day' : 'days'} of study and you win ${shields ? 'the other' : 'one'}. Each one takes the hit of a day without study.`;
 }
 
 export function progressTab({ mastered, improving, weak, streak, kilos, level }) {
@@ -26,7 +26,6 @@ export function progressTab({ mastered, improving, weak, streak, kilos, level })
     ...Object.keys(state.workByDay),
   ]);
   const { mistakes } = countMistakes();
-  const answersLeft = DAILY_ANSWERS - streak.answers;
   const from = kilosForLevel(level);
   const to = kilosForLevel(level + 1);
   const nextGear = GEAR.find(([needed]) => needed > level);
@@ -47,7 +46,7 @@ export function progressTab({ mastered, improving, weak, streak, kilos, level })
       <div>
         <b>${streak.days} ${streak.days === 1 ? 'day' : 'days'} in a row</b
         ><span
-          >${streak.isDoneToday ? 'Today counts. See you tomorrow.' : `${streak.days ? 'Keep it alive today' : 'Start it today'}: ${answersLeft} more ${answersLeft === 1 ? 'answer' : 'answers'}, or ${DAILY_MINUTES - streak.minutes} more minutes with your tutor or here.`}</span
+          >${streak.isDoneToday ? 'Today counts. See you tomorrow.' : `${streak.days ? 'Keep it alive today' : 'Start it today'}: finish any activity, or study 15 minutes with your tutor.`}</span
         >
       </div>
     </section>
@@ -57,13 +56,17 @@ export function progressTab({ mastered, improving, weak, streak, kilos, level })
         const ok = dayCounts(day);
         return html`<span
           >${new Date(`${day}T12:00:00`).toLocaleDateString('en-GB', { weekday: 'narrow' })}<i
-            class="${ok ? 'on' : streak.covered.includes(day) ? 'rest' : days.has(day) ? 'half' : ''} ${i === 6 ? 't' : ''}"
+            class="${ok ? 'on' : streak.covered.includes(day) ? 'saved1' : days.has(day) ? 'half' : ''} ${i === 6 ? 't' : ''}"
             >${ok ? '✓' : ''}</i
           ></span
         >`;
       }).join('')}
     </div>
-    <p class="soft small rests">${icon('rest')}<span>${restText(streak)}</span></p>
+    <p class="soft small shields">
+      ${Array.from({ length: MOST_SHIELDS }, (_, i) => html`<i class="${i < streak.shields ? 'got' : ''}">${icon('shield')}</i>`).join('')}<span
+        >${shieldText(streak)}</span
+      >
+    </p>
     ${goalView()}
     <h2>What to train next</h2>
     <p class="soft small">The most urgent is first.</p>

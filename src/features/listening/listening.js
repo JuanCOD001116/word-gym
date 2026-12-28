@@ -4,12 +4,11 @@ import { marksByPart } from '../../core/ielts-questions.js';
 import { normalizeHeard } from '../../core/listening-answers.js';
 import { coachBox } from '../coach/diagnosis.js';
 import { savePart } from '../exam/full-exam.js';
-import { today } from '../../lib/dates.js';
 import { $, app, onClick } from '../../lib/dom.js';
 import { html } from '../../lib/html.js';
 import { editDistance, escapeHtml } from '../../lib/text.js';
 import { loadAudio } from '../../services/listening-audio.js';
-import { recordRound, saveAndReport } from '../../services/outbox.js';
+import { recordActivity, saveAndReport } from '../../services/outbox.js';
 import { playEffect } from '../../services/sound-effects.js';
 import { minutesSpent } from '../../store/activity.js';
 import { attemptToSave, examAttempts } from '../../store/attempts.js';
@@ -279,8 +278,7 @@ class ListeningTest {
   save(marks, attempts) {
     const right = marks.filter(Boolean).length;
     const note = this.isTraining ? 'with pauses' : '';
-    recordRound({
-      date: today(),
+    recordActivity({
       round: this.roundName,
       minutes: minutesSpent(),
       answers: [],

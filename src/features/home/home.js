@@ -4,7 +4,9 @@ import { stateOf } from '../../core/word-state.js';
 import { beginSuggested } from '../coach/diagnosis.js';
 import { examEvents, examTab, fullTab } from '../exam/full-exam.js';
 import { sundayPart, sundayTab } from '../exam/sunday-exam.js';
+import { startCountdown } from './countdown.js';
 import { offlineNote } from './offline-note.js';
+import { showStreakNews } from './streak-news.js';
 import { todayTab } from './today.js';
 import { listeningTab } from '../listening/listening.js';
 import { planTab } from '../plan/plan.js';
@@ -222,6 +224,8 @@ export function goHome(note, look = 'err', tab) {
     (note ? html`<p class="${look}">${escapeHtml(note)}</p>` : '') +
     TABS[state.tab](numbers);
   connectButtons();
+  startCountdown();
+  showStreakNews();
 }
 
 /** New material arrived. The main screen is drawn again only if nothing is open and he is not writing. */

@@ -1,5 +1,5 @@
 // The round that is open: what counts, what comes back and what is saved to continue later.
-import { today } from '../lib/dates.js';
+import { studyDay } from '../core/study-day.js';
 import { state } from './state.js';
 
 export const serializeSteps = (steps) =>
@@ -23,9 +23,12 @@ export const snapshot = () => {
     total,
     ...(locks && { locks }),
     steps: serializeSteps(state.activity.steps),
-    date: today(),
+    date: activityDay(),
   };
 };
+
+/** The day of the activity that is open. startedAt: for one that has just closed. */
+export const activityDay = (startedAt = state.activity?.t ?? Date.now()) => studyDay(startedAt, Date.now());
 
 export const minutesSpent = () => Math.max(1, Math.min(60, Math.round((Date.now() - state.activity.t) / 6e4)));
 

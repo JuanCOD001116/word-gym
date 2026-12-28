@@ -1,7 +1,6 @@
 // The end of the ten questions: what is saved and what he reads.
 import { AREAS_UI, partName, reasonText, weakestPart } from '../../core/areas.js';
 import { tally } from '../../core/ielts-questions.js';
-import { today } from '../../lib/dates.js';
 import { html } from '../../lib/html.js';
 import { escapeHtml } from '../../lib/text.js';
 import { icon } from '../../ui/icons.js';
@@ -46,7 +45,6 @@ export function tenToSave({ questions, corrections, minutes }) {
     ...corrected.flatMap(([, correction]) => correction.written),
   ];
   return {
-    date: today(),
     round: 'Ten questions',
     minutes,
     answers: marked

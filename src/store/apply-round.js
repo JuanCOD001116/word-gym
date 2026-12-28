@@ -165,15 +165,16 @@ const markDone = (date, name) => (state.doneByDay[date] ??= new Set()).add(name)
 
 const KILOS_A_MINUTE = 10; // speaking and writing have no right and wrong answers: the minutes count
 
-function addToDay(date, { answers, minutes = 0, kilos }) {
-  const day = (state.workByDay[date] ??= { answers: 0, minutes: 0, kilos: 0 });
+function addToDay(date, { answers, minutes = 0, kilos, finished }) {
+  const day = (state.workByDay[date] ??= { answers: 0, minutes: 0, kilos: 0, finished: 0 });
+  day.finished = (day.finished || 0) + (finished ? 1 : 0);
   day.answers += answers;
   day.minutes += minutes;
   day.kilos += kilos;
 }
 
 function addWork(round) {
-  const { date, answers = [], pending = [], sentences, explain, chat, reward, minutes = 0 } = round;
+  const { date, answers = [], pending = [], sentences, explain, chat, reward, finished, minutes = 0 } = round;
   const exams = examsOf(round);
   const sum = (field) => exams.reduce((total, exam) => total + (exam[field] || 0), 0);
   const asked = answers.length + pending.length + (sentences?.total || 0) + sum('total');
@@ -181,19 +182,31 @@ function addWork(round) {
   const right = countRight(answers) + (sentences?.right || 0) + sum('right');
   const countsMinutes = exams.some((exam) => !exam.total) || chat || reward || (explain && !asked);
   const kilos = kilosFor(right, asked - right) + (countsMinutes ? minutes * KILOS_A_MINUTE : 0);
-  addToDay(date, { answers: asked, minutes, kilos });
+  addToDay(date, { answers: asked, minutes, kilos, finished });
 }
 
 /** A line of sessions.jsonl: what he did in the app or with his tutor, any day. */
 export function addSavedSession(session) {
-  const { project, date, skill, correct = 0, total, pending, minutes = 0, band, topic = '', skills } = session;
+  const {
+    project,
+    date,
+    skill,
+    correct = 0,
+    total,
+    pending,
+    minutes = 0,
+    band,
+    topic = '',
+    skills,
+    finished,
+  } = session;
   if (project === 'english') {
     state.sessions.push({ date, skill, correct: session.correct, total, band, topic: topic || '', skills });
   }
   const asked = (total || 0) + (pending || 0);
   const right = correct || 0;
   const kilos = kilosFor(right, asked - right) + (total ? 0 : (minutes || 0) * KILOS_A_MINUTE);
-  addToDay(date, { answers: asked, minutes: minutes || 0, kilos });
+  addToDay(date, { answers: asked, minutes: minutes || 0, kilos, finished });
   markDone(date, topic?.startsWith('app: ') ? topic.slice('app: '.length) : 'tutor');
 }
 

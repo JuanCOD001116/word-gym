@@ -8,7 +8,7 @@ import { html } from '../../lib/html.js';
 import { countWords, escapeHtml, lower, tidy } from '../../lib/text.js';
 import { correctWriting } from '../../services/examiner.js';
 import { explainGeminiError } from '../../services/gemini.js';
-import { queueRound, recordRound, saveAndReport, sendOutbox } from '../../services/outbox.js';
+import { queueRound, recordActivity, saveAndReport, sendOutbox } from '../../services/outbox.js';
 import { playEffect } from '../../services/sound-effects.js';
 import { minutesSpent } from '../../store/activity.js';
 import { finishFlowStep, fullName } from '../../store/flow.js';
@@ -193,7 +193,7 @@ class Desk {
     const levelBefore = currentLevel();
     const usedWords = wordsUsedWell(this.wantedWords, text, correction.errors);
     const round = this.isFullTest ? fullName('') : this.task.round;
-    recordRound(textToSave({ task: this.task, round, minutes, text, correction, usedWords }));
+    recordActivity(textToSave({ task: this.task, round, minutes, text, correction, usedWords }));
     finishFlowStep(`Around band ${correction.band}`);
     app.innerHTML = reportView({
       correction,

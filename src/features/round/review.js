@@ -6,6 +6,7 @@ import { whenText } from '../../lib/dates.js';
 import { html } from '../../lib/html.js';
 import { escapeHtml } from '../../lib/text.js';
 import { findWord } from '../../store/answers.js';
+import { streakText } from '../../store/streak.js';
 import { sentenceWithIpa, soundLine } from '../../ui/pronunciation.js';
 import { mistakeList, otherWays, usageBox } from '../../ui/word-parts.js';
 
@@ -69,12 +70,7 @@ function levelUp({ levelBefore, level }) {
   return html`<p class="party">Level ${level}. ${prize}</p>`;
 }
 
-const streak = (days) =>
-  days
-    ? html`<p class="party">
-        Today counts. ${days === 1 ? 'Your streak starts now: 1 day.' : `${days} days in a row.`}
-      </p>`
-    : '';
+const streak = (days) => (days ? html`<p class="party">${streakText(days)}</p>` : '');
 
 const waitingBox = (waiting) =>
   waiting.length

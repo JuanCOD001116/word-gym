@@ -1,67 +1,124 @@
+// The clock in the cloud, with a pretend GitHub and a pretend phone.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { afterEach, test } from 'node:test';
-import clock, { start, TASKS } from '../../clock/clock.js';
+import { deflateRawSync } from 'node:zlib';
+import clock, { WORK } from '../../clock/clock.js';
+import { firstFileOf } from '../../clock/unzip.js';
 
-const env = { GITHUB_KEY: 'a-key', REPO: 'someone/notes' };
+const PHONE = 'https://push.example/phone';
+const FILE = 'https://files.example/messages.zip';
+const env = { GITHUB_KEY: 'a-key', REPO: 'someone/notes', PAUSE_MS: 0 };
 const realFetch = globalThis.fetch;
-let calls = [];
+const realLog = console.log;
+afterEach(() => {
+  globalThis.fetch = realFetch;
+  console.log = realLog;
+});
 
-/** GitHub answers with these statuses, one for each call. "null" is a connection that breaks. */
-function github(...statuses) {
-  calls = [];
-  globalThis.fetch = async (url, options) => {
-    calls.push({ url, ...options });
-    const status = statuses[calls.length - 1];
-    if (status === null) throw new TypeError('no connection');
-    return new Response(null, { status });
-  };
+/** A zip with one file, as GitHub makes it: the size is not at the start, only in the index. */
+function zipOf(text, method = 8) {
+  const name = Buffer.from('messages.json');
+  const data = method ? deflateRawSync(text) : Buffer.from(text);
+  const start = Buffer.alloc(30);
+  start.writeUInt32LE(0x04034b50, 0);
+  start.writeUInt16LE(method, 8);
+  start.writeUInt16LE(name.length, 26);
+  const row = Buffer.alloc(46);
+  row.writeUInt32LE(0x02014b50, 0);
+  row.writeUInt16LE(method, 10);
+  row.writeUInt32LE(data.length, 20);
+  row.writeUInt16LE(name.length, 28);
+  const end = Buffer.alloc(22);
+  end.writeUInt32LE(0x06054b50, 0);
+  end.writeUInt32LE(start.length + name.length + data.length, 16);
+  return new Uint8Array(Buffer.concat([start, name, data, row, name, end])).buffer;
 }
 
-afterEach(() => (globalThis.fetch = realFetch));
+const envelope = (at, to = PHONE) => ({
+  at,
+  to,
+  headers: { ttl: '60' },
+  body: Buffer.from('closed').toString('base64'),
+});
 
-test('each moment starts its own workflow, with the key only in the header', async () => {
-  for (const [cron, workflow] of Object.entries(TASKS)) {
-    github(204);
-    await clock.scheduled({ cron }, env);
-    assert.equal(calls.length, 1);
-    assert.equal(calls[0].url, `https://api.github.com/repos/someone/notes/actions/workflows/${workflow}/dispatches`);
-    assert.equal(calls[0].headers.authorization, 'Bearer a-key');
-    assert.deepEqual(JSON.parse(calls[0].body), { ref: 'main' });
+/** answers: what each address says, or a list to say one thing each time. */
+function pretend(messages, answers = {}) {
+  const calls = [];
+  const artifact = (id, created_at, expired = false) => ({ id, created_at, expired });
+  const usual = {
+    'actions/artifacts?': () =>
+      Response.json({ artifacts: [artifact(1, '2026-12-28T10:00:00Z'), artifact(2, '2026-12-29T10:00:00Z')] }),
+    'artifacts/2/zip': () => new Response(null, { status: 302, headers: { location: FILE } }),
+    [FILE]: () => new Response(zipOf(JSON.stringify(messages))),
+    dispatches: () => new Response(null, { status: 204 }),
+    [PHONE]: () => new Response(null, { status: 201 }),
+  };
+  globalThis.fetch = async (url, options = {}) => {
+    calls.push({ url, ...options });
+    const [name] = Object.keys(usual).filter((part) => url.includes(part));
+    const own = answers[name]?.shift();
+    if (own === null) throw new TypeError('no connection');
+    return own ? new Response(null, { status: own }) : usual[name]();
+  };
+  console.log = () => {};
+  return { calls, to: (part) => calls.filter(({ url }) => url.includes(part)) };
+}
+
+const tick = (time) => clock.scheduled({ scheduledTime: Date.parse(time) }, env);
+
+test('it posts the messages of this moment, and only those', async () => {
+  const world = pretend([envelope('2026-12-29T14:00Z'), envelope('2026-12-29T17:00Z')]);
+  await tick('2026-12-29T14:00:24Z');
+  assert.equal(world.to(PHONE).length, 1);
+  assert.equal(Buffer.from(world.to(PHONE)[0].body).toString(), 'closed');
+  assert.equal(world.to('dispatches').length, 0);
+});
+
+test('the key only goes to GitHub', async () => {
+  const world = pretend([envelope('2026-12-29T14:00Z')]);
+  await tick('2026-12-29T14:00:00Z');
+  for (const { url, headers } of world.calls) {
+    assert.equal(!!headers?.authorization, url.startsWith('https://api.github.com/repos/someone/notes/'), url);
+  }
+});
+
+test('each work starts at its hour', async () => {
+  for (const [hour, workflow] of Object.entries(WORK)) {
+    const world = pretend([]);
+    await tick(`2026-12-29T${hour}:09Z`);
+    assert.equal(world.to('dispatches').length, 1);
+    assert.ok(world.to(`workflows/${workflow}/`).length, workflow);
+    assert.match(hour, /^\d\d:\d0$/); // it wakes up every ten minutes
   }
 });
 
 test('a problem that passes alone is tried again', async () => {
-  github(502, null, 204);
-  await start('daily-words.yml', env, 0);
-  assert.equal(calls.length, 3);
+  const world = pretend([envelope('2026-12-29T14:00Z')], { 'actions/artifacts?': [502, null] });
+  await tick('2026-12-29T14:00:00Z');
+  assert.equal(world.to('actions/artifacts?').length, 3);
+  assert.equal(world.to(PHONE).length, 1);
 });
 
-test('it does not try forever', async () => {
-  github(500, 500, 500, 204);
-  await assert.rejects(start('daily-words.yml', env, 0), /GitHub answered 500/);
-  assert.equal(calls.length, 3);
-});
-
-test('an old key fails at once, and the message never has the key', async () => {
-  github(401);
-  await assert.rejects(start('daily-words.yml', env, 0), (error) => {
-    assert.match(error.message, /401/);
+test('without the messages, the work of the day still starts, and the moment is in red', async () => {
+  const world = pretend([], { 'actions/artifacts?': [404] });
+  await assert.rejects(tick('2026-12-29T13:30:00Z'), (error) => {
+    assert.match(error.message, /GitHub answered 404/);
     assert.ok(!error.message.includes('a-key'));
     return true;
   });
-  assert.equal(calls.length, 1);
+  assert.equal(world.to('actions/artifacts?').length, 1);
+  assert.equal(world.to('dispatches').length, 1);
 });
 
-test('without a key or with an unknown moment, it says it', async () => {
-  github();
-  await assert.rejects(start('daily-words.yml', { REPO: 'x/y' }, 0), /GITHUB_KEY is missing/);
-  await assert.rejects(clock.scheduled({ cron: '0 0 * * *' }, env), /Nothing is planned/);
-  assert.equal(calls.length, 0);
+test('a phone that turned them off is not a problem, and a message that fails is', async () => {
+  pretend([envelope('2026-12-29T14:00Z')], { [PHONE]: [410] });
+  await tick('2026-12-29T14:00:00Z');
+  pretend([envelope('2026-12-29T14:00Z')], { [PHONE]: [403] });
+  await assert.rejects(tick('2026-12-29T14:00:00Z'), /1 of 1 messages did not go out: 403/);
 });
 
-test('Cloudflare wakes it up at the same moments that the code knows', () => {
-  const config = readFileSync(new URL('../../clock/wrangler.jsonc', import.meta.url), 'utf8');
-  const crons = JSON.parse(config.match(/"crons": (\[.*?\])/)[1]);
-  assert.deepEqual(crons, Object.keys(TASKS));
+test('it opens both kinds of zip, and nothing else', async () => {
+  assert.equal(await firstFileOf(zipOf('Ñandú')), 'Ñandú');
+  assert.equal(await firstFileOf(zipOf('Ñandú', 0)), 'Ñandú');
+  await assert.rejects(firstFileOf(new ArrayBuffer(200)), /not a zip/);
 });

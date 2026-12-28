@@ -2,14 +2,13 @@
 import { PLAN_PARTS, PLAN_SCHEMA } from '../../core/schemas.js';
 import { correctedText, validErrors } from '../../core/sentence-check.js';
 import { SAMPLE_PLAN } from '../../demo/samples.js';
-import { today } from '../../lib/dates.js';
 import { $, app } from '../../lib/dom.js';
 import { html } from '../../lib/html.js';
 import { escapeHtml, tidy } from '../../lib/text.js';
 import { askGemini } from '../../services/coach-team.js';
 import { sampleAnswer } from '../../services/examiner.js';
 import { explainGeminiError } from '../../services/gemini.js';
-import { recordRound, saveAndReport } from '../../services/outbox.js';
+import { recordActivity, saveAndReport } from '../../services/outbox.js';
 import { playEffect } from '../../services/sound-effects.js';
 import { minutesSpent } from '../../store/activity.js';
 import { nextUnasked } from '../../store/prompts.js';
@@ -109,8 +108,7 @@ export function openEssayPlan(keepTask) {
     const text = Object.values(plan).join(' ');
     const errors = validErrors(opinion.errors, text);
     const levelBefore = currentLevel();
-    recordRound({
-      date: today(),
+    recordActivity({
       round: 'Essay plan',
       chat: true,
       minutes: minutesSpent(),

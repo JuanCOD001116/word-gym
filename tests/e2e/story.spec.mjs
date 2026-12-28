@@ -18,7 +18,7 @@ test('the chapter opens when the day counts, he reads it, and the next one waits
   page,
   request,
 }) => {
-  await expect(node(page, 'Chapter 1')).toContainText('It opens with 10 more answers, or 15 minutes');
+  await expect(node(page, 'Chapter 1')).toContainText('It opens when you finish any activity');
   await todayCounts(page);
   await expect(node(page, 'Chapter 1')).toContainText('It is open');
   await node(page, 'Chapter 1').locator('button').click();
@@ -175,10 +175,10 @@ test('him against him: what he failed days ago and is right today', async ({ pag
   await expect(page.locator('.versus-list')).toContainText('scarce');
 });
 
-test('a rest day covers a day without study, and he sees it', async ({ page }) => {
+test('a shield covers a day without study, and he sees it', async ({ page }) => {
   const days = [7, 6, 5, 4, 3, 1].map((ago) => count(addDays(today(), -ago))).join();
   await look(page, `(state.workByDay={},${days},goHome(null,'','progress'))`);
   await expect(page.locator('.streak b')).toHaveText('6 days in a row');
-  await expect(page.locator('.week .rest')).toHaveCount(1);
-  await expect(page.locator('.rests')).toContainText('4 more days of study');
+  await expect(page.locator('.week .saved1')).toHaveCount(1);
+  await expect(page.locator('.shields')).toContainText('0 of 2 shields. 4 more days of study');
 });

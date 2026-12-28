@@ -3,7 +3,7 @@ import { $ } from '../lib/dom.js';
 import { html } from '../lib/html.js';
 import { canSpeak } from '../services/speech.js';
 import { state } from '../store/state.js';
-import { currentLevel, newStreakDays } from '../store/streak.js';
+import { currentLevel, newStreakDays, streakText } from '../store/streak.js';
 import { setStatus } from './header.js';
 import { kilo } from './kilo.js';
 
@@ -91,7 +91,7 @@ export const copyForTutor = async (button, text) => {
 
 export const celebration = (lv0) => {
   const days = state.isDemo ? 0 : newStreakDays();
-  return `${days ? html`<p class="party">Today counts. ${days === 1 ? 'Your streak starts now: 1 day.' : `${days} days in a row.`}</p>` : ''}${currentLevel() > lv0 ? html`<p class="party">Level ${currentLevel()}.</p>` : ''}`;
+  return `${days ? html`<p class="party">${streakText(days)}</p>` : ''}${currentLevel() > lv0 ? html`<p class="party">Level ${currentLevel()}.</p>` : ''}`;
 };
 
 export const BACK_TO_PRACTISE = html`<button data-go="practise" class="back1">

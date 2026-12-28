@@ -1,6 +1,7 @@
 // The first tab: what Kilo says, the news and the path of the day.
 import { DAILY_ANSWERS, DAILY_MINUTES } from '../../core/leveling.js';
 import { STATE_LABELS, stateOf } from '../../core/word-state.js';
+import { countdownView } from './countdown.js';
 import { dayOptionsView, dayPath } from './day-path.js';
 import { pathView } from './path-view.js';
 import { planCard } from '../plan/plan.js';
@@ -76,7 +77,6 @@ const TUTOR_COMMANDS = [
 
 /** What Kilo says: short, true and without guilt. */
 function greeting({ days, isDoneToday, answers, minutes }, steps) {
-  const left = DAILY_ANSWERS - answers;
   const news1 = unreadDecisions().length;
   const done = steps.every((step) => step.done);
   const gapDays = Object.keys(state.workByDay)
@@ -95,16 +95,12 @@ function greeting({ days, isDoneToday, answers, minutes }, steps) {
     return ['think', `I have news about ${news1} ${news1 === 1 ? 'answer' : 'answers'}.`, 'Have a look below.'];
   }
   if (answers || minutes) {
-    return [
-      'happy',
-      `${left} more ${left === 1 ? 'answer' : 'answers'} and today is yours.`,
-      `Or ${DAILY_MINUTES - minutes} more minutes, here or with your tutor.`,
-    ];
+    return ['happy', 'You have started. Now finish one.', 'One whole activity, any of them, and today counts.'];
   }
   if (gapDays && gapDays < addDays(today(), -2)) {
-    return ['happy', 'Good to see you.', 'We start light: ten answers are enough.'];
+    return ['happy', 'Good to see you.', 'We start light: one activity, the one that you like.'];
   }
-  return ['happy', 'Ready to lift?', 'Ten answers or 15 minutes, and today counts.'];
+  return ['happy', 'Ready to lift?', 'Finish any activity, and today counts.'];
 }
 
 export function todayTab({ streak }) {
@@ -122,7 +118,7 @@ export function todayTab({ streak }) {
         </div>
       </div>
     </section>
-    ${state.isDemo ? '<p class="soft small">Demo with sample words. Nothing is saved.</p>' : ''}${planCard()}${pausedCards()}${decisionNews()}${
+    ${countdownView(streak)}${state.isDemo ? '<p class="soft small">Demo with sample words. Nothing is saved.</p>' : ''}${planCard()}${pausedCards()}${decisionNews()}${
       currentSession()
         ? html`<section class="pause">
             <p>

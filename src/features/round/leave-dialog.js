@@ -1,10 +1,9 @@
 // What happens when he leaves in the middle of a round.
 import { askToLeave } from './lifecycle.js';
 import { packRound } from './pack.js';
-import { today } from '../../lib/dates.js';
 import { $, app } from '../../lib/dom.js';
 import { recordRound, saveAndReport, savePausedRounds } from '../../services/outbox.js';
-import { minutesSpent, snapshot } from '../../store/activity.js';
+import { activityDay, minutesSpent, snapshot } from '../../store/activity.js';
 import { state } from '../../store/state.js';
 import { goHome } from '../../ui/navigation.js';
 import { guardBackButton } from '../../ui/page.js';
@@ -24,7 +23,7 @@ export function connectLeaveDialog() {
     const part = state.activity.answers.slice(state.activity.sent);
     round.i = state.activity.i + (state.activity.answered ? 1 : 0);
     if (part.length) {
-      const data = packRound(today(), state.activity.title, minutesSpent(), part);
+      const data = packRound(activityDay(), state.activity.title, minutesSpent(), part);
       recordRound(data);
     }
     round.sent = round.answers.length;

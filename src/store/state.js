@@ -9,6 +9,7 @@ export const state = {
   geminiKey: localStore.get('ai', ''),
   isDemo: false,
   sentRounds: [], // what this device has sent since the app is open: [{ name, data }]
+  isUpToDate: false, // GitHub has said the last word since the app is open
   isOffline: false, // what he sees is the last copy of this device
 
   // His vocabulary and everything he has done
@@ -23,6 +24,7 @@ export const state = {
   attempts: [],
   workByDay: {},
   doneByDay: {},
+  lastDay: '', // of the last thing that he recorded
   recentRounds: [],
 
   // Answers that a slower and stricter check decides

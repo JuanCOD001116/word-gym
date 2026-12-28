@@ -9,7 +9,7 @@ import { $, app } from '../../lib/dom.js';
 import { html } from '../../lib/html.js';
 import { escapeHtml } from '../../lib/text.js';
 import { loadSounds } from '../../services/dictionary.js';
-import { recordRound, saveAndReport } from '../../services/outbox.js';
+import { recordActivity, saveAndReport } from '../../services/outbox.js';
 import { playEffect } from '../../services/sound-effects.js';
 import { canSpeak } from '../../services/speech.js';
 import { minutesSpent } from '../../store/activity.js';
@@ -176,7 +176,7 @@ class TenQuestions {
     const corrections = await this.correctLate();
     if (!this.isOpen) return;
     const levelBefore = currentLevel();
-    recordRound(tenToSave({ questions, corrections, minutes }));
+    recordActivity(tenToSave({ questions, corrections, minutes }));
     scrollTo(0, 0);
     app.innerHTML = reportView({ questions, corrections, levelBefore, weakest: weakMap()[0] });
     const { right, total } = totalOf(questions);

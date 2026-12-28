@@ -127,7 +127,7 @@ Lo que trabaja con la app cerrada está en Python, en el repositorio privado, y 
 | **El camino del día**                             | [`day-path.js`](../src/features/home/day-path.js)                                                                                                                           |
 | **Plan por semanas**                              | [`week-plan.js`](../src/core/week-plan.js) (el cálculo), [`exam-plan.js`](../src/store/exam-plan.js) (tus datos), [`plan.js`](../src/features/plan/plan.js) (la pantalla)   |
 | **Misiones, historia, candados y cofres**         | [`missions.js`](../src/features/home/missions.js), [`features/story/`](../src/features/story), [`rewards.js`](../src/store/rewards.js), [`locks.js`](../src/store/locks.js) |
-| Días de descanso de la racha                      | [`rest-days.js`](../src/core/rest-days.js)                                                                                                                                  |
+| Escudos de la racha, y qué día cuenta             | [`shields.js`](../src/core/shields.js), [`study-day.js`](../src/core/study-day.js), [`streak.js`](../src/store/streak.js)                                                   |
 | Tú contra tú                                      | [`then-and-now.js`](../src/store/then-and-now.js)                                                                                                                           |
 | Trabajar sin conexión                             | [`offline-copy.js`](../src/services/offline-copy.js), [`sw.js`](../sw.js)                                                                                                   |
 | Registro de errores                               | [`error-log.js`](../src/services/error-log.js), [`error-text.js`](../src/core/error-text.js)                                                                                |
@@ -269,21 +269,30 @@ En modelos ya entrenados por otros: Gemini, que entiende y escribe, y Kokoro, qu
 
 ## 6. Lo que trabaja con la app cerrada
 
-| Tarea de GitHub           | Cuándo                                | Qué hace                                                    |
-| :------------------------ | :------------------------------------ | :---------------------------------------------------------- |
-| Save app rounds           | Al terminar una ronda                 | Suma la ronda y recalcula los pesos                         |
-| Daily words               | Cada mañana, con varios intentos      | Palabras del día, plan del Coach y notificación             |
-| Evening reminder          | Al final de la tarde                  | Te avisa solo si falta la tarea                             |
-| New exercises             | 9:11 a. m. y 12:37 p. m.              | Ejercicios, textos y audios nuevos cuando quedan pocos      |
-| Voices for the new audios | Cuando hay un audio nuevo             | Le pone voz con Kokoro                                      |
-| Listening audio           | Dos veces al día                      | Cambia unas voces por las de Gemini                         |
-| Second reader             | 4:17 a. m.                            | Responde lo nuevo sin ver las respuestas y retira lo dudoso |
-| Pronunciation             | Cuando hay palabras nuevas            | Escribe su IPA con diccionarios                             |
-| Weekly check              | Domingo por la tarde                  | Resumen y tres metas                                        |
-| Exam of the agent         | Lunes, o si cambian sus instrucciones | Examina al Coach con casos de respuesta conocida            |
-| Tests                     | Al cambiar los scripts o los datos    | Comprueba que nada se rompió                                |
+| Tarea de GitHub           | Cuándo                                         | Qué hace                                                     |
+| :------------------------ | :--------------------------------------------- | :----------------------------------------------------------- |
+| Save app rounds           | Al terminar una ronda                          | Suma la ronda, recalcula los pesos y los mensajes            |
+| Daily words               | 8:30 a. m.                                     | Palabras del día, plan del Coach y los mensajes de tres días |
+| Messages of the day       | Si cambian los textos, o estudias con el tutor | Vuelve a preparar los mensajes                               |
+| New exercises             | 9:10 a. m.                                     | Ejercicios, textos y audios nuevos cuando quedan pocos       |
+| Voices for the new audios | Cuando hay un audio nuevo                      | Le pone voz con Kokoro                                       |
+| Listening audio           | Dos veces al día                               | Cambia unas voces por las de Gemini                          |
+| Second reader             | 4:17 a. m.                                     | Responde lo nuevo sin ver las respuestas y retira lo dudoso  |
+| Pronunciation             | Cuando hay palabras nuevas                     | Escribe su IPA con diccionarios                              |
+| Weekly check              | Domingo por la tarde                           | Resumen y tres metas                                         |
+| Exam of the agent         | Lunes, o si cambian sus instrucciones          | Examina al Coach con casos de respuesta conocida             |
+| Tests                     | Al cambiar los scripts o los datos             | Comprueba que nada se rompió                                 |
 
-GitHub puede empezar una tarea programada con horas de retraso. Por eso los dos avisos los arranca un [reloj en Cloudflare](../clock/README.md), a las 8:40 a. m. y a las 6:50 p. m. El horario de GitHub queda de reserva.
+GitHub puede empezar una tarea programada con horas de retraso. Por eso las que tienen hora fija las arranca un [reloj en Cloudflare](../clock/README.md), que despierta cada diez minutos. El horario de GitHub queda de reserva.
+
+### Las notificaciones
+
+1. Cada mañana, y después de cada ronda, GitHub escribe **todos los mensajes de los próximos tres días** según lo que has hecho.
+2. Cifra cada uno para tu teléfono y lo firma. Quedan como sobres cerrados, cada uno con su hora.
+3. El reloj solo toma el sobre de esa hora y lo envía. No puede leerlo, no sabe a quién va y no gasta minutos de GitHub.
+4. Si terminas algo cuando un sobre ya iba en camino, el teléfono lo sabe y muestra otro texto.
+
+Los textos están en `00-System/messages.md` de tu repositorio, y las horas en `domain/notifications.py`.
 
 ## 7. Los archivos de tu memoria
 

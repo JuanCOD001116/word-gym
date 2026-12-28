@@ -89,11 +89,6 @@ function startRound(mode, topic, push) {
 
 export async function startActivity(mode, topic, push = 0) {
   if (mode === 'coach') return openCoach();
-  if (mode === 'ten') {
-    if (isInRound()) return;
-    if (state.activity) closeActivity();
-    return openTenQuestions();
-  }
   await waitForExercises();
   if (mode === 'fresh') return freshRound();
   if (isInRound()) return; // he pressed twice
@@ -106,6 +101,7 @@ export async function startActivity(mode, topic, push = 0) {
     scrollTo(0, 0);
     return goHome(null, '', mode);
   }
+  if (mode === 'ten') return openTenQuestions();
   if (mode === 'story') return openStory();
   if (mode === 'box') return openBox();
   if (mode === 'learn') return openLessons(state.savedWords, 'words');

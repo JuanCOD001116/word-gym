@@ -4,6 +4,7 @@ import { openCoach } from './features/coach/chat.js';
 import { openFullPart } from './features/exam/full-exam.js';
 import { goHome, refreshHome } from './features/home/home.js';
 import { openLink } from './features/home/route.js';
+import { showStreakNews } from './features/home/streak-news.js';
 import { wakeWaitingWords } from './features/home/today.js';
 import { openLessons } from './features/lessons/lessons.js';
 import { deepenWord, openSentence } from './features/lessons/sentence.js';
@@ -65,6 +66,10 @@ function connectPage() {
   addEventListener('visibilitychange', () => {
     if (document.hidden && state.connection) flushChat();
   });
+  // he pressed a reminder and the app was already open
+  navigator.serviceWorker?.addEventListener('message', ({ data }) => {
+    if (data?.open && !state.activity) location.hash = data.open;
+  });
   addEventListener('online', reconnect);
   addEventListener('hashchange', () => {
     if (!state.activity && location.hash && (state.connection || state.isDemo) && state.words.length) openLink();
@@ -89,6 +94,8 @@ function recoverLastRound() {
 
 /** What needs the real memory, and not the copy. */
 function afterLoading() {
+  state.isUpToDate = true;
+  if (document.body.classList.contains('home')) showStreakNews();
   flushChat();
   state.bankReady.then(checkReminders).catch(noteError);
   if (state.outbox.length) sendOutbox().catch(() => {});

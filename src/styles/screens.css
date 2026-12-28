@@ -641,3 +641,81 @@ dialog h2 {
 .sym > b {
   color: var(--talk);
 }
+
+/* ---------- the streak: the last hours, the shields and what happened while he was not here ---------- */
+
+.countdown {
+  margin-bottom: 18px;
+  padding: 16px;
+  border: 2px solid var(--gold);
+  border-radius: 18px;
+  background: var(--card);
+}
+.countdown p {
+  margin: 0 0 12px;
+}
+.countdown p:last-child {
+  margin: 10px 0 0;
+}
+.countdown b {
+  display: block;
+  color: var(--gold);
+  font-size: 1.9rem;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.shields {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+.shields i {
+  flex: none;
+  color: var(--soft);
+  opacity: 0.45;
+}
+.shields i.got {
+  color: var(--blue);
+  opacity: 1;
+}
+.shields svg {
+  width: 24px;
+  height: 24px;
+}
+.shields span {
+  margin-left: 6px;
+}
+.week .saved1 {
+  border-color: var(--blue);
+}
+.streak-news {
+  text-align: center;
+}
+.streak-news svg {
+  width: 64px;
+  height: 64px;
+}
+.broken {
+  color: var(--soft);
+}
+.rescue {
+  margin: 18px 0;
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--card);
+  animation: rescue 0.5s 1.6s both;
+}
+.hit {
+  color: var(--blue);
+}
+@keyframes rescue {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rescue {
+    animation: none;
+  }
+}

@@ -1,7 +1,6 @@
 // The correction of a text: what is saved and what he reads.
 import { correctedText } from '../../core/sentence-check.js';
 import { stemOfItem } from '../../core/word-state.js';
-import { today } from '../../lib/dates.js';
 import { html } from '../../lib/html.js';
 import { escapeHtml, lower, tidy } from '../../lib/text.js';
 import { kilo } from '../../ui/kilo.js';
@@ -20,7 +19,6 @@ export function wordsUsedWell(words, text, errors) {
 }
 
 export const textToSave = ({ task, round, minutes, text, correction, usedWords }) => ({
-  date: today(),
   round,
   minutes,
   answers: usedWords.map((word) => ({ item: word.item, result: 'right', mode: 'use' })),

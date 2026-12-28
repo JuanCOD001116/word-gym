@@ -2,11 +2,10 @@
 import { marksByPart } from '../../core/ielts-questions.js';
 import { coachBox } from '../coach/diagnosis.js';
 import { savePart } from '../exam/full-exam.js';
-import { today } from '../../lib/dates.js';
 import { $, app } from '../../lib/dom.js';
 import { html } from '../../lib/html.js';
 import { escapeHtml, lettersOnly } from '../../lib/text.js';
-import { recordRound, saveAndReport } from '../../services/outbox.js';
+import { recordActivity, saveAndReport } from '../../services/outbox.js';
 import { playEffect } from '../../services/sound-effects.js';
 import { minutesSpent } from '../../store/activity.js';
 import { attemptToSave, examAttempts } from '../../store/attempts.js';
@@ -144,8 +143,7 @@ async function report(text, how, given) {
   const attempts = examAttempts(text, given, marks, 'reading');
   const levelBefore = currentLevel();
   if (!isRepeated) {
-    recordRound({
-      date: today(),
+    recordActivity({
       round: roundName(text, how),
       minutes,
       answers: [],

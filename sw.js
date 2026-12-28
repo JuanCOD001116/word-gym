@@ -1,6 +1,7 @@
 // The part that works with the app closed: it shows the reminders, and it opens the app without connection.
 const CACHE = 'word-gym-3';
 const VAULT = 'word-gym-vault'; // the copy of his files, from src/services/offline-copy.js
+const DAY = 'word-gym-day'; // the last day that counts, from src/services/day-done.js
 const SHELL = ['./', 'manifest.webmanifest', 'icons/192.png', 'fonts/lexend.woff2'];
 const PATIENCE = 1500; // with a bad connection, the copy opens the page. The new version is there the next time
 
@@ -19,7 +20,7 @@ self.addEventListener('activate', (e) =>
       .keys()
       .then((l) =>
         Promise.all(
-          l.filter((k) => k.startsWith('word-gym') && ![CACHE, VAULT].includes(k)).map((k) => caches.delete(k)),
+          l.filter((k) => k.startsWith('word-gym') && ![CACHE, VAULT, DAY].includes(k)).map((k) => caches.delete(k)),
         ),
       )
       .then(() => self.clients.claim()),
@@ -51,28 +52,43 @@ self.addEventListener('fetch', (e) => {
   );
 });
 
+/** He has finished after GitHub prepared the message. */
+async function isDone(day) {
+  const last = day && (await caches.match('day-done', { cacheName: DAY }));
+  return !!last && (await last.text()) >= day;
+}
+
+async function showReminder(data) {
+  const note = (await isDone(data.day).catch(() => false)) ? { ...data, ...data.done, url: './' } : data;
+  return self.registration.showNotification(note.title || 'Your task of today is ready', {
+    body: note.body || 'Finish any activity, and today counts.',
+    tag: note.tag || 'task',
+    icon: 'icons/192.png',
+    badge: 'icons/badge.png',
+    data: { url: note.url, day: note.day },
+  });
+}
+
 self.addEventListener('push', (e) => {
-  let d = {};
+  let data = {};
   try {
-    d = e.data.json();
+    data = e.data.json();
   } catch {
     /* a reminder without text is still a reminder */
   }
-  e.waitUntil(
-    self.registration.showNotification(d.title || 'Your task of today is ready', {
-      body: d.body || 'Ten answers or 15 minutes.',
-      tag: d.tag || 'task',
-      icon: 'icons/192.png',
-      badge: 'icons/badge.png',
-      data: { url: d.url },
-    }),
-  );
+  e.waitUntil(showReminder(data));
 });
+
+async function openFrom(url) {
+  const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+  const app = clients.find((client) => client.url.startsWith(self.registration.scope));
+  const target = new URL(url || './', self.registration.scope);
+  if (!app) return self.clients.openWindow(target.href);
+  await app.focus();
+  app.postMessage({ open: target.hash.slice(1) });
+}
+
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
-  e.waitUntil(
-    self.clients
-      .matchAll({ type: 'window', includeUncontrolled: true })
-      .then((l) => l.find((c) => c.url.startsWith(self.registration.scope))?.focus() || self.clients.openWindow('./')),
-  );
+  e.waitUntil(openFrom(e.notification.data?.url));
 });

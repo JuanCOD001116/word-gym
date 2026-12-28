@@ -15,8 +15,8 @@ export function remindersView() {
   const on = areRemindersOn();
   return html`<h2 id="rem">Reminders</h2>
     <p>
-      A notification at 8:40 in the morning, when your task is ready, and another one at 6:50 in the evening only if the
-      day is not done yet. They can take one or two minutes. Your computer can be off.
+      One at 9 every morning. Then every three hours until you finish an activity, and every half an hour from 9 at
+      night to midnight. When the day counts, only a word to do a bit more, at 12, 3, 6 and 9. Your computer can be off.
     </p>
     <p id="rs" role="status" class="soft">${on ? 'They are on, on this device.' : 'They are off, on this device.'}</p>
     <div class="row">

@@ -1,13 +1,13 @@
-// The rest days and what is in the boxes: the same on every device, and the same in the vault.
+// The shields and what is in the boxes: the same on every device, and the same in the vault.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { chanceOf, drawFind } from '../../src/core/draw.js';
-import { runOfDays } from '../../src/core/rest-days.js';
+import { runOfDays } from '../../src/core/shields.js';
 import { addDays } from '../../src/lib/dates.js';
 
 const FROM = '2027-01-01';
 
-// Each letter is a day: x counts, . does not. The last one is today. Then: days in a row and rest days.
+// Each letter is a day: x counts, . does not. The last one is today. Then: days in a row and shields.
 // The vault has this table too, in tests/test_story.py. If it changes here, it changes there.
 const RUNS = [
   ['x', 1, 0],
@@ -22,14 +22,19 @@ const RUNS = [
   ['xxx.xx', 2, 1],
 ];
 
-test('five days win a rest day, and it covers a day without study', () => {
-  for (const [days, inARow, rests] of RUNS) {
+test('five days win a shield, and it covers a day without study', () => {
+  for (const [days, inARow, shields] of RUNS) {
     const done = new Set([...days].map((letter, i) => letter === 'x' && addDays(FROM, i)));
     const run = runOfDays((day) => done.has(day), FROM, addDays(FROM, days.length - 1));
-    assert.deepEqual([run.days, run.rests], [inARow, rests], days);
+    assert.deepEqual([run.days, run.shields], [inARow, shields], days);
   }
   const covered = runOfDays((day) => day !== '2027-01-06', FROM, '2027-01-07').covered;
   assert.deepEqual(covered, ['2027-01-06']);
+});
+
+test('without a shield the streak ends, and he can know how long it was', () => {
+  const run = runOfDays((day) => day <= '2027-01-04' || day >= '2027-01-08', FROM, '2027-01-09');
+  assert.deepEqual([run.days, run.covered, run.lost], [2, [], { day: '2027-01-05', days: 4 }]);
 });
 
 const finds = Array.from({ length: 64 }, (_, i) => ({ id: `f${i}`, r: i < 40 ? 1 : i < 56 ? 2 : 3 }));

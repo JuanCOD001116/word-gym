@@ -1,12 +1,11 @@
 // The sounds lab: his ear first, and then his mouth.
 import { LAB_QUESTIONS } from '../../core/sounds-questions.js';
-import { today } from '../../lib/dates.js';
 import { $, app } from '../../lib/dom.js';
 import { html } from '../../lib/html.js';
 import { shuffle } from '../../lib/random.js';
 import { bareWords, escapeHtml, tidy } from '../../lib/text.js';
 import { loadSounds } from '../../services/dictionary.js';
-import { recordRound, saveAndReport } from '../../services/outbox.js';
+import { recordActivity, saveAndReport } from '../../services/outbox.js';
 import { playEffect } from '../../services/sound-effects.js';
 import { canSpeak, randomVoice, speak } from '../../services/speech.js';
 import { minutesSpent } from '../../store/activity.js';
@@ -146,8 +145,7 @@ async function finishDrill(kind, questions, missed) {
   const right = total - missed.length;
   const levelBefore = currentLevel();
   const [, , name] = LAB_DRILLS.find(([id]) => id === kind);
-  recordRound({
-    date: today(),
+  recordActivity({
     round: `Sounds: ${name.toLowerCase()}`,
     minutes: minutesSpent(),
     answers: [],

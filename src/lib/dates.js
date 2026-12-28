@@ -1,6 +1,14 @@
 // Days as text, "2026-12-27", always in the time of Colombia.
 
-export const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota' }).format(new Date());
+const inColombia = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota' });
+
+/** The day of a moment, in milliseconds. */
+export const dayOf = (moment) => inColombia.format(moment);
+
+export const today = () => dayOf(Date.now());
+
+/** How many minutes have passed since midnight. Colombia is always five hours behind UTC. */
+export const minuteOfDay = (moment = Date.now()) => Math.floor(moment / 6e4 - 5 * 60) % (24 * 60);
 
 export const addDays = (date, days) => {
   const result = new Date(`${date}T12:00:00Z`);

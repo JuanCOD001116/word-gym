@@ -2,12 +2,11 @@
 import { tally } from '../../core/ielts-questions.js';
 import { normalizeHeard } from '../../core/listening-answers.js';
 import { NUMBER_NAMES, NUMBER_QUESTIONS } from '../../core/number-drills.js';
-import { today } from '../../lib/dates.js';
 import { $, app } from '../../lib/dom.js';
 import { html } from '../../lib/html.js';
 import { pickOne } from '../../lib/random.js';
 import { escapeHtml } from '../../lib/text.js';
-import { recordRound, saveAndReport } from '../../services/outbox.js';
+import { recordActivity, saveAndReport } from '../../services/outbox.js';
 import { playEffect } from '../../services/sound-effects.js';
 import { canSpeak, randomVoice, speak } from '../../services/speech.js';
 import { minutesSpent } from '../../store/activity.js';
@@ -166,8 +165,7 @@ class NumbersDrill {
 
   async finish() {
     const levelBefore = currentLevel();
-    recordRound({
-      date: today(),
+    recordActivity({
       round: 'Numbers and names',
       minutes: minutesSpent(),
       answers: [],

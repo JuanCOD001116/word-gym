@@ -245,20 +245,6 @@
 .versus-list span:last-child {
   color: var(--green);
 }
-.rests {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-}
-.rests svg {
-  flex: none;
-  width: 20px;
-  height: 20px;
-  color: var(--blue);
-}
-.week .rest {
-  border-color: var(--blue);
-}
 @media (prefers-reduced-motion: reduce) {
   .beam,
   .closed {
