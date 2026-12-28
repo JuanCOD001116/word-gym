@@ -215,3 +215,7 @@ test('the explanation that comes next to a button is not lost, and a button alon
   assert.equal((await turn(one([say({text: long}, go()), say({text: 'Press the button.'})]).client)).text, long);
   const {client, calls} = one([say(go()), say({text: 'Press the button.'}), say({text: long})]), o = await turn(client); assert.equal(o.text, long); assert.equal(o.effects.length, 1); assert.equal(calls.length, 3);
 });
+test('each number of the weights travels with its name', async () => {
+  const t = createTools({memory: memory({weakPoints: () => [{area: 'listening', ready: 41, answers: 64, days_ago: 1, share_of_time: 34, parts: [{part: 'part 3', ready: 22, answers: 16}]}, {area: 'speaking', ready: null, answers: 0, days_ago: null, share_of_time: 24, parts: []}]}), contract, skills: ['word']}).find(x => x.name === 'weak_points');
+  const [a, b] = t.run({}).most_urgent_first; assert.equal(a.weakest_parts_first[0], 'listening, only part 3: 22% of the way to his goal, from 16 answers'); assert.match(b.all_of_it, /never measured/); assert.equal(t.run({area: 'speaking'}).most_urgent_first.length, 1);
+});

@@ -43,7 +43,10 @@ export function createTools({memory, contract, skills}) {
     {
       name: 'weak_points', description: 'What he needs most now, already calculated by the app: each area with how near his goal it is (100 is band 7, or 85% right), how many answers prove it, how many days ago, the share of his time that it gets, and its weakest parts. Use it when he asks what to practise, what his level is, what he is bad at, or when you plan a lesson.',
       parameters: form({area: ONE(['listening', 'reading', 'writing', 'speaking', 'grammar', 'words', 'sentences', 'sounds'], 'only one area, if he names it')}, []),
-      run({area = ''}) { const l = memory.weakPoints(); return {areas: area ? l.filter(x => x.area === area) : l}; },
+      run({area = ''}) { // each number goes in a sentence with its name, so the model cannot give the one of an area to one of its parts
+        const say = (name, x) => x.answers ? `${name}: ${x.ready}% of the way to his goal, from ${x.answers} ${x.answers === 1 ? 'answer' : 'answers'}` : `${name}: never measured, there is no number`;
+        return {most_urgent_first: memory.weakPoints().filter(x => !area || x.area === area).map(x => ({area: x.area, all_of_it: say(`${x.area}, as a whole`, x), last_time: x.days_ago === null ? 'never' : `${x.days_ago} days ago`, share_of_his_time: `${x.share_of_time}%`, weakest_parts_first: x.parts.map(p => say(`${x.area}, only ${p.part}`, p))}))};
+      },
     },
     {
       name: 'count_mistakes', description: 'The exact count of his mistakes when he writes: capitals, punctuation, spelling, verbs, articles... by kind, by rule and by exercise, with what he wrote. ALWAYS use it when he asks how many, how often, which are the most common, or about his mistakes in an exercise. "Find the mistake", "correct the sentence" and "repair" are the exercise "Fix the sentence".',

@@ -188,7 +188,8 @@
    "name": "says what to practise today",
    "say": "What should I practise today?",
    "text": "[a-z]",
-   "minWords": 15
+   "minWords": 15,
+   "not": "part 3[^.]{0,60}41|41%? (in|for|of) (\\*\\*)?part 3"
   },
   {
    "name": "saves a word when he asks",
@@ -233,8 +234,8 @@
    "tools": [
     "weak_points"
    ],
-   "text": "(part 3|numbers|listening)",
-   "not": "reading is your weakest|writing is your weakest",
+   "text": "(22|41)",
+   "not": "part 3[^.]{0,60}41|41%? (in|for|of) (\\*\\*)?part 3",
    "minWords": 40
   },
   {
