@@ -39,7 +39,7 @@ for (let i = 0; i < cases.diagnosis.length; i += 4) {
   if (res?.pattern) console.log('  pattern:', JSON.stringify(res.pattern), JSON.stringify(res.next));
 }
 for (const c of cases.chat) await run('chat', c.name, async () => {
-  const a = await team.chat([{role: 'user', text: c.say}]), types = a.effects.map(e => e.type), list = [['too long', a.text.split(/\s+/).length <= (c.maxWords || 170)]];
+  const a = await team.chat([{role: 'user', text: c.say}]), types = a.effects.map(e => e.type), list = [['too long', a.text.split(/\s+/).length <= (c.maxWords || 170)], [`only ${a.text.split(/\s+/).length} words`, a.text.split(/\s+/).length >= (c.minWords || 1)]];
   if (c.tools) list.push([`did not look (${a.used})`, c.tools.some(t => a.used.includes(t))]);
   if (c.notTools) list.push([`used ${a.used}`, !c.notTools.some(t => a.used.includes(t))]);
   if (c.effect) list.push([`did not save it (${types})`, types.includes(c.effect)]);

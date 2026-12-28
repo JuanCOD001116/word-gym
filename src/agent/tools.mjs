@@ -81,7 +81,7 @@ export function createTools({memory, contract, skills}) {
       run({activity, topic = '', why}, effects) {
         const real = activity === 'topic' ? memory.topics().find(t => t.toLowerCase() === topic.toLowerCase()) : '';
         if (activity === 'topic' && !real) throw new Error(`That topic does not exist. Topics: ${memory.topics().slice(0, 40).join('; ')}`);
-        effects.push({type: 'activity', activity, topic: real, why: short(why)}); return 'The button is there';
+        effects.push({type: 'activity', activity, topic: real, why: short(why)}); return 'The button is there, under your message. A button is not an answer. Now write the complete answer to what he asked: what you saw, with its number, the explanation if he wants to learn something, and why this activity. Do not only tell him to press the button.';
       },
     },
   ];

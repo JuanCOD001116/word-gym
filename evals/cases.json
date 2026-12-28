@@ -187,7 +187,8 @@
   {
    "name": "says what to practise today",
    "say": "What should I practise today?",
-   "text": "[a-z]"
+   "text": "[a-z]",
+   "minWords": 15
   },
   {
    "name": "saves a word when he asks",
@@ -232,8 +233,9 @@
    "tools": [
     "weak_points"
    ],
-   "text": "listening",
-   "not": "reading is your weakest|writing is your weakest"
+   "text": "(part 3|numbers|listening)",
+   "not": "reading is your weakest|writing is your weakest",
+   "minWords": 40
   },
   {
    "name": "does not invent a level that nobody has measured",
