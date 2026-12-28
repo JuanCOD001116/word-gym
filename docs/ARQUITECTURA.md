@@ -283,7 +283,7 @@ En modelos ya entrenados por otros: Gemini, que entiende y escribe, y Kokoro, qu
 | Exam of the agent         | Lunes, o si cambian sus instrucciones | Examina al Coach con casos de respuesta conocida            |
 | Tests                     | Al cambiar los scripts o los datos    | Comprueba que nada se rompió                                |
 
-GitHub puede empezar una tarea programada más tarde de lo previsto.
+GitHub puede empezar una tarea programada con horas de retraso. Por eso los dos avisos los arranca un [reloj en Cloudflare](../clock/README.md), a las 8:40 a. m. y a las 6:50 p. m. El horario de GitHub queda de reserva.
 
 ## 7. Los archivos de tu memoria
 

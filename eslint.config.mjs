@@ -54,7 +54,7 @@ export default [
     },
   },
   { files: ['src/services/error-log.js'], rules: { 'no-console': 'off' } },
-  { files: ['sw.js'], languageOptions: { globals: globals.serviceworker } },
+  { files: ['sw.js', 'clock/**/*.js'], languageOptions: { globals: globals.serviceworker } },
   {
     files: ['tests/**', 'evals/**', 'tools/**', '*.mjs'],
     languageOptions: { globals: { ...globals.node, ...globals.browser } },

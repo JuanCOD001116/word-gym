@@ -1,0 +1,10 @@
+{
+  "name": "word-gym-clock",
+  "main": "clock.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false, // it has no address: nobody can call it from the internet
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "vars": { "REPO": "JuanCOD001116/obsidian-estudio" },
+  "triggers": { "crons": ["40 13 * * *", "50 23 * * *"] },
+}
