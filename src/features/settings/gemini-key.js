@@ -5,7 +5,7 @@ import { html } from '../../lib/html.js';
 import { localStore } from '../../lib/local-store.js';
 import { capitalize, escapeHtml } from '../../lib/text.js';
 import { judgeAnswer } from '../../services/answer-judge.js';
-import { dailyLimit, DEFAULT_LIMIT, gemini, isGeminiResting } from '../../services/gemini.js';
+import { dailyLimit, DEFAULT_LIMIT, gemini, isBackupWorking, isGeminiResting } from '../../services/gemini.js';
 import { state } from '../../store/state.js';
 import { openSettings } from '../../ui/navigation.js';
 
@@ -51,6 +51,9 @@ function limitView() {
 
 function statusText() {
   if (!state.geminiKey) return 'It is off.';
+  if (isBackupWorking()) {
+    return 'The free limit of Gemini is used up, and the backup is answering. It cannot hear your voice.';
+  }
   return isGeminiResting() ? 'It is on, but the free limit is used up. New answers wait.' : 'It is on, on this device.';
 }
 
@@ -58,8 +61,8 @@ export const geminiView = () =>
   html`<h2>Gemini</h2>
     <p>
       With your key, the app explains what you save, corrects your voice and your texts, writes new exercises and
-      decides in a few seconds if another answer is also right. If the free limit ends, the rest of the app works the
-      same: your answers wait until around 9 a.m. or for your tutor.
+      decides in a few seconds if another answer is also right. If its free limit ends, a backup in Cloudflare follows
+      the same instructions, also free. Only your voice waits for Gemini.
     </p>
     <p id="am" role="status" class="soft">${statusText()}</p>
     ${

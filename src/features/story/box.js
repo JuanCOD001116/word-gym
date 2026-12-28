@@ -2,8 +2,9 @@
 import { today } from '../../lib/dates.js';
 import { $, app } from '../../lib/dom.js';
 import { html } from '../../lib/html.js';
-import { escapeHtml, lower } from '../../lib/text.js';
-import { queueRound, recordRound, saveAndReport, sendOutbox } from '../../services/outbox.js';
+import { escapeHtml } from '../../lib/text.js';
+import { recordRound, saveAndReport, sendOutbox } from '../../services/outbox.js';
+import { addToList, isOnList } from '../../services/saved-list.js';
 import { playEffect } from '../../services/sound-effects.js';
 import { findOfToday, isBoxOpenToday, todaysFind } from '../../store/rewards.js';
 import { state } from '../../store/state.js';
@@ -31,15 +32,12 @@ export const findView = (find) =>
         ${hearSentence(find.example)}
       </div>`;
 
-const isSaved = (find) => state.savedWords.some((saved) => lower(saved) === lower(find.text));
-
 function connectInside(find) {
   if ($('#keep')) {
     $('#keep').onclick = ({ currentTarget: button }) => {
       button.disabled = true;
       button.textContent = 'It is on your list';
-      queueRound({ date: today(), round: 'word saved', answers: [], wanted: [find.text] });
-      state.savedWords.push(find.text);
+      addToList(find.text);
       if (!state.isDemo) sendOutbox().catch(() => {});
     };
   }
@@ -53,7 +51,7 @@ const insideView = (find, isGold) =>
   html`<div class="end">${chestArt(true, isGold)}</div>
     ${findView(find)}
     <p id="sv" role="status" class="small soft"></p>
-    ${find.text && !isSaved(find) ? '<button id="keep">Add it to my words</button>' : ''}
+    ${find.text && !isOnList(find.text) ? '<button id="keep">Add it to my words</button>' : ''}
     <button id="hm" class="go" style="width:100%;margin-top:12px">Back to today</button>
     <p class="soft small">
       It is in your collection, with the story. There is one box each day, so see you tomorrow.

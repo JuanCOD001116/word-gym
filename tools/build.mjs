@@ -69,8 +69,8 @@ export function sourceMap() {
 }
 
 /**
- * What the browser lets this page do, because his key is in it: only this program runs, and it only talks to GitHub and to
- * Gemini. If somebody could put a script in the page, the browser would not run it or let it send the key anywhere.
+ * What the browser lets this page do, because his key is in it: only this program runs, and it only talks to GitHub, to
+ * Gemini and to its backup. If somebody could put a script in the page, the browser would not run it or let it send the key anywhere.
  */
 function policy(script, test) {
   const hash = createHash('sha256').update(script).digest('base64');
@@ -81,7 +81,7 @@ function policy(script, test) {
     'font-src': "'self'",
     'img-src': "'self' data: blob:",
     'media-src': 'data: blob:',
-    'connect-src': `'self' https://api.github.com https://generativelanguage.googleapis.com${test ? ' http://localhost:8124' : ''}`,
+    'connect-src': `'self' https://api.github.com https://generativelanguage.googleapis.com https://word-gym-backup.word-gym-clock-co.workers.dev${test ? ' http://localhost:8124' : ''}`,
     'worker-src': "'self'",
     'manifest-src': "'self'",
     'base-uri': "'none'",

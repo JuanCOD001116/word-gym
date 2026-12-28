@@ -1,5 +1,6 @@
 // The limit of questions, and the reminders on the phone.
 import { connectedTest as test, expect, inbox, look } from '../support/app.mjs';
+import { pushTo } from '../support/push.mjs';
 
 test('his own limit stops the questions, and it says so', async ({ page, request }) => {
   await look(page, 'openSettings()');
@@ -35,25 +36,7 @@ test('a reminder arrives and shows its text', async ({ page, context, request })
   await expect(page.locator('main')).toContainText('Reminders are on.');
   expect(await page.evaluate(() => window.keyLength)).toBe(65);
   expect((await inbox(request)).at(-1).device).toMatchObject({ sub: { endpoint: 'https://push.example/1' } });
-  const cdp = await context.newCDPSession(page);
-  let id;
-  cdp.on('ServiceWorker.workerRegistrationUpdated', ({ registrations }) => {
-    id = registrations.findLast((one) => !one.isDeleted)?.registrationId || id;
-  });
-  await cdp.send('ServiceWorker.enable');
-  await expect.poll(() => id).toBeTruthy();
-  const send = () =>
-    cdp.send('ServiceWorker.deliverPushMessage', {
-      origin: 'http://127.0.0.1:8124',
-      registrationId: id,
-      data: '{"title":"Your task","body":"Four words","tag":"morning"}',
-    });
-  await expect
-    .poll(async () => {
-      await send(); // the first ones can arrive before the service worker is awake
-      return page.evaluate(async () =>
-        (await (await navigator.serviceWorker.ready).getNotifications()).map((n) => `${n.title}: ${n.body}`),
-      );
-    })
-    .toContain('Your task: Four words');
+  const { sendFirst, shown } = await pushTo(page, context);
+  await sendFirst({ title: 'Your task', body: 'Four words', tag: 'morning' });
+  expect(await shown()).toContainEqual({ title: 'Your task', body: 'Four words', actions: [] });
 });

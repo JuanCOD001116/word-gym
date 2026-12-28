@@ -156,6 +156,7 @@ async function readMaterial(read) {
     coachText: text('agent/coach.md'),
     contract: json('agent/contract.json'),
     config: json('agent/config.json'),
+    backup: json('agent/backup.json'),
     profile: json('learner.json'),
     dayPlan: json('coach.json'),
     shelves: json('shelves.json'),
@@ -191,10 +192,10 @@ function useExamMaterial(files) {
   });
 }
 
-function useCoach({ coachText, contract, config, profile, dayPlan, shelves, pushInfo, attempts, weakPoints }) {
+function useCoach({ coachText, contract, config, backup, profile, dayPlan, shelves, pushInfo, attempts, weakPoints }) {
   if (contract && !contract.correction) console.warn('contract.json is old');
   Object.assign(state, {
-    coachBook: { text: coachText, contract, config, profile },
+    coachBook: { text: coachText, contract, config, backup, profile },
     ...{ dayPlan, pushInfo, attempts },
     shelves: shelves || [],
     tunedModel: weakPoints?.model || null,

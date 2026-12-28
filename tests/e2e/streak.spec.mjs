@@ -1,6 +1,7 @@
 // What makes a day count, the last hours of the day, the shields and the reminders that know when to be quiet.
 import { addDays, today } from '../../src/lib/dates.js';
 import { connectedTest as test, expect, inbox, isReady, look } from '../support/app.mjs';
+import { pushTo } from '../support/push.mjs';
 
 const at = (day, time) => new Date(`${day}T${time}:00-05:00`);
 const tomorrow = addDays(today(), 1);
@@ -83,36 +84,56 @@ test('the link of a reminder opens the ten questions', async ({ page }) => {
 });
 
 test('the reminders stay together, and they go away when the day counts', async ({ page, context }) => {
-  await context.grantPermissions(['notifications']);
-  const cdp = await context.newCDPSession(page);
-  let id;
-  cdp.on('ServiceWorker.workerRegistrationUpdated', ({ registrations }) => {
-    id = registrations.findLast((one) => !one.isDeleted)?.registrationId || id;
+  const { send: push, sendFirst, titles } = await pushTo(page, context);
+  const call = (tag, day) => ({
+    title: `Call ${tag}`,
+    body: 'x',
+    tag,
+    day,
+    done: { title: 'Today counts', body: 'y' },
   });
-  await cdp.send('ServiceWorker.enable');
-  await expect.poll(() => id).toBeTruthy();
-  const send = (tag, day) =>
-    cdp.send('ServiceWorker.deliverPushMessage', {
-      origin: 'http://127.0.0.1:8124',
-      registrationId: id,
-      data: JSON.stringify({ title: `Call ${tag}`, body: 'x', tag, day, done: { title: 'Today counts', body: 'y' } }),
-    });
-  const shown = () =>
-    page.evaluate(async () =>
-      (await (await navigator.serviceWorker.ready).getNotifications()).map((note) => note.title).sort(),
-    );
-  await expect
-    .poll(async () => {
-      await send('one', today()); // the first ones can arrive before the service worker is awake
-      return shown();
-    })
-    .toEqual(['Call one']);
+  const send = (tag, day) => push(call(tag, day));
+  await sendFirst(call('one', today()));
   await send('two', today());
-  await expect.poll(shown).toEqual(['Call one', 'Call two']);
+  await expect.poll(titles).toEqual(['Call one', 'Call two']);
   await look(page, `recordActivity(${READING})`);
-  await expect.poll(shown).toEqual([]);
+  await expect.poll(titles).toEqual([]);
   await send('three', today()); // it was already on its way
-  await expect.poll(shown).toEqual(['Today counts']);
+  await expect.poll(titles).toEqual(['Today counts']);
   await send('four', tomorrow);
-  await expect.poll(shown).toEqual(['Call four', 'Today counts']);
+  await expect.poll(titles).toEqual(['Call four', 'Today counts']);
+});
+
+test('a question inside a message is marked there, and the answer reaches his progress', async ({
+  page,
+  context,
+  request,
+}) => {
+  const { sendFirst, shown } = await pushTo(page, context);
+  const ask = {
+    item: 'scarce',
+    seen: 'abc:pick',
+    options: ['scary', 'scarce'],
+    right: 1,
+    full: 'Water is scarce.',
+    why: '“scary”: it gives you fear',
+  };
+  await sendFirst({ title: 'Which one fits?', body: 'Water is ____.', tag: 'question', ask });
+  expect((await shown())[0].actions).toEqual(['scary', 'scarce']);
+  // nobody can press a real notification from here, so the test calls what the press calls
+  const [worker] = context.serviceWorkers();
+  await worker.evaluate((question) => self.mark(question, 0, 'question'), ask);
+  await expect
+    .poll(shown)
+    .toEqual([
+      { title: 'Not this time: it is “scarce”', body: 'Water is scarce.\n“scary”: it gives you fear', actions: [] },
+    ]);
+  await expect
+    .poll(async () => (await inbox(request)).find((round) => round.round === 'A question in a message'))
+    .toMatchObject({
+      date: today(),
+      answers: [{ item: 'scarce', result: 'wrong', mode: 'recognise' }],
+      seen: { 'abc:pick': 'wrong' },
+    });
+  expect(await look(page, 'takeMessageAnswers()')).toBe(0);
 });

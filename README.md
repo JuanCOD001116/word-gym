@@ -49,6 +49,7 @@ flowchart TD
 | `tests/`        | `unit/` runs in Node in a second. `e2e/` uses a real browser with an invented GitHub and Gemini (`support/`)                                            |
 | `tools/`        | The build, the weights for the scheduled jobs of the vault, and the finder of errors                                                                    |
 | `clock/`        | A small Cloudflare Worker that posts the notifications, closed and signed, at the exact minute ([how](clock/README.md))                                 |
+| `backup/`       | Another small Worker, that answers with open models when the free limit of Gemini ends ([why](docs/decisions/0007-a-backup-that-speaks-gemini.md))      |
 | `evals/`        | The exam of the agents: the real Gemini, with [cases whose answer is known](evals/README.md), one file for each agent                                   |
 | `ipa/`          | Pronunciation of 56,000 words from dictionaries. `ipa/more/` has 228,000 rare words, calculated with rules and shown with ≈ ([credits](ipa/CREDITS.md)) |
 

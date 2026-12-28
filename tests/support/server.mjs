@@ -27,6 +27,8 @@ const FAILURES = {
   down: [503, {}],
 };
 
+const BACKUP = { url: 'https://backup.example', pass: 'pass', until: '2999-01-01' };
+
 let files = newVault();
 let mode = 'ok';
 let calls = [];
@@ -49,6 +51,7 @@ function reset() {
 
 function setMode(url) {
   mode = url.searchParams.get('is');
+  if (url.searchParams.has('backup')) files['00-System/agent/backup.json'] = JSON.stringify(BACKUP);
   calls = [];
   return json({});
 }
@@ -58,9 +61,12 @@ const inbox = () =>
     .filter(([path]) => path.includes('app-inbox'))
     .map(([, text]) => JSON.parse(text));
 
-function gemini(path, body) {
+/** The backup in Cloudflare has the same form, another door, and it does not fail with Gemini. */
+function gemini(path, body, { authorization }) {
+  const isBackup = path.includes('/backup:');
+  if (isBackup && authorization !== 'Bearer pass') return json({}, 401);
   calls.push(path.split('/').pop());
-  if (FAILURES[mode]) {
+  if (FAILURES[mode] && !isBackup) {
     const [code, error] = FAILURES[mode];
     return json(error, code);
   }
@@ -100,7 +106,7 @@ function respond(request, url, body) {
   if (request.method === 'OPTIONS') return { code: 204, body: '' };
   if (PAGES[path]) return PAGES[path](url);
   if (PUBLIC_FILES.test(path)) return file(path);
-  if (path.startsWith('/v1beta/')) return gemini(path, body);
+  if (path.startsWith('/v1beta/')) return gemini(path, body, request.headers);
   return github(path, body, request);
 }
 

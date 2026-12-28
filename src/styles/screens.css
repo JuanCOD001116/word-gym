@@ -719,3 +719,29 @@ dialog h2 {
     animation: none;
   }
 }
+
+/* ---------- what he shares from another app ---------- */
+
+.taken {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0;
+}
+.taken button {
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: none;
+  font-size: 1.05rem;
+}
+.taken [aria-pressed='true'] {
+  border-color: var(--green);
+  background: var(--green);
+  color: var(--bg);
+}
+.chosen {
+  min-height: 1.6em;
+  font-weight: 600;
+}

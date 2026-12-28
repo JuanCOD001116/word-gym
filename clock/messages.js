@@ -2,6 +2,7 @@
 // each one is only posted at its moment. The clock cannot read them, and it does not know who receives them.
 import { github } from './github.js';
 import { firstFileOf } from './unzip.js';
+import { problemsOf } from './watch.js';
 
 const GONE = [404, 410]; // that phone turned them off
 
@@ -25,9 +26,17 @@ async function post({ to, headers, body }) {
   return response?.status || 0;
 }
 
+/** The messages of now. The ones with a condition ("when") only go out if it is true. */
+async function messagesOf(now, env) {
+  const all = (await envelopes(env)).filter(({ at }) => at === now);
+  const conditions = all.map(({ when }) => when).filter(Boolean);
+  const problems = conditions.length ? await problemsOf(conditions, Date.parse(now), env) : [];
+  return all.filter(({ when }) => !when || problems.includes(when));
+}
+
 /** now: "2026-12-29T14:00Z". Returns how many arrived. */
 export async function postMessages(now, env) {
-  const mine = (await envelopes(env)).filter(({ at }) => at === now);
+  const mine = await messagesOf(now, env);
   const results = await Promise.all(mine.map(post));
   const failed = results.filter((status) => (status < 200 || status > 299) && !GONE.includes(status));
   if (failed.length) throw new Error(`${failed.length} of ${mine.length} messages did not go out: ${failed}.`);

@@ -37,6 +37,7 @@ import { listenToErrors, noteError } from './services/error-log.js';
 import { isGeminiResting } from './services/gemini.js';
 import { explainGithubError } from './services/github.js';
 import { loadMemory, onBankLoaded, openCopy, refreshMemory } from './services/memory.js';
+import { takeMessageAnswers } from './services/message-answers.js';
 import { queueRound, savePausedRounds, sendOutbox, syncPausedRounds } from './services/outbox.js';
 import { checkReminders } from './services/push.js';
 import { canWorkOffline, serviceWorkerReady } from './services/service-worker.js';
@@ -69,6 +70,7 @@ function connectPage() {
   // he pressed a reminder and the app was already open
   navigator.serviceWorker?.addEventListener('message', ({ data }) => {
     if (data?.open && !state.activity) location.hash = data.open;
+    if (data?.hasAnswers && state.isUpToDate) sendAll();
   });
   addEventListener('online', reconnect);
   addEventListener('hashchange', () => {
@@ -93,12 +95,19 @@ function recoverLastRound() {
 }
 
 /** What needs the real memory, and not the copy. */
+/** What he answered in the messages goes with the rest. */
+const sendAll = () =>
+  takeMessageAnswers()
+    .catch(noteError)
+    .then(() => state.outbox.length && sendOutbox())
+    .catch(() => {}); // it stays on this device, and it goes later
+
 function afterLoading() {
   state.isUpToDate = true;
   if (document.body.classList.contains('home')) showStreakNews();
   flushChat();
   state.bankReady.then(checkReminders).catch(noteError);
-  if (state.outbox.length) sendOutbox().catch(() => {});
+  sendAll();
   syncPausedRounds();
   wakeWaitingWords();
 }

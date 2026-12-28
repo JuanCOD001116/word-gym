@@ -2,13 +2,13 @@
 import { savePart } from '../exam/full-exam.js';
 import { reportView, textToSave, wordsUsedWell } from './report.js';
 import { chooseTask, drafts, drawingData } from './tasks.js';
-import { today } from '../../lib/dates.js';
 import { $, app } from '../../lib/dom.js';
 import { html } from '../../lib/html.js';
-import { countWords, escapeHtml, lower, tidy } from '../../lib/text.js';
+import { countWords, escapeHtml, tidy } from '../../lib/text.js';
 import { correctWriting } from '../../services/examiner.js';
 import { explainGeminiError } from '../../services/gemini.js';
-import { queueRound, recordActivity, saveAndReport, sendOutbox } from '../../services/outbox.js';
+import { recordActivity, saveAndReport, sendOutbox } from '../../services/outbox.js';
+import { addToList } from '../../services/saved-list.js';
 import { playEffect } from '../../services/sound-effects.js';
 import { minutesSpent } from '../../store/activity.js';
 import { finishFlowStep, fullName } from '../../store/flow.js';
@@ -59,9 +59,8 @@ const requestFor = (task, text) =>
   `TASK (${task.examPart}, at least ${task.words} words): ${task.question}${task.drawing ? `\nDATA: ${JSON.stringify(drawingData(task.drawing))}` : ''}\n\nHIS TEXT (${countWords(text)} words):\n${text}`;
 
 function saveWord(word) {
-  queueRound({ date: today(), round: 'word saved', answers: [], wanted: [word] });
+  addToList(word);
   sendOutbox().catch(() => {}); // it stays on this device and goes with the next round
-  if (!state.savedWords.some((saved) => lower(saved) === lower(word))) state.savedWords.push(word);
 }
 
 class Desk {

@@ -1,11 +1,11 @@
 // The words of the text: his own ones are marked, and any other can be heard and saved with one touch.
 import { findItem } from '../../core/find-item.js';
 import { isGrammar } from '../../core/word-state.js';
-import { today } from '../../lib/dates.js';
 import { $ } from '../../lib/dom.js';
 import { html } from '../../lib/html.js';
-import { escapeHtml, lower, plain } from '../../lib/text.js';
-import { queueRound, saveAndReport } from '../../services/outbox.js';
+import { escapeHtml, plain } from '../../lib/text.js';
+import { saveAndReport } from '../../services/outbox.js';
+import { addToList, isOnList } from '../../services/saved-list.js';
 import { findWord } from '../../store/answers.js';
 import { state } from '../../store/state.js';
 import { openWordCard } from '../../ui/navigation.js';
@@ -59,7 +59,7 @@ function openAnyWord(text) {
   const known = findWord(text) || findWord(`to ${text}`);
   if (known) return openWordCard(known);
   const dialog = $('#wd');
-  const isSaved = state.savedWords.some((saved) => lower(saved) === lower(text));
+  const isSaved = isOnList(text);
   dialog.innerHTML = html`<p class="word">${escapeHtml(text)}</p>
     ${soundLine(text)}
     <p class="soft small" id="ws1" role="status">
@@ -71,8 +71,7 @@ function openAnyWord(text) {
   $('#wx').onclick = () => dialog.close();
   $('#wsv').onclick = async () => {
     $('#wsv').disabled = true;
-    queueRound({ date: today(), round: 'word saved', answers: [], wanted: [text] });
-    state.savedWords.push(text);
+    addToList(text);
     await saveAndReport($('#ws1'));
   };
   if (!dialog.open) dialog.showModal();

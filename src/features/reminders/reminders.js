@@ -16,7 +16,8 @@ export function remindersView() {
   return html`<h2 id="rem">Reminders</h2>
     <p>
       One at 9 every morning. Then every three hours until you finish an activity, and every half an hour from 9 at
-      night to midnight. When the day counts, only a word to do a bit more, at 12, 3, 6 and 9. Your computer can be off.
+      night to midnight. When the day counts, only a word to do a bit more, at 12, 3, 6 and 9. And at 10:30 and 4:30, a
+      question with two buttons: you answer it without opening the app. Your computer can be off.
     </p>
     <p id="rs" role="status" class="soft">${on ? 'They are on, on this device.' : 'They are off, on this device.'}</p>
     <div class="row">

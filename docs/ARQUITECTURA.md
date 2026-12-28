@@ -291,8 +291,14 @@ GitHub puede empezar una tarea programada con horas de retraso. Por eso las que 
 2. Cifra cada uno para tu teléfono y lo firma. Quedan como sobres cerrados, cada uno con su hora.
 3. El reloj solo toma el sobre de esa hora y lo envía. No puede leerlo, no sabe a quién va y no gasta minutos de GitHub.
 4. Si terminas algo cuando un sobre ya iba en camino, el teléfono lo sabe y muestra otro texto.
+5. A las 10:30 a. m. y a las 4:30 p. m. el sobre trae una pregunta con dos botones. El teléfono la califica sin internet, y la respuesta entra a tu progreso cuando abres la app.
+6. A las 10:20 a. m. el reloj revisa si algo falló. Los avisos de problema ya están escritos, y solo salen si el problema es cierto.
 
 Los textos están en `00-System/messages.md` de tu repositorio, y las horas en `domain/notifications.py`.
+
+### Si se acaba la cuota de Gemini
+
+Responde un [respaldo en Cloudflare](../backup/README.md) con modelos abiertos: recibe las mismas instrucciones, la misma forma de respuesta y los mismos límites. Sacó 96 % en el examen de los agentes, y Gemini 98 %. No oye, así que _speaking_ espera a Gemini. Solo usa la cuota gratis.
 
 ## 7. Los archivos de tu memoria
 

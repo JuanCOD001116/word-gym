@@ -117,6 +117,31 @@ test('a phone that turned them off is not a problem, and a message that fails is
   await assert.rejects(tick('2026-12-29T14:00:00Z'), /1 of 1 messages did not go out: 403/);
 });
 
+const counts = (total_count, headers = {}) => Response.json({ total_count, workflow_runs: [] }, { headers });
+
+/** The messages that go out at 10:20, with these answers of GitHub. */
+async function alarms({ done = 1, failures = 0, end = '2027-12-28 21:05:33 UTC' }) {
+  const at = '2026-12-29T15:20Z';
+  const world = pretend(['late', 'failed', 'key'].map((when) => ({ ...envelope(at, `${PHONE}/${when}`), when })));
+  const usual = globalThis.fetch;
+  globalThis.fetch = async (url, options) => {
+    if (url.includes('daily-words.yml/runs')) return counts(done);
+    if (url.includes('status=failure')) return counts(failures);
+    if (url.includes('actions/runs?per_page=1')) return counts(9, { 'github-authentication-token-expiration': end });
+    return usual(url, options);
+  };
+  await tick('2026-12-29T15:20:00Z');
+  return world.to(PHONE).map(({ url }) => url.split('/').pop());
+}
+
+test('the watchman says nothing if all is well, and only what is wrong if it is not', async () => {
+  assert.deepEqual(await alarms({}), []);
+  assert.deepEqual(await alarms({ done: 0 }), ['late']);
+  assert.deepEqual(await alarms({ failures: 2 }), ['failed']);
+  assert.deepEqual(await alarms({ end: '2027-01-08 21:05:33 -0500' }), ['key']);
+  assert.deepEqual(await alarms({ end: '' }), []);
+});
+
 test('it opens both kinds of zip, and nothing else', async () => {
   assert.equal(await firstFileOf(zipOf('Ñandú')), 'Ñandú');
   assert.equal(await firstFileOf(zipOf('Ñandú', 0)), 'Ñandú');

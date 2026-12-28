@@ -1,10 +1,10 @@
 // All his words and sentences: save something new, look one up or see the ones of each state.
 import { coreOf, STATE_LABELS, stateOf, TUTOR_SAYS } from '../../core/word-state.js';
-import { today } from '../../lib/dates.js';
 import { $, onClick } from '../../lib/dom.js';
 import { html } from '../../lib/html.js';
 import { editDistance, escapeHtml, lower, normalize, tidy } from '../../lib/text.js';
-import { queueRound, saveAndReport } from '../../services/outbox.js';
+import { saveAndReport } from '../../services/outbox.js';
+import { addToList } from '../../services/saved-list.js';
 import { findWord } from '../../store/answers.js';
 import { state } from '../../store/state.js';
 import { openLessons, openSentence, openWordCard } from '../../ui/navigation.js';
@@ -180,12 +180,10 @@ function drawSaved() {
 
 async function saveWord(text) {
   const message = $('#wm');
-  if (state.savedWords.some((saved) => lower(saved) === lower(text))) {
+  if (!addToList(text)) {
     message.textContent = `"${text}" was already on your list.`;
     return;
   }
-  queueRound({ date: today(), round: 'word saved', answers: [], wanted: [text] });
-  state.savedWords.push(text);
   drawSaved();
   message.textContent = 'Saving…';
   await saveAndReport(message);
