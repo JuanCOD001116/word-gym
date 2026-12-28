@@ -1,12 +1,14 @@
 // The exam of the agent, with the real Gemini and the real instructions of the vault.
 //   GEMINI_API_KEY=... VAULT=../obsidian-estudio node evals/run.mjs
+// With BACKUP=backup it is the exam of the backup, with the same questions: Gemini does not take part.
 // A model never answers twice the same, so it passes with 80% of the points, not with all.
 import { readFileSync, appendFileSync } from 'node:fs';
 import { GeminiClient } from '../src/agent/gemini.js';
 import { Team } from '../src/agent/coach.js';
 
 const PASS = 0.8;
-const PAUSE = 4500;
+const { BACKUP } = process.env;
+const PAUSE = BACKUP ? 500 : 4500;
 const vault = process.env.VAULT || '..';
 const read = (f) => readFileSync(`${vault}/00-System/${f}`, 'utf8');
 const lines = (f) =>
@@ -17,6 +19,8 @@ const lines = (f) =>
 const casesOf = (agent) => JSON.parse(readFileSync(new URL(`cases/${agent}.json`, import.meta.url)));
 const contract = JSON.parse(read('agent/contract.json'));
 const config = JSON.parse(read('agent/config.json'));
+const door = BACKUP ? JSON.parse(read('agent/backup.json')) : null;
+if (BACKUP) config.models = { small: [BACKUP], medium: [BACKUP] };
 const text = read('agent/coach.md');
 // An invented student, so the exam is always the same
 const profile = {
@@ -143,14 +147,16 @@ const store = {
 const team = new Team({
   client: new GeminiClient({
     key: () => process.env.GEMINI_API_KEY,
-    models: config.models.fast,
+    models: config.models.medium,
     base: 'https://generativelanguage.googleapis.com',
+    backup: () => ({ base: door.url, pass: door.pass }),
     store,
   }),
   memory,
   book: () => ({ text, contract, config, profile }),
   kinds: ['verb form', 'word order', 'preposition', 'article', 'word choice', 'punctuation', 'capital letter'],
 });
+team.client.isBackupReady = () => false; // each exam is of one model
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const has = (s, re) => new RegExp(re, 'i').test(s);
 

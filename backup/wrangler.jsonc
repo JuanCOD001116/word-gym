@@ -1,0 +1,14 @@
+{
+  "name": "word-gym-backup",
+  "main": "backup.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true, "traces": { "enabled": true } },
+  "ai": { "binding": "AI" },
+  "vars": {
+    "APP_ORIGIN": "https://juancod001116.github.io",
+    // the public half of the key that signs the passes: it can be seen
+    "PUBLIC_KEY": "BBWdw8bohUAXWtOM40_h8iKTT4TVP-62SHbQt4p4fTMgAHvrJgV4fEoe4XjbMdQZJ8S2E12izpMThpUXHWzrS4I",
+  },
+}

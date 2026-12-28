@@ -1,8 +1,16 @@
-// The only place that talks to Gemini.
+// The only place that talks to Gemini, and to the backup when Gemini cannot answer.
 // It tries each model once, lets the tired ones rest, and never asks in a loop.
 
 const MINUTE = 60_000;
 const BUSY = [404, 500, 502, 503, 504];
+
+/** The other models, in Cloudflare (backup/). They understand the same questions, but they cannot hear. */
+export const BACKUP = 'backup';
+const isBackup = (model) => model.startsWith(BACKUP); // the exam compares several
+const BACKUP_TIME = 40_000;
+const BACKUP_HELPS = [429, 'slow', 'bad', ...BUSY];
+
+export const nextUtcDay = (now) => (Math.floor(now / 864e5) + 1) * 864e5;
 
 export class GeminiError extends Error {
   /** @param {number|string} status an HTTP code, or 'slow', 'budget', 'bad', 'offline' */
@@ -28,6 +36,7 @@ export class GeminiClient {
    * @param {object} deps everything from outside comes in here, so the tests can replace it
    * @param {() => string} deps.key  @param {string[]} deps.models  @param {string} deps.base
    * @param {{get: Function, set: Function}} deps.store  where it remembers which models rest, and how many questions it asked
+   * @param {() => ({ base: string, pass: string } | null)} [deps.backup]  where the backup is, if there is one
    * @param {(who?: string) => number} [deps.budget]  questions allowed in one day: for one agent, or for all of them
    */
   constructor({
@@ -38,16 +47,21 @@ export class GeminiClient {
     fetch = (...args) => globalThis.fetch(...args),
     now = () => Date.now(),
     budget = () => Infinity,
+    backup = () => null,
   }) {
-    Object.assign(this, { key, models, base, store, fetch, now, budget });
+    Object.assign(this, { key, models, base, store, fetch, now, budget, backup });
   }
 
   // ---------- who can answer now ----------
   resting(model) {
     return (this.store.get('rest', {})[model] || 0) > this.now();
   }
+  isBackupReady() {
+    return !!this.backup() && !this.resting(BACKUP);
+  }
+  /** Nobody can answer now. */
   allResting() {
-    return this.models.every((model) => this.resting(model));
+    return this.models.every((model) => this.resting(model)) && !this.isBackupReady();
   }
   restUntilTomorrow() {
     return this.models.every((model) => (this.store.get('rest', {})[model] || 0) > this.now() + 2 * MINUTE);
@@ -80,15 +94,22 @@ export class GeminiClient {
   }
 
   // ---------- one question ----------
+  #doorOf(model, key) {
+    if (!isBackup(model)) return { base: this.base, headers: { 'x-goog-api-key': key } };
+    const { base, pass } = this.backup();
+    return { base, headers: { authorization: `Bearer ${pass}` } };
+  }
+
   /** Sends one body to one model. Returns the content of the answer, or throws a GeminiError. */
   async ask(model, body, { ms, key = this.key(), who } = {}) {
     if (!this.allowed(who)) throw new GeminiError('budget', 'His own limit of questions for today');
     if (this.resting(model)) throw new GeminiError(429, `${model} is resting`);
+    const door = this.#doorOf(model, key);
     let res;
     try {
-      res = await this.fetch(`${this.base}/v1beta/models/${model}:generateContent`, {
+      res = await this.fetch(`${door.base}/v1beta/models/${model}:generateContent`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+        headers: { 'Content-Type': 'application/json', ...door.headers },
         body: JSON.stringify(body),
         signal: AbortSignal.timeout(Math.max(1, Math.round(ms))),
       });
@@ -121,12 +142,28 @@ export class GeminiClient {
     }
     const wholeDay = /PerDay|per day/i.test(text);
     const max = +(text.match(/quotaValue"\s*:\s*"(\d+)"/) || text.match(/limit: (\d+)/) || [])[1] || 0;
-    this.#rest(model, wholeDay ? nextFreeDay(this.now()) : this.now() + MINUTE + 5000);
+    const nextDay = isBackup(model) ? nextUtcDay : nextFreeDay;
+    this.#rest(model, wholeDay ? nextDay(this.now()) : this.now() + MINUTE + 5000);
     this.#count(model, wholeDay ? 'day' : 'minute', { max });
   }
 
-  /** Runs a task with the first model that can finish it. A key that Google refuses stops everything. */
-  async withFallback(task, { models = this.models, ms = 20_000 } = {}) {
+  /** Runs a task with the first model that can finish it, and with the backup if none can. */
+  async withFallback(task, { canUseBackup = true, ...options } = {}) {
+    try {
+      return await this.#withGemini(task, options);
+    } catch (error) {
+      if (!canUseBackup || !BACKUP_HELPS.includes(error.status) || !this.isBackupReady()) throw error;
+      try {
+        return await task(BACKUP, BACKUP_TIME);
+      } catch (second) {
+        if (!(second instanceof GeminiError)) throw second;
+        throw error; // what he has to know is what happens with Gemini
+      }
+    }
+  }
+
+  /** A key that Google refuses stops everything. */
+  async #withGemini(task, { models = this.models, ms = 20_000 } = {}) {
     const stop = this.now() + ms;
     let last = new GeminiError(429);
     for (const [i, model] of models.entries()) {
@@ -147,9 +184,10 @@ export class GeminiClient {
 
   /** One question with a fixed form of answer. "input" is a text or a list of parts (a text, a voice...). */
   json({ system, input, schema, temperature = 0, ms, models, key, who }) {
+    const parts = Array.isArray(input) ? input : [{ text: input }];
     const body = {
       systemInstruction: { parts: [{ text: system }] },
-      contents: [{ role: 'user', parts: Array.isArray(input) ? input : [{ text: input }] }],
+      contents: [{ role: 'user', parts }],
       generationConfig: { temperature, responseMimeType: 'application/json', responseSchema: schema },
     };
     return this.withFallback(
@@ -161,7 +199,7 @@ export class GeminiClient {
           throw new GeminiError('bad', 'The answer is not JSON');
         }
       },
-      { models, ms },
+      { models, ms, canUseBackup: !parts.some((part) => part.inlineData) },
     );
   }
 }
