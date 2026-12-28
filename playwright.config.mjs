@@ -1,16 +1,22 @@
-import {defineConfig} from '@playwright/test';
+import { defineConfig } from '@playwright/test';
 
 export default defineConfig({
-  testDir: 'tests',
+  testDir: 'tests/e2e',
   timeout: 60_000,
   workers: 1,
   reporter: process.env.CI ? [['list'], ['github']] : 'list',
-  webServer: {command: 'node tests/server.mjs', url: 'http://127.0.0.1:8124/app', reuseExistingServer: false},
+  webServer: { command: 'node tests/support/server.mjs', url: 'http://127.0.0.1:8124/app', reuseExistingServer: false },
   use: {
-    baseURL: 'http://127.0.0.1:8124', viewport: {width: 390, height: 844}, permissions: ['microphone'],
+    baseURL: 'http://127.0.0.1:8124',
+    viewport: { width: 390, height: 844 },
+    permissions: ['microphone'],
     launchOptions: {
-      ...(process.env.CHROME ? {executablePath: process.env.CHROME} : {}),
-      args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--autoplay-policy=no-user-gesture-required'],
+      ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}),
+      args: [
+        '--use-fake-device-for-media-stream',
+        '--use-fake-ui-for-media-stream',
+        '--autoplay-policy=no-user-gesture-required',
+      ],
     },
   },
 });

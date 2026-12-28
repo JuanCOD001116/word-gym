@@ -1,0 +1,139 @@
+[
+  {
+    "item": "although",
+    "form": "although + subject + verb",
+    "use": "Use it to join two facts when the second one is surprising. It is neutral.",
+    "trap": "Do not add \"but\" in the same sentence.",
+    "ex": [
+      {
+        "k": "s",
+        "l": 2,
+        "s": "We enjoyed the film {although} it was three hours long."
+      },
+      {
+        "k": "c",
+        "l": 3,
+        "s": "{} she was tired, she finished the report.",
+        "a": "Although",
+        "no": [
+          ["Despite", "it needs a noun or an -ing form after it"],
+          ["However", "it starts a new sentence and needs a comma after it"],
+          ["Because", "it gives a reason, and here the second fact is a surprise"]
+        ]
+      },
+      {
+        "k": "r",
+        "l": 3,
+        "from": "He is rich, but he isn't happy.",
+        "s": "{Although he is rich|although, rich}, he isn't happy."
+      }
+    ]
+  },
+  {
+    "item": "scarce",
+    "ex": [
+      {
+        "k": "s",
+        "l": 1,
+        "s": "Good jobs are {scarce} in small towns."
+      },
+      {
+        "k": "s",
+        "l": 2,
+        "s": "After the hurricane, food and petrol were {scarce}."
+      }
+    ]
+  },
+  {
+    "item": "to mitigate",
+    "ex": [
+      {
+        "k": "s",
+        "l": 2,
+        "s": "The bank took steps to {mitigate} its losses."
+      },
+      {
+        "k": "s",
+        "l": 3,
+        "s": "Planting trees on the hill {mitigated} the risk of landslides."
+      }
+    ]
+  },
+  {
+    "item": "past perfect",
+    "form": "had + participle",
+    "use": "Use it to show which of two past actions was first.",
+    "trap": "If you tell the actions in order, the past simple is enough.",
+    "ex": [
+      {
+        "k": "s",
+        "l": 1,
+        "s": "The train {had left|leave} when I got to the station.",
+        "o": 1
+      },
+      {
+        "k": "v",
+        "l": 3,
+        "s": "By the time the police [arrive|arrived], the thieves [escape|had escaped] through the roof.",
+        "why": "Two past actions: the first one needs the past perfect."
+      },
+      {
+        "k": "r",
+        "l": 3,
+        "from": "First they ate everything. Then I arrived.",
+        "s": "When I arrived, they {had eaten|eat} everything."
+      }
+    ]
+  },
+  {
+    "item": "no sooner ... than",
+    "form": "No sooner + had + subject + participle + than + past simple",
+    "use": "Use it for two actions with almost no time between them.",
+    "trap": "It goes with \"than\", never with \"when\".",
+    "ex": [
+      {
+        "k": "s",
+        "l": 2,
+        "s": "No sooner had we sat down {than} the phone rang.",
+        "o": 1
+      },
+      {
+        "k": "r",
+        "l": 3,
+        "from": "As soon as he arrived, he started to complain.",
+        "s": "No sooner {had he arrived than|he, arrive} he started to complain."
+      }
+    ]
+  },
+  {
+    "guide": "inversion",
+    "intro": "After some negative or limiting words at the start, the order changes to the order of a question.",
+    "rows": [
+      [
+        "1",
+        "Put the negative word first: Never, Rarely, Not only, No sooner, Hardly, Only when, Not until, Under no circumstances."
+      ],
+      ["2", "Then the auxiliary verb: do, does, did, have, had, can, should, is."],
+      ["3", "Then the subject, and then the rest: \"Never have I seen such a mess.\""],
+      [
+        "4",
+        "No auxiliary in the normal sentence? Add do, does or did, and leave the main verb in its base form: \"Little did he know\", not \"Little did he knew\"."
+      ]
+    ],
+    "trap": "With \"only when\", \"only after\" and \"not until\", the order changes in the second part, not next to them: \"Only when I left did I understand.\""
+  },
+  {
+    "guide": "tenses",
+    "intro": "Ask yourself: when, is it finished, and what do I want to show?",
+    "rows": [
+      ["Finished time", "I saw her yesterday. (past simple: yesterday, in 2010, ago)"],
+      ["Until now", "I have lived here for ten years. (present perfect: for, since, ever, already, yet, this week)"],
+      ["In progress until now", "I have been waiting for an hour. (the activity and its duration)"],
+      ["Before another past", "The film had started when we arrived. (past perfect: the earlier action)"],
+      ["In progress in the past", "I was cooking when he called. (past continuous: the background)"],
+      ["Before a future point", "By June I will have finished. (future perfect: by + time)"],
+      ["In progress in the future", "This time tomorrow I will be flying. (future continuous)"]
+    ],
+    "trap": "After when, before, after, until, as soon as: present for the future. \"When I arrive, I will call you.\""
+  }
+]

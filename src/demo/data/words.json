@@ -1,0 +1,368 @@
+[
+  {
+    "project": "english",
+    "item": "no sooner ... than",
+    "type": "grammar",
+    "meaning": "one thing happened immediately after another",
+    "example": "No sooner had I reached the door than it closed.",
+    "topic": "inversion",
+    "isWaiting": false
+  },
+  {
+    "project": "english",
+    "item": "past perfect",
+    "type": "grammar",
+    "meaning": "the past before another past",
+    "example": "When we arrived, the shop had closed.",
+    "topic": "tenses",
+    "isWaiting": false
+  },
+  {
+    "project": "english",
+    "item": "to mitigate",
+    "type": "word",
+    "meaning": "to make something harmful less serious",
+    "example": "Trees help mitigate the effects of extreme heat.",
+    "cefr": "C1",
+    "also": [
+      {
+        "answer": "to reduce",
+        "cefr": "B1",
+        "gap": "reduce",
+        "note": "\"Reduce\" works for any quantity. \"Mitigate\" is only for bad things: effects, risks, damage."
+      },
+      {
+        "answer": "to lessen",
+        "cefr": "C1",
+        "gap": "lessen",
+        "note": "Very close in meaning. \"Mitigate\" is more usual in academic writing."
+      },
+      {
+        "answer": "to alleviate",
+        "cefr": "C1",
+        "gap": "alleviate",
+        "note": "\"Alleviate\" is for pain, stress and poverty. \"Mitigate\" fits effects and risks better."
+      }
+    ],
+    "topic": "sample words",
+    "isWaiting": false
+  },
+  {
+    "project": "english",
+    "item": "scarce",
+    "type": "word",
+    "meaning": "in very short supply; hard to find",
+    "example": "Clean water is becoming scarce.",
+    "cefr": "C1",
+    "also": [
+      {
+        "answer": "rare",
+        "cefr": "B1",
+        "gap": "",
+        "note": "\"Rare\" is for things that are unusual. \"Scarce\" is for things people need and cannot find."
+      },
+      {
+        "answer": "limited",
+        "cefr": "B1",
+        "gap": "limited",
+        "note": "\"Limited\" is softer. \"Scarce\" says that there is not enough."
+      },
+      {
+        "answer": "in short supply",
+        "cefr": "C1",
+        "gap": "",
+        "note": "The same idea in a phrase. It does not fit after \"becoming\" as naturally as \"scarce\"."
+      }
+    ],
+    "topic": "sample words",
+    "isWaiting": false
+  },
+  {
+    "project": "english",
+    "item": "although",
+    "type": "connector",
+    "meaning": "despite the fact that",
+    "example": "Although it was late, we kept walking.",
+    "cefr": "B1",
+    "also": [
+      {
+        "answer": "even though",
+        "cefr": "B1",
+        "gap": "Even though",
+        "note": "\"Even though\" is stronger: the contrast surprises you. \"Although\" is neutral."
+      },
+      {
+        "answer": "though",
+        "cefr": "B1",
+        "gap": "Though",
+        "note": "\"Though\" is more informal, and it can also go at the end of the sentence."
+      },
+      {
+        "answer": "while",
+        "cefr": "B2",
+        "gap": "While",
+        "note": "\"While\" is softer and formal. It balances two facts more than it contrasts them."
+      },
+      {
+        "answer": "despite",
+        "cefr": "B2",
+        "gap": "",
+        "note": "Same idea, different grammar: \"despite\" needs a noun or -ing, not a subject and a verb."
+      },
+      {
+        "answer": "in spite of",
+        "cefr": "B2",
+        "gap": "",
+        "note": "Same idea, different grammar: it needs a noun or -ing."
+      }
+    ],
+    "topic": "connectors",
+    "isWaiting": false
+  },
+  {
+    "project": "english",
+    "item": "to come up with",
+    "type": "phrasal",
+    "meaning": "to think of an idea or plan",
+    "example": "She came up with a better plan.",
+    "cefr": "B2",
+    "also": [
+      {
+        "answer": "to think of",
+        "cefr": "A2",
+        "gap": "think of",
+        "note": "\"Think of\" is basic. \"Come up with\" says that you create the idea and offer it."
+      },
+      {
+        "answer": "to devise",
+        "cefr": "C1",
+        "gap": "devise",
+        "note": "\"Devise\" is formal: for plans, methods and systems."
+      },
+      {
+        "answer": "to invent",
+        "cefr": "B1",
+        "gap": "",
+        "note": "\"Invent\" is for machines or stories, not usually for plans."
+      }
+    ],
+    "topic": "sample words",
+    "isWaiting": false
+  },
+  {
+    "project": "english",
+    "item": "to call it a day",
+    "type": "expression",
+    "meaning": "to stop working for today",
+    "example": "I'm tired. Let's call it a day.",
+    "cefr": "B2",
+    "also": [
+      {
+        "answer": "to stop working",
+        "cefr": "A1",
+        "gap": "",
+        "note": "It is basic. \"Call it a day\" adds \"we have done enough\"."
+      },
+      {
+        "answer": "to wrap up",
+        "cefr": "B2",
+        "gap": "",
+        "note": "\"Wrap up\" is to finish the last details."
+      }
+    ],
+    "topic": "everyday",
+    "isWaiting": true
+  },
+  {
+    "project": "english",
+    "item": "to pose a threat",
+    "type": "collocation",
+    "meaning": "to create a serious danger",
+    "example": "Rising seas pose a threat to cities.",
+    "cefr": "C1",
+    "also": [
+      {
+        "answer": "to be a threat",
+        "cefr": "B1",
+        "gap": "",
+        "note": "\"Be\" is the basic verb. \"Pose\" is the natural partner of threat, risk and problem in formal English."
+      },
+      {
+        "answer": "to present a threat",
+        "cefr": "C1",
+        "gap": "",
+        "note": "Both are formal. \"Pose a threat\" is much more frequent."
+      }
+    ],
+    "topic": "sample words",
+    "isWaiting": false
+  },
+  {
+    "project": "english",
+    "item": "deception",
+    "type": "word",
+    "meaning": "the act of making someone believe something false",
+    "example": "They fell for her deception.",
+    "cefr": "C1",
+    "also": [
+      {
+        "answer": "trick",
+        "cefr": "B1",
+        "gap": "trick",
+        "note": "A trick is one action. \"Deception\" is the act of deceiving."
+      },
+      {
+        "answer": "lie",
+        "cefr": "A1",
+        "gap": "",
+        "note": "A lie is only words. Remember: \"decepción\" is disappointment."
+      },
+      {
+        "answer": "deceit",
+        "cefr": "C1",
+        "gap": "deceit",
+        "note": "\"Deceit\" is a habit or a quality. Very close."
+      }
+    ],
+    "topic": "sample words",
+    "isWaiting": true
+  },
+  {
+    "project": "english",
+    "item": "to seize an opportunity",
+    "type": "collocation",
+    "meaning": "to use a chance quickly and well",
+    "example": "He seized the opportunity to study abroad.",
+    "cefr": "C1",
+    "also": [
+      {
+        "answer": "to take the opportunity",
+        "cefr": "B1",
+        "gap": "",
+        "note": "\"Take\" is neutral. \"Seize\" is fast and with energy."
+      },
+      {
+        "answer": "to grab the opportunity",
+        "cefr": "B2",
+        "gap": "",
+        "note": "\"Grab\" is informal, with the same energy."
+      }
+    ],
+    "topic": "sample words",
+    "isWaiting": true
+  },
+  {
+    "project": "english",
+    "item": "therefore",
+    "type": "connector",
+    "meaning": "for that reason",
+    "example": "It rained; therefore, we stayed home.",
+    "cefr": "B1",
+    "also": [
+      {
+        "answer": "consequently",
+        "cefr": "C1",
+        "gap": "consequently",
+        "note": "\"Consequently\" is more formal and stresses the effect."
+      },
+      {
+        "answer": "thus",
+        "cefr": "C1",
+        "gap": "thus",
+        "note": "\"Thus\" is formal and typical of academic texts."
+      },
+      {
+        "answer": "so",
+        "cefr": "A2",
+        "gap": "",
+        "note": "\"So\" is for speech, and it goes after a comma, not after a semicolon."
+      },
+      {
+        "answer": "as a result",
+        "cefr": "B1",
+        "gap": "as a result",
+        "note": "\"As a result\" stresses what happened after."
+      },
+      {
+        "answer": "hence",
+        "cefr": "C1",
+        "gap": "",
+        "note": "\"Hence\" is formal and usually goes before a noun."
+      }
+    ],
+    "topic": "connectors",
+    "isWaiting": false
+  },
+  {
+    "project": "english",
+    "item": "to run out of",
+    "type": "phrasal",
+    "meaning": "to have no more left of something",
+    "example": "We ran out of petrol.",
+    "cefr": "B1",
+    "also": [
+      {
+        "answer": "to use up",
+        "cefr": "B2",
+        "gap": "",
+        "note": "\"Use up\" is about what you did. \"Run out of\" is about the result: nothing is left."
+      },
+      {
+        "answer": "to have no more",
+        "cefr": "A1",
+        "gap": "",
+        "note": "It explains the idea. \"Run out of\" is the natural expression."
+      }
+    ],
+    "topic": "sample words",
+    "isWaiting": false
+  },
+  {
+    "project": "english",
+    "item": "commuter",
+    "type": "word",
+    "meaning": "a person who travels regularly to work",
+    "example": "The commuter waited for the train.",
+    "cefr": "B2",
+    "also": [
+      {
+        "answer": "passenger",
+        "cefr": "A2",
+        "gap": "passenger",
+        "note": "A passenger travels. A commuter does it every day, to work."
+      },
+      {
+        "answer": "traveller",
+        "cefr": "A2",
+        "gap": "",
+        "note": "A traveller goes on trips. A commuter goes to work."
+      }
+    ],
+    "topic": "sample words",
+    "isWaiting": true
+  },
+  {
+    "project": "english",
+    "item": "out of the blue",
+    "type": "expression",
+    "meaning": "suddenly and without warning",
+    "example": "She called me out of the blue.",
+    "cefr": "B2",
+    "also": [
+      {
+        "answer": "unexpectedly",
+        "cefr": "B2",
+        "gap": "unexpectedly",
+        "note": "\"Unexpectedly\" is neutral and formal. The idiom is informal and more visual."
+      },
+      {
+        "answer": "suddenly",
+        "cefr": "A2",
+        "gap": "suddenly",
+        "note": "\"Suddenly\" is about speed. \"Out of the blue\" is about surprise."
+      }
+    ],
+    "topic": "everyday",
+    "isWaiting": true
+  }
+]

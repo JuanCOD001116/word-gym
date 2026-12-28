@@ -1,0 +1,14 @@
+// A link can open a screen: the reminders use #today, #coach...
+import { goHome, startActivity } from '../../ui/navigation.js';
+
+export function openLink() {
+  const link = location.hash.slice(1);
+  if (
+    /^(today|new|weak|listen|check|write|lab|test|ielts|fresh|coach|exam|practise|words|progress|session|full|sounds|mistakes|learn|numbers|hear|desk|listening|speaking|writing|weekly|talk-[a-z0-9]+)$/.test(
+      link,
+    )
+  ) {
+    startActivity(link);
+  } else if (link.startsWith('topic-')) startActivity('topic', link.slice(6));
+  else goHome();
+}

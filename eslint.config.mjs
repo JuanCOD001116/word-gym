@@ -1,12 +1,65 @@
 import js from '@eslint/js';
+import globals from 'globals';
 
-const browser = Object.fromEntries(['fetch', 'AbortSignal', 'Intl', 'self', 'caches', 'clients', 'URL', 'Response', 'console', 'setTimeout'].map(k => [k, 'readonly']));
-const node = Object.fromEntries(['process', 'console', 'URL', 'Buffer', 'setTimeout', 'fetch', 'Response', 'window', 'document', 'location', 'localStorage', 'speechSynthesis', 'innerWidth', 'structuredClone', 'navigator', 'PushManager', 'scrollTo', 'scrollY'].map(k => [k, 'readonly']));
+/** Which layer can use which: each one knows only the ones before it. */
+const LAYERS = ['lib', 'agent', 'demo', 'core', 'store', 'services', 'ui', 'features'];
+const above = (layer) => LAYERS.slice(LAYERS.indexOf(layer) + 1);
+const PURE = ['agent', 'demo', 'core'];
+
+const layerRules = LAYERS.filter((layer) => above(layer).length).map((layer) => ({
+  files: [`src/${layer}/**/*.js`],
+  rules: {
+    'no-restricted-imports': [
+      'error',
+      {
+        patterns: [
+          { group: above(layer).map((name) => `**/${name}/**`), message: `${layer}/ cannot depend on an outer layer.` },
+        ],
+      },
+    ],
+  },
+}));
 
 export default [
+  { ignores: ['index.html', 'node_modules/**', 'test-results/**'] },
   js.configs.recommended,
-  {rules: {'no-unused-vars': ['error', {argsIgnorePattern: '^_'}], 'prefer-const': 'error', eqeqeq: ['error', 'smart'], 'no-var': 'error'}},
-  {files: ['src/agent/**', 'sw.js'], languageOptions: {globals: browser}},
-  {files: ['tests/**', 'evals/**', 'tools/**', '*.mjs'], languageOptions: {globals: node}},
-  {ignores: ['index.html', 'src/js/**', 'node_modules/**', 'test-results/**']}, // src/js is one script in pieces: the build checks its syntax and the tests its behaviour
+  {
+    linterOptions: { reportUnusedDisableDirectives: 'error' },
+    rules: {
+      curly: ['error', 'multi-line'],
+      eqeqeq: ['error', 'smart'],
+      'no-empty': ['error', { allowEmptyCatch: true }],
+      'no-unused-vars': ['error', { argsIgnorePattern: '^_', caughtErrors: 'none' }],
+      'no-var': 'error',
+      'object-shorthand': 'error',
+      'one-var': ['error', 'never'],
+      'prefer-const': 'error',
+      'prefer-template': 'error',
+    },
+  },
+  {
+    files: ['src/**/*.js'],
+    languageOptions: { globals: globals.browser },
+    rules: {
+      complexity: ['error', 20],
+      'id-length': [
+        'error',
+        { min: 2, properties: 'never', exceptions: ['$', '_', 'a', 'b', 'i', 'j', 'n', 'x', 'y'] },
+      ],
+      'max-depth': ['error', 4],
+      'max-lines': ['error', 400],
+      'max-lines-per-function': ['error', { max: 100, IIFEs: true }],
+      'max-params': ['error', 5],
+    },
+  },
+  { files: ['sw.js'], languageOptions: { globals: globals.serviceworker } },
+  {
+    files: ['tests/**', 'evals/**', 'tools/**', '*.mjs'],
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
+  },
+  {
+    files: PURE.map((layer) => `src/${layer}/**/*.js`),
+    rules: { 'no-restricted-globals': ['error', 'document', 'window', 'localStorage', 'speechSynthesis'] },
+  },
+  ...layerRules,
 ];

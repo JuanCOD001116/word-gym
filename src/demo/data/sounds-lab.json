@@ -1,0 +1,311 @@
+{
+  "pairs": [
+    {
+      "a": "ship",
+      "b": "sheep",
+      "tip": "The second one is long, with a smile. The first one is short and relaxed."
+    },
+    {
+      "a": "live",
+      "b": "leave",
+      "tip": "The second one is long, with a smile. The first one is short and relaxed."
+    },
+    {
+      "a": "fill",
+      "b": "feel",
+      "tip": "The second one is long, with a smile. The first one is short and relaxed."
+    },
+    {
+      "a": "hit",
+      "b": "heat",
+      "tip": "The second one is long, with a smile. The first one is short and relaxed."
+    },
+    {
+      "a": "bit",
+      "b": "beat",
+      "tip": "The second one is long, with a smile. The first one is short and relaxed."
+    },
+    {
+      "a": "chip",
+      "b": "cheap",
+      "tip": "The second one is long, with a smile. The first one is short and relaxed."
+    },
+    {
+      "a": "slip",
+      "b": "sleep",
+      "tip": "The second one is long, with a smile. The first one is short and relaxed."
+    },
+    {
+      "a": "rich",
+      "b": "reach",
+      "tip": "The second one is long, with a smile. The first one is short and relaxed."
+    },
+    {
+      "a": "sit",
+      "b": "seat",
+      "tip": "The second one is long, with a smile. The first one is short and relaxed."
+    },
+    {
+      "a": "list",
+      "b": "least",
+      "tip": "The second one is long, with a smile. The first one is short and relaxed."
+    },
+    {
+      "a": "cat",
+      "b": "cut",
+      "tip": "\"a\" as in \"cat\": the mouth is wide open. \"u\" as in \"cut\": it is half closed."
+    },
+    {
+      "a": "cap",
+      "b": "cup",
+      "tip": "\"a\" as in \"cat\": the mouth is wide open. \"u\" as in \"cut\": it is half closed."
+    },
+    {
+      "a": "hat",
+      "b": "hut",
+      "tip": "\"a\" as in \"cat\": the mouth is wide open. \"u\" as in \"cut\": it is half closed."
+    },
+    {
+      "a": "ran",
+      "b": "run",
+      "tip": "\"a\" as in \"cat\": the mouth is wide open. \"u\" as in \"cut\": it is half closed."
+    }
+  ],
+  "endings": [
+    {
+      "w": "worked",
+      "e": "/t/"
+    },
+    {
+      "w": "asked",
+      "e": "/t/"
+    },
+    {
+      "w": "watched",
+      "e": "/t/"
+    },
+    {
+      "w": "stopped",
+      "e": "/t/"
+    },
+    {
+      "w": "lived",
+      "e": "/d/"
+    },
+    {
+      "w": "called",
+      "e": "/d/"
+    },
+    {
+      "w": "played",
+      "e": "/d/"
+    },
+    {
+      "w": "opened",
+      "e": "/d/"
+    },
+    {
+      "w": "wanted",
+      "e": "/ɪd/"
+    },
+    {
+      "w": "needed",
+      "e": "/ɪd/"
+    },
+    {
+      "w": "started",
+      "e": "/ɪd/"
+    },
+    {
+      "w": "decided",
+      "e": "/ɪd/"
+    }
+  ],
+  "stress": [
+    {
+      "s": ["pho", "to", "graph"],
+      "i": 0,
+      "tip": "PHOtograph, phoTOgraphy, photoGRAphic: the strong syllable moves."
+    },
+    {
+      "s": ["pho", "tog", "ra", "phy"],
+      "i": 1,
+      "tip": "Before \"-graphy\", the strong syllable is the one just before the end of the root."
+    },
+    {
+      "s": ["e", "con", "o", "my"],
+      "i": 1,
+      "tip": "eCOnomy, but ecoNOmic."
+    },
+    {
+      "s": ["e", "co", "nom", "ic"],
+      "i": 2,
+      "tip": "Before \"-ic\", always the syllable just before."
+    },
+    {
+      "s": ["com", "fort", "a", "ble"],
+      "i": 0,
+      "tip": "Many people say only three syllables: COMF-ta-ble."
+    },
+    {
+      "s": ["de", "vel", "op"],
+      "i": 1,
+      "tip": "Not \"DEvelop\"."
+    },
+    {
+      "s": ["im", "por", "tant"],
+      "i": 1
+    },
+    {
+      "s": ["in", "ter", "est", "ing"],
+      "i": 0,
+      "tip": "Often only three syllables: IN-tres-ting."
+    },
+    {
+      "s": ["en", "gi", "neer"],
+      "i": 2,
+      "tip": "\"-eer\" takes the strength: engiNEER, volunTEER."
+    },
+    {
+      "s": ["u", "ni", "ver", "si", "ty"],
+      "i": 2,
+      "tip": "Before \"-ity\", always the syllable just before."
+    },
+    {
+      "s": ["nec", "es", "sa", "ry"],
+      "i": 0,
+      "tip": "NEcessary, not neCEssary."
+    },
+    {
+      "s": ["ed", "u", "ca", "tion"],
+      "i": 2,
+      "tip": "Before \"-tion\", always the syllable just before."
+    },
+    {
+      "s": ["ho", "tel"],
+      "i": 1,
+      "tip": "Not \"HOtel\"."
+    },
+    {
+      "s": ["veg", "e", "ta", "ble"],
+      "i": 0,
+      "tip": "Three syllables in real life: VEJ-ta-ble."
+    }
+  ],
+  "links": [
+    {
+      "p": "an apple a day",
+      "how": "\"a napple a day\". A consonant at the end joins the vowel that comes next."
+    },
+    {
+      "p": "turn it off",
+      "how": "\"tur-ni-toff\". A consonant at the end joins the vowel that comes next."
+    },
+    {
+      "p": "pick it up",
+      "how": "\"pi-ki-tup\". A consonant at the end joins the vowel that comes next."
+    },
+    {
+      "p": "not at all",
+      "how": "\"no-ta-tall\". In American English, the t sounds like a quick d."
+    },
+    {
+      "p": "did you know",
+      "how": "\"did you\" becomes \"didja\": d + y makes the sound of \"j\"."
+    },
+    {
+      "p": "would you like some tea",
+      "how": "\"would you\" becomes \"wouldja\"."
+    },
+    {
+      "p": "what are you doing",
+      "how": "\"whatcha doing\" or \"whadaya doing\": the small words almost disappear."
+    },
+    {
+      "p": "go on and tell me",
+      "how": "Between \"go\" and \"on\" there is a small w: \"go-won\"."
+    },
+    {
+      "p": "she is over there",
+      "how": "Between \"she\" and \"is\" there is a small y: \"she-yis\"."
+    },
+    {
+      "p": "last time",
+      "how": "Two t together are said only once: \"las-time\"."
+    },
+    {
+      "p": "next door",
+      "how": "The t is lost: \"neks-door\"."
+    },
+    {
+      "p": "I want to go home",
+      "how": "\"want to\" becomes \"wanna\" when people speak fast."
+    },
+    {
+      "p": "a cup of coffee",
+      "how": "\"of\" is only a small \"a\": \"a cuppa coffee\"."
+    },
+    {
+      "p": "get out of here",
+      "how": "\"ge-dou-ta-here\"."
+    }
+  ],
+  "aloud": [
+    {
+      "s": "The three brothers thought about their other brother.",
+      "focus": "th"
+    },
+    {
+      "s": "These cheap chips are in the kitchen sink.",
+      "focus": "i, short and long"
+    },
+    {
+      "s": "She worked, cooked and cleaned, and then she rested.",
+      "focus": "the ends: t, t, d, ɪd"
+    },
+    {
+      "s": "The photographer took a photograph of the economy hotel.",
+      "focus": "the strong syllable"
+    },
+    {
+      "s": "I would like a cup of tea and an apple.",
+      "focus": "the words that join"
+    },
+    {
+      "s": "Very few visitors believe in the village vampire.",
+      "focus": "v, not b"
+    },
+    {
+      "s": "He has a huge house on a high hill.",
+      "focus": "h: only air"
+    },
+    {
+      "s": "The first bird worked on Thursday, not on Tuesday.",
+      "focus": "ir, ur, or"
+    },
+    {
+      "s": "Young Jack enjoys yellow jam in January.",
+      "focus": "y and j"
+    },
+    {
+      "s": "My niece's nurses use sixty scissors.",
+      "focus": "s and z"
+    },
+    {
+      "s": "Our university has a scientific museum of technology.",
+      "focus": "the strong syllable"
+    },
+    {
+      "s": "Turn it off, pick it up, and put it on the shelf.",
+      "focus": "the words that join"
+    },
+    {
+      "s": "Six months ago, she asked for the strength to start again.",
+      "focus": "many consonants together"
+    },
+    {
+      "s": "He thinks that the south is better than the north.",
+      "focus": "th, with and without voice"
+    }
+  ]
+}

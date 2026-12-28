@@ -1,0 +1,119 @@
+.top {
+  background: var(--card);
+  padding: 12px 16px 0;
+  border-bottom: 2px solid var(--line);
+}
+.home .top {
+  display: none;
+}
+.top > div {
+  max-width: 608px;
+  margin: auto;
+}
+.top header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+}
+.top nav {
+  margin-left: auto;
+}
+.playing .top h1 {
+  font-size: 18px;
+  font-weight: 600;
+}
+#quit {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 6px 14px 6px 8px;
+  background: none;
+  font-weight: 600;
+}
+#quit svg {
+  width: 20px;
+  height: 20px;
+}
+#say {
+  color: var(--soft);
+  font-size: 14px;
+  margin: 6px 0 0;
+  min-height: 21px;
+}
+#seg {
+  display: flex;
+  gap: 4px;
+  margin-top: 10px;
+}
+#seg:empty {
+  display: none;
+}
+#seg i {
+  flex: 1;
+  height: 10px;
+  border-radius: 5px;
+  background: var(--raise);
+}
+#seg .right {
+  background: var(--green);
+}
+#seg .unsure {
+  background: var(--blue);
+}
+#seg .wrong {
+  background: var(--bad);
+}
+#seg .wait {
+  background: repeating-linear-gradient(45deg, var(--soft) 0 3px, transparent 3px 7px);
+}
+#seg .now {
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+#seg .back {
+  flex: 0 0 14px;
+  background: none;
+  border: 2px solid var(--bad);
+}
+#bar {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 168px;
+}
+.playing #bar {
+  max-height: 132px;
+}
+#bar .new {
+  animation: drop 0.45s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+#bar .lift {
+  animation: lift 0.7s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+@keyframes drop {
+  from {
+    transform: translateY(-60px);
+    opacity: 0;
+  }
+}
+@keyframes lift {
+  40% {
+    transform: translateY(-20px);
+  }
+}
+.blink {
+  animation: blink 4.5s infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes blink {
+  0%,
+  94%,
+  100% {
+    transform: scaleY(1);
+  }
+  97% {
+    transform: scaleY(0.1);
+  }
+}

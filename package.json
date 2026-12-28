@@ -1,18 +1,26 @@
 {
   "name": "word-gym",
+  "version": "2.0.0",
+  "description": "A web app to learn English for the IELTS: spaced repetition, the four skills and a team of small agents. No server and no framework.",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
-    "build": "node build.mjs",
-    "lint": "eslint .",
+    "build": "node tools/build.mjs",
+    "format": "prettier --write .",
+    "lint": "eslint . && prettier --check .",
     "unit": "node --test \"tests/unit/*.test.mjs\"",
     "e2e": "playwright test",
-    "test": "npm run lint && node build.mjs --check && npm run unit && npm run e2e"
+    "test": "npm run lint && node tools/build.mjs --check && npm run unit && npm run e2e"
   },
   "devDependencies": {
     "@eslint/js": "^9.37.0",
     "@playwright/test": "1.56.1",
     "esbuild": "^0.25.10",
-    "eslint": "^9.37.0"
+    "eslint": "^9.37.0",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3"
   }
 }

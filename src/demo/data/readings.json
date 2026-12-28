@@ -1,0 +1,64 @@
+[
+  {
+    "id": "why-we-forget",
+    "title": "Why we forget",
+    "band": 5.5,
+    "minutes": 10,
+    "text": [
+      "In 1885 the German psychologist Hermann Ebbinghaus published the results of an unusual experiment. For years he had learnt long lists of invented syllables, such as WID and ZOF, and then tested himself after different periods of time. He was the only participant in the study.",
+      "His results were discouraging. Most of what he had learnt disappeared within a day, although after that the loss became much slower. When he drew these results on paper, he obtained a line that falls steeply and then becomes almost flat. It is now known as the forgetting curve.",
+      "Ebbinghaus also found some good news. If he reviewed a list just before it was lost, the next fall was gentler. Several short reviews on different days produced better results than one long session, even when the total time was the same. Teachers call this the spacing effect.",
+      "Later research has added another idea. Reading a page again feels comfortable, but trying to remember it without looking is more effective. The effort of searching for an answer, even when we fail, seems to prepare the brain to keep it."
+    ],
+    "q": [
+      {
+        "t": "tfn",
+        "s": "Ebbinghaus tested a large group of students.",
+        "a": "False",
+        "why": "\"He was the only participant in the study.\""
+      },
+      {
+        "t": "tfn",
+        "s": "Ebbinghaus used real words from German.",
+        "a": "False",
+        "why": "He used \"invented syllables\"."
+      },
+      {
+        "t": "tfn",
+        "s": "Forgetting is fastest soon after learning.",
+        "a": "True",
+        "why": "\"Most of what he had learnt disappeared within a day\", and after that the loss was slower."
+      },
+      {
+        "t": "tfn",
+        "s": "Ebbinghaus was well paid for his research.",
+        "a": "Not given",
+        "why": "The text says nothing about money."
+      },
+      {
+        "t": "gap",
+        "s": "The line that shows how memory falls is called the {forgetting curve}.",
+        "max": 2,
+        "why": "\"It is now known as the forgetting curve.\""
+      },
+      {
+        "t": "gap",
+        "s": "Several short reviews are better than one {long session}.",
+        "max": 2,
+        "why": "The third paragraph compares them: \"better results than one long session\"."
+      },
+      {
+        "t": "mc",
+        "s": "What does later research say about reading a page again?",
+        "a": "It is less effective than trying to remember it.",
+        "no": [
+          "It is the best way to prepare the brain.",
+          "It only works if you fail first.",
+          "It takes too much time."
+        ],
+        "why": "\"Trying to remember it without looking is more effective.\""
+      }
+    ],
+    "by": "claude"
+  }
+]

@@ -1,0 +1,198 @@
+{
+  "part1": [
+    {
+      "t": "Home",
+      "q": [
+        "Do you live in a house or in a flat?",
+        "What is your favourite room, and why?",
+        "What would you like to change in your home?",
+        "Do you think you will live there for a long time?"
+      ]
+    },
+    {
+      "t": "Studies",
+      "q": [
+        "What do you study, and why did you choose it?",
+        "What is the most difficult part of your studies?",
+        "Do you prefer to study in the morning or at night?",
+        "What would you like to do after you finish?"
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "t": "a teacher who changed the way you think",
+      "say": [
+        "who this person was",
+        "what he or she taught you",
+        "how the lessons were",
+        "and explain why this teacher changed the way you think"
+      ],
+      "part3": [
+        "What makes a teacher unforgettable?",
+        "Should teachers be paid according to their results?",
+        "Could a machine ever replace a teacher completely?"
+      ]
+    },
+    {
+      "t": "a time when you had to wait for a long time",
+      "say": [
+        "where you were",
+        "what you were waiting for",
+        "what you did in the meantime",
+        "and explain how you felt about it"
+      ],
+      "part3": [
+        "Are people less patient than in the past?",
+        "In which jobs is patience most important?",
+        "What does the way we queue say about a society?"
+      ]
+    }
+  ],
+  "explain": ["how a lift works", "what a password is, to a child"],
+  "task2": [
+    {
+      "id": "t2-1",
+      "q": "Some people think that children should start to learn a second language at primary school. Others believe that it is better to wait until secondary school. Discuss both views and give your own opinion.",
+      "type": "two views"
+    },
+    {
+      "id": "t2-2",
+      "q": "In many cities, people spend more and more time in traffic. What are the causes of this problem, and what could be done to solve it?",
+      "type": "causes and solutions"
+    }
+  ],
+  "task1": [
+    {
+      "id": "water-use",
+      "title": "Water used by three sectors in one region, in billions of litres, from 1990 to 2020",
+      "kind": "line",
+      "unit": "billion litres",
+      "x": ["1990", "1995", "2000", "2005", "2010", "2015", "2020"],
+      "y": {
+        "Farming": [62, 65, 70, 71, 66, 60, 55],
+        "Industry": [30, 31, 29, 26, 24, 23, 22],
+        "Homes": [12, 15, 19, 24, 29, 33, 36]
+      }
+    },
+    {
+      "id": "commuting",
+      "title": "How workers travelled to work in one city, as a percentage, in 2000 and 2020",
+      "kind": "bar",
+      "unit": "%",
+      "x": ["Car", "Bus", "Train", "Bicycle", "On foot"],
+      "y": {
+        "2000": [52, 24, 11, 3, 10],
+        "2020": [41, 18, 21, 12, 8]
+      }
+    },
+    {
+      "id": "p-chocolate",
+      "title": "How chocolate is made, from the tree to the shop",
+      "kind": "process",
+      "steps": [
+        "Ripe cocoa pods are cut from the trees and opened",
+        "The beans are left under banana leaves for 5 to 7 days",
+        "The beans are dried in the sun for a week",
+        "They are packed in sacks and shipped to the factory",
+        "The beans are roasted at 120 to 150 °C",
+        "The shells are removed, and the centre is crushed into a paste",
+        "Sugar and milk are added to the paste",
+        "The mixture is poured into moulds, cooled and wrapped"
+      ]
+    },
+    {
+      "id": "m-village",
+      "title": "The village of Eastmere in 1990 and today",
+      "kind": "maps",
+      "maps": [
+        {
+          "title": "1990",
+          "w": 300,
+          "h": 190,
+          "parts": [
+            {
+              "r": [10, 10, 80, 60],
+              "t": "Forest",
+              "green": 1
+            },
+            {
+              "r": [110, 10, 80, 40],
+              "t": "Farm"
+            },
+            {
+              "r": [210, 10, 80, 60],
+              "t": "Houses"
+            },
+            {
+              "r": [10, 130, 280, 16],
+              "t": "Main road",
+              "soft": 1
+            },
+            {
+              "r": [110, 70, 80, 40],
+              "t": "School"
+            },
+            {
+              "r": [10, 154, 280, 28],
+              "t": "River",
+              "blue": 1
+            }
+          ],
+          "says": [
+            "north-west: a forest",
+            "north: a farm",
+            "north-east: houses",
+            "centre: a school",
+            "south: main road and river, no bridge"
+          ]
+        },
+        {
+          "title": "Today",
+          "w": 300,
+          "h": 190,
+          "parts": [
+            {
+              "r": [10, 10, 80, 60],
+              "t": "Car park"
+            },
+            {
+              "r": [110, 10, 80, 40],
+              "t": "Hotel"
+            },
+            {
+              "r": [210, 10, 80, 100],
+              "t": "Houses"
+            },
+            {
+              "r": [10, 130, 280, 16],
+              "t": "Main road",
+              "soft": 1
+            },
+            {
+              "r": [110, 70, 80, 40],
+              "t": "Museum"
+            },
+            {
+              "r": [10, 154, 280, 28],
+              "t": "River",
+              "blue": 1
+            },
+            {
+              "r": [140, 146, 24, 40],
+              "t": ""
+            }
+          ],
+          "words": [[152, 122, "Bridge", 1]],
+          "says": [
+            "north-west: a car park where the forest was",
+            "north: a hotel where the farm was",
+            "north-east: more houses",
+            "centre: the school is now a museum",
+            "south: a bridge over the river"
+          ]
+        }
+      ]
+    }
+  ]
+}

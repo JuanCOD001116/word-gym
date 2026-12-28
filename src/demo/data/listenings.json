@@ -1,0 +1,112 @@
+[
+  {
+    "id": "language-school",
+    "part": 1,
+    "title": "An evening course",
+    "band": 6,
+    "head": "Northgate Language Centre: enquiry",
+    "voices": {
+      "A": "en-gb-csagent-3",
+      "B": "en-za-advisor-3"
+    },
+    "who": {
+      "A": "Secretary",
+      "B": "Student"
+    },
+    "lines": [
+      ["A", "Northgate Language Centre, Martin speaking."],
+      ["B", "Hello. I'm calling about your evening courses. I'd like to start Italian."],
+      ["A", "Wonderful. Have you studied it before, or are you a complete beginner?"],
+      ["B", "I did one year at school, but honestly I don't remember a thing, so put me down as a beginner."],
+      ["A", "No problem. Can I have your name, please?"],
+      ["B", "It's Annelie Vosloo. Annelie is A, double N, E, L, I, E. And the surname is V, O, S, L, double O."],
+      ["A", "Got it. And your postcode? We send a small welcome pack."],
+      ["B", "It's M fourteen, five G Q."],
+      [
+        "A",
+        "M fourteen, five G Q. Right. We have two groups for beginners. One is on Mondays, and the other one is on Wednesdays."
+      ],
+      ["B", "I play hockey on Mondays, so it'll have to be Wednesday."],
+      [
+        "A",
+        "That's fine, there are still a few places. It starts at ten to seven and it finishes at twenty past eight."
+      ],
+      ["B", "So an hour and a half. And how many people are there in the group?"],
+      ["A", "The maximum is fourteen, but at the moment there are only nine, so you'll get plenty of time to speak."],
+      ["B", "That's good to hear. How long is the course?"],
+      ["A", "It used to be ten weeks, but we've added an extra two for conversation, so it's twelve now."],
+      ["B", "And how much is it?"],
+      ["A", "A hundred and eighty-five pounds. There's a reduction for students and for people over sixty."],
+      ["B", "I'm a nurse, so I suppose I pay the full price."],
+      [
+        "A",
+        "Actually, hospital staff get ten per cent off. So for you it would be a hundred and sixty-six pounds fifty."
+      ],
+      ["B", "Oh, excellent! Is the book included?"],
+      ["A", "The coursebook is, but you'll need to buy a dictionary. A small one is enough."],
+      ["B", "All right. And where are the lessons?"],
+      [
+        "A",
+        "Not in this building, I'm afraid. We're painting the classrooms. Until March, everything is in the community hall, next to the fire station."
+      ],
+      ["B", "Next to the fire station. I know it. Thank you very much."]
+    ],
+    "q": [
+      {
+        "t": "gap",
+        "s": "Level: {beginner/beginners/complete beginner}",
+        "line": 3,
+        "why": "She studied it at school, but she remembers nothing."
+      },
+      {
+        "t": "gap",
+        "s": "Name: Annelie {Vosloo}",
+        "line": 5
+      },
+      {
+        "t": "gap",
+        "s": "Postcode: {M14 5GQ}",
+        "line": 7
+      },
+      {
+        "t": "gap",
+        "s": "Day of the lesson: {Wednesday/Wednesdays}",
+        "line": 9,
+        "why": "On Mondays she plays hockey."
+      },
+      {
+        "t": "gap",
+        "s": "The lesson starts at {6:50/ten to seven/6:50 pm}",
+        "line": 10
+      },
+      {
+        "t": "gap",
+        "s": "Students in the group at the moment: {9/nine}",
+        "line": 12,
+        "why": "Fourteen is the maximum, not the number now."
+      },
+      {
+        "t": "gap",
+        "s": "Length of the course: {12/twelve} weeks",
+        "line": 14,
+        "why": "It used to be ten."
+      },
+      {
+        "t": "gap",
+        "s": "Price for her: £{166.50}",
+        "line": 18,
+        "why": "The full price is 185, but hospital staff pay less."
+      },
+      {
+        "t": "gap",
+        "s": "She has to buy a small {dictionary}",
+        "line": 20
+      },
+      {
+        "t": "gap",
+        "s": "Place until March: the community hall, next to the {fire station}",
+        "line": 22
+      }
+    ]
+  }
+]

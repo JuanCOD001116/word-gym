@@ -1,0 +1,30 @@
+[
+  {
+    "id": "connectors",
+    "title": "Connectors",
+    "level": "C1",
+    "group": "C1 class material",
+    "topics": ["connectors"],
+    "sources": [],
+    "note": "x",
+    "section": "Connectors"
+  },
+  {
+    "id": "inversion",
+    "title": "Inversion and emphasis",
+    "level": "C1",
+    "group": "C1 notebook",
+    "topics": ["inversion"],
+    "sources": [],
+    "note": "x"
+  },
+  {
+    "id": "everyday",
+    "title": "Expressions from my notebooks",
+    "level": "B2",
+    "group": "B2 notebook",
+    "topics": ["everyday", "sample words"],
+    "sources": [],
+    "note": "x"
+  }
+]

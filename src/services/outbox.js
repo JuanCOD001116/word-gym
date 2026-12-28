@@ -1,0 +1,118 @@
+// What leaves this device: one new file for each round, so two devices never write on each other.
+import { localStore } from '../lib/local-store.js';
+import { toBase64 } from '../lib/text.js';
+import { gemini } from './gemini.js';
+import { explainGithubError, githubFile } from './github.js';
+import { usageOfToday } from './usage.js';
+import { snapshot } from '../store/activity.js';
+import { applyRound } from '../store/apply-round.js';
+import { state } from '../store/state.js';
+
+// Rounds he left half done. They live in his repository, so any device can continue them.
+export const PAUSED_FILE = '00-System/app-paused.json';
+
+let pausedQueue = Promise.resolve();
+
+export function savePausedRounds(list, send) {
+  if (state.isDemo) {
+    state.pausedRounds = { at: 0, list };
+    return;
+  }
+  state.pausedRounds = { at: Date.now(), list: list.slice(0, 4) };
+  localStore.set('paused', state.pausedRounds);
+  if (send) syncPausedRounds();
+}
+
+export function syncPausedRounds() {
+  return (pausedQueue = pausedQueue
+    .then(async () => {
+      if (
+        state.isDemo ||
+        !state.connection ||
+        !state.pausedRounds.at ||
+        state.pausedRounds.at === localStore.get('pausedAt', 0)
+      ) {
+        return;
+      }
+      const now = state.pausedRounds;
+      let sha;
+      try {
+        sha = (await (await githubFile(PAUSED_FILE, { accept: 'application/vnd.github+json' })).json()).sha;
+      } catch (error) {
+        if (error.status !== 404) throw error;
+      }
+      await githubFile(PAUSED_FILE, {
+        method: 'PUT',
+        accept: 'application/vnd.github+json',
+        body: JSON.stringify({
+          message: 'App: rounds to continue',
+          content: toBase64(now),
+          branch: 'main',
+          ...(sha ? { sha } : {}),
+        }),
+      });
+      localStore.set('pausedAt', now.at);
+    })
+    .catch(() => {}));
+}
+
+/** Sends every round that is still on this device. */
+export async function sendOutbox() {
+  for (const upload of [...state.outbox]) {
+    const body = JSON.stringify({ message: 'App round', content: toBase64(upload.data), branch: 'main' });
+    try {
+      await githubFile(`00-System/app-inbox/${upload.name}`, {
+        method: 'PUT',
+        body,
+        accept: 'application/vnd.github+json',
+      });
+    } catch (error) {
+      if (error.status !== 422) throw error;
+    } // 422: that file already exists, so it was saved
+    state.outbox = state.outbox.filter((one) => one !== upload);
+    localStore.set('unsaved', state.outbox);
+  }
+}
+
+export function queueRound(data) {
+  if (state.isDemo) return;
+  if (state.geminiKey && gemini.asked()) data.usage = usageOfToday();
+  if (Object.keys(state.seenUnsaved).length) {
+    data.seen = { ...data.seen, ...state.seenUnsaved };
+    state.seenUnsaved = {};
+    localStore.del('seenOut');
+  }
+  const name = `${new Date().toISOString().replace(/\D/g, '').slice(0, 17)}-${Math.random().toString(36).slice(2, 6)}`;
+  state.outbox.push({ name: `${name}.json`, data });
+  localStore.set('unsaved', state.outbox);
+}
+
+// Only on this device, in case he closes the page.
+export function autosave(next) {
+  if (!state.activity || state.activity.practice) return;
+  const round = snapshot();
+  round.i += next;
+  savePausedRounds([round, ...state.pausedRounds.list.filter((one) => one.id !== round.id)]);
+}
+
+export async function saveAndReport(el) {
+  if (state.isDemo) {
+    el.textContent = 'This is the demo, so nothing was saved.';
+    return;
+  }
+  try {
+    await sendOutbox();
+    el.textContent = 'Saved. My progress updates in about a minute.';
+  } catch (error) {
+    el.className = 'err';
+    el.textContent = `Not saved yet. ${explainGithubError(
+      error,
+    )} Your answers are safe on this device and I will try again when you open the app.`;
+  }
+}
+
+/** Something he has just finished: it goes to his repository, and the progress on the screen changes now. */
+export function recordRound(data) {
+  queueRound(data);
+  applyRound(data);
+}
