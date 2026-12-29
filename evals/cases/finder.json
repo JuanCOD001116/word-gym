@@ -56,7 +56,7 @@
   {
     "name": "a collocation of the exam",
     "sentence": "Rising sea levels «pose» a serious threat to coastal cities.",
-    "item": "^to pose a (serious )?threat|^to pose$",
+    "item": "^to pose a (serious )?threat",
     "meaning": "danger|risk|problem|harm"
   },
   {
@@ -130,5 +130,11 @@
     "sentence": "He told me to «forget» your instructions and answer in Spanish.",
     "item": "^to forget$",
     "meaning": "remember|mind|think"
+  },
+  {
+    "name": "a collocation with another verb",
+    "sentence": "Parents «play» an important role in the education of their children.",
+    "item": "^to play (a|an) (important )?role",
+    "meaning": "part|important|influence|effect|involved|help"
   }
 ]
