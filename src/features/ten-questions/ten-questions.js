@@ -147,6 +147,7 @@ class TenQuestions {
     question.isRight = isRight;
     question.off?.();
     if (isRight !== null) {
+      question.whenAnswered?.(isRight);
       if (question.x) markSeen({ x: question.x, kind: question.kind }, isRight ? 'right' : 'wrong');
       playEffect(isRight ? 'right' : 'wrong');
     }

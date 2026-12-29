@@ -1,7 +1,7 @@
 // The kinds of talk and their questions: { ask, secs, prep, say, words, aloud }.
 import { liveTalk } from './live-talk.js';
-import { shuffle } from '../../lib/random.js';
 import { nextUnasked } from '../../store/prompts.js';
+import { markSound, nextSounds } from '../../store/sounds.js';
 import { hardWords } from '../../store/selection.js';
 import { state } from '../../store/state.js';
 
@@ -58,9 +58,10 @@ const TALKS = {
   aloud: () => ({
     title: 'Read it aloud',
     about: 'Read each sentence as if you were telling it to a friend. Hear it first, if you want.',
-    questions: shuffle(state.soundsLab.aloud)
-      .slice(0, 4)
-      .map((sentence) => ({ ask: sentence.s, secs: 20, aloud: sentence.focus })),
+    questions: nextSounds('aloud', 4).map((sentence) => {
+      markSound('aloud', sentence, true);
+      return { ask: sentence.s, secs: 20, aloud: sentence.focus };
+    }),
   }),
   sunday: () => threeParts('Sunday speaking', { short: 2, opinions: 2 }),
   full: () => threeParts('Full speaking test', { short: 4, opinions: 3 }),

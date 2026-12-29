@@ -1,0 +1,192 @@
+{
+  "name": [
+    "Hargreave",
+    "Pemberton",
+    "Quigley",
+    "Fairweather",
+    "Lindqvist",
+    "Ashworth",
+    "Beaumont",
+    "Kowalski",
+    "Whitlock",
+    "Cavanagh",
+    "Thistlewood",
+    "Yardley"
+  ],
+  "street": [
+    "Larkspur",
+    "Bramley",
+    "Juniper",
+    "Wexford",
+    "Kestrel",
+    "Hawthorne",
+    "Primrose",
+    "Gladstone",
+    "Quayside",
+    "Yewtree",
+    "Foxglove",
+    "Elmhurst"
+  ],
+  "time": [
+    {
+      "s": "The train leaves at ____.",
+      "q": "What time does the train leave?"
+    },
+    {
+      "s": "The class starts at ____.",
+      "q": "What time does the class start?"
+    },
+    {
+      "s": "Your appointment is at ____.",
+      "q": "What time is the appointment?"
+    },
+    {
+      "s": "The museum closes at ____.",
+      "q": "What time does the museum close?"
+    }
+  ],
+  "price": [
+    {
+      "s": "The ticket is ____.",
+      "q": "How much is the ticket?"
+    },
+    {
+      "s": "For one month, you pay ____.",
+      "q": "How much is one month?"
+    },
+    {
+      "s": "The jacket costs ____.",
+      "q": "How much is the jacket?"
+    },
+    {
+      "s": "The deposit is ____.",
+      "q": "How much is the deposit?"
+    }
+  ],
+  "phone": [
+    {
+      "s": "My number is ____.",
+      "q": "What is the phone number?"
+    },
+    {
+      "s": "You can call the office on ____.",
+      "q": "What is the number of the office?"
+    },
+    {
+      "s": "Her mobile is ____.",
+      "q": "What is her mobile number?"
+    },
+    {
+      "s": "In an emergency, ring ____.",
+      "q": "Which number is for emergencies?"
+    }
+  ],
+  "date": [
+    {
+      "s": "The course begins on ____.",
+      "q": "When does the course begin?"
+    },
+    {
+      "s": "My birthday is on ____.",
+      "q": "When is the birthday?"
+    },
+    {
+      "s": "We can deliver it on ____.",
+      "q": "When can they deliver it?"
+    },
+    {
+      "s": "The exhibition ends on ____.",
+      "q": "When does the exhibition end?"
+    }
+  ],
+  "post": [
+    {
+      "s": "The postcode is ____.",
+      "q": "What is the postcode?"
+    },
+    {
+      "s": "Please send it to ____.",
+      "q": "Which postcode do they send it to?"
+    },
+    {
+      "s": "Our new office is at ____.",
+      "q": "What is the postcode of the new office?"
+    },
+    {
+      "s": "If you use a map, type ____.",
+      "q": "What do you have to type in the map?"
+    }
+  ],
+  "teen": [
+    {
+      "s": "There are ____ students in the group.",
+      "q": "How many students are there?"
+    },
+    {
+      "s": "It is about ____ minutes from here.",
+      "q": "How many minutes is it from here?"
+    },
+    {
+      "s": "She waited for ____ days.",
+      "q": "How many days did she wait?"
+    },
+    {
+      "s": "The boat can carry ____ people.",
+      "q": "How many people can the boat carry?"
+    }
+  ],
+  "year": [
+    {
+      "s": "The bridge was built in ____.",
+      "q": "When was the bridge built?"
+    },
+    {
+      "s": "The school opened in ____.",
+      "q": "When did the school open?"
+    },
+    {
+      "s": "He was born in ____.",
+      "q": "When was he born?"
+    },
+    {
+      "s": "The fire destroyed the theatre in ____.",
+      "q": "When was the fire?"
+    }
+  ],
+  "big": [
+    {
+      "s": "The town has a population of ____.",
+      "q": "What is the population of the town?"
+    },
+    {
+      "s": "The project cost ____ pounds.",
+      "q": "How much did the project cost?"
+    },
+    {
+      "s": "More than ____ people came.",
+      "q": "How many people came?"
+    },
+    {
+      "s": "The library has ____ books.",
+      "q": "How many books does the library have?"
+    }
+  ],
+  "percent": [
+    {
+      "s": "Unemployment fell to ____.",
+      "q": "What was the unemployment rate?"
+    },
+    {
+      "s": "About ____ of the class passed.",
+      "q": "What percentage of the class passed?"
+    },
+    {
+      "s": "Sales went up by ____.",
+      "q": "By how much did sales go up?"
+    },
+    {
+      "s": "Only ____ of the visitors come by train.",
+      "q": "What percentage of visitors come by train?"
+    }
+  ]
+}

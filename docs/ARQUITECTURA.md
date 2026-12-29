@@ -268,6 +268,34 @@ GitHub usa el mismo código por medio de [`tools/weak-points.mjs`](../tools/weak
 - **La banda de cada semana.** Es una línea recta desde tu primera medida hasta tu meta, una semana antes del examen. Si estás a más de un cuarto de banda por debajo, dice que vas atrasado.
 - **Lo que no se ha medido.** Una habilidad con menos de 5 respuestas, o sin práctica en 60 días, entra en el camino del día: una con 15 minutos, dos con una hora y tres con dos horas.
 
+### Las lecciones que crecen solas
+
+Cada lección tiene su propia cuenta: el deletreo, los precios, la parte 3 del listening, los ensayos de dos opiniones, _ship / sheep_, los verbos de cada tema o cada sección de las notas. Son más de 180, y ninguna suma con otra.
+
+```mermaid
+flowchart LR
+  R[Terminas algo] --> C[GitHub cuenta cada lección, sin IA]
+  C --> P{¿Llegó al 80 %?}
+  P -->|No| F[Nada]
+  P -->|Sí| T[Tanda nueva: mitad temas nuevos, mitad parecidos a los que ya hiciste]
+  T --> S[Un segundo lector la resuelve sin ver las respuestas]
+  S --> D{¿Ya existe?}
+  D -->|Sí| X[No se guarda]
+  D -->|No| V[Entra en la app, y tu porcentaje baja]
+  V --> R
+```
+
+- **Lo parecido** sale de lo que peor te fue.
+- **Sin progreso nuevo no hay otra tanda**, así que no puede quedar en un bucle.
+- **Límite:** 45 preguntas a Gemini al día. Lo que falta sigue a la mañana siguiente.
+- **Sin IA:** los pares de sonidos y los finales "-ed" salen de los diccionarios. Los mapas no crecen solos, porque se dibujan a mano.
+
+El código está en el repositorio privado: `domain/growth.py` (la regla), `services/sections.py` (las lecciones) y `services/growth.py` (el trabajo). En la app: [`growth.js`](../src/ui/growth.js) y [`lesson.js`](../src/features/practise/lesson.js). [Por qué es así](decisions/0008-lessons-that-grow-at-80.md).
+
+### Una palabra no se guarda dos veces
+
+[`same-word.js`](../src/core/same-word.js) dice si dos formas son la misma: _switched on_ y _to switch on_ sí, _run out_ y _run in_ no. La app lo mira antes de guardar y GitHub antes de escribir, con la misma tabla de pruebas.
+
 ### Las recompensas
 
 - **Capítulos:** cada día que cuenta (10 respuestas o 15 minutos) abre uno. No se pierden: si no lo lees, sigue abierto.
@@ -288,19 +316,20 @@ En modelos ya entrenados por otros: Gemini, que entiende y escribe, y Kokoro, qu
 
 ## 6. Lo que trabaja con la app cerrada
 
-| Tarea de GitHub           | Cuándo                                         | Qué hace                                                     |
-| :------------------------ | :--------------------------------------------- | :----------------------------------------------------------- |
-| Save app rounds           | Al terminar una ronda                          | Suma la ronda, recalcula los pesos y los mensajes            |
-| Daily words               | 8:30 a. m.                                     | Palabras del día, plan del Coach y los mensajes de tres días |
-| Messages of the day       | Si cambian los textos, o estudias con el tutor | Vuelve a preparar los mensajes                               |
-| New exercises             | 9:10 a. m.                                     | Ejercicios, textos y audios nuevos cuando quedan pocos       |
-| Voices for the new audios | Cuando hay un audio nuevo                      | Le pone voz con Kokoro                                       |
-| Listening audio           | Dos veces al día                               | Cambia unas voces por las de Gemini                          |
-| Second reader             | 4:17 a. m.                                     | Responde lo nuevo sin ver las respuestas y retira lo dudoso  |
-| Pronunciation             | Cuando hay palabras nuevas                     | Escribe su IPA con diccionarios                              |
-| Weekly check              | Domingo por la tarde                           | Resumen y tres metas                                         |
-| Exam of the agent         | Lunes, o si cambian sus instrucciones          | Examina al Coach con casos de respuesta conocida             |
-| Tests                     | Al cambiar los scripts o los datos             | Comprueba que nada se rompió                                 |
+| Tarea de GitHub           | Cuándo                                         | Qué hace                                                                    |
+| :------------------------ | :--------------------------------------------- | :-------------------------------------------------------------------------- |
+| Save app rounds           | Al terminar una ronda                          | Suma la ronda, recalcula los pesos y los mensajes                           |
+| Daily words               | 8:30 a. m.                                     | Palabras del día, plan del Coach y los mensajes de tres días                |
+| Messages of the day       | Si cambian los textos, o estudias con el tutor | Vuelve a preparar los mensajes                                              |
+| New exercises             | 9:10 a. m.                                     | Ejercicios para las palabras que tienen pocos, y lo que falte de las tandas |
+| New batch for a section   | Al llegar al 80 % de una lección               | Escribe su tanda nueva                                                      |
+| Voices for the new audios | Cuando hay un audio nuevo                      | Le pone voz con Kokoro                                                      |
+| Listening audio           | Dos veces al día                               | Cambia unas voces por las de Gemini                                         |
+| Second reader             | 4:17 a. m.                                     | Responde lo nuevo sin ver las respuestas y retira lo dudoso                 |
+| Pronunciation             | Cuando hay palabras nuevas                     | Escribe su IPA con diccionarios                                             |
+| Weekly check              | Domingo por la tarde                           | Resumen y tres metas                                                        |
+| Exam of the agent         | Lunes, o si cambian sus instrucciones          | Examina al Coach con casos de respuesta conocida                            |
+| Tests                     | Al cambiar los scripts o los datos             | Comprueba que nada se rompió                                                |
 
 GitHub puede empezar una tarea programada con horas de retraso. Por eso las que tienen hora fija las arranca un [reloj en Cloudflare](../clock/README.md), que despierta cada diez minutos. El horario de GitHub queda de reserva.
 
@@ -331,6 +360,7 @@ Responde un [respaldo en Cloudflare](../backup/README.md) con modelos abiertos: 
 | `bank.jsonl`                         | El banco de ejercicios                                                    |
 | `listenings.jsonl`, `readings.jsonl` | Audios y textos con sus preguntas                                         |
 | `goal.json`                          | El día del examen, tu meta, los minutos al día y cuándo empezó el plan    |
+| `growth.json`                        | Cuánto llevas de cada lección, y las tandas que se están escribiendo      |
 | `story/`                             | La historia, por partes, y lo que sale en los cofres                      |
 | `app-errors.jsonl`                   | Lo que falló en la app, agrupado y sin tus textos. Aparece con el primero |
 | `weak-points.json`                   | El resultado del cálculo de pesos                                         |

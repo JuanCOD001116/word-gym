@@ -16,6 +16,7 @@ import { state } from '../../store/state.js';
 import { currentLevel } from '../../store/streak.js';
 import { chartView } from '../../ui/charts.js';
 import { startCountdown } from '../../ui/clock.js';
+import { lessonsList } from '../../ui/growth.js';
 import { icon } from '../../ui/icons.js';
 import { goHome } from '../../ui/navigation.js';
 import { BACK_TO_PRACTISE, confirmLeaving, copyForTutor, openPage, RETURN_TABS } from '../../ui/page.js';
@@ -256,6 +257,7 @@ export function writingTab() {
         ${icon('wrench', 1)}<span><b>Repair shop</b><small>Fix sentences</small></span>
       </button>
     </div>
+    ${lessonsList('essay', 'chart')}
     <p class="soft small">
       Each text is saved as a note in your vault, in <b>10-English-IELTS/Writing</b>, so your tutor can read it too.
     </p>`;

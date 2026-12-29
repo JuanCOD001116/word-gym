@@ -39,14 +39,6 @@ const ordinalToWords = (number) =>
 
 const ordinalOfUnit = (number) => ORDINALS[number] || `${numberToWords(number)}th`;
 
-const SURNAMES =
-  'Hargreave Pemberton Quigley Fairweather Lindqvist Ashworth Beaumont Kowalski Whitlock Cavanagh Thistlewood Yardley Okonkwo Gallacher Winterbourne Delacroix Hennessy Mackenzie Rutherford Silverstone Abernathy Blackwell Crowther Eastwood Jefferson Nottingham Vickers Zimmerman Wheatley Giddings'.split(
-    ' ',
-  );
-
-const PLACES =
-  'Larkspur Bramley Juniper Wexford Kestrel Hawthorne Primrose Gladstone Quayside Yewtree Foxglove Elmhurst'.split(' ');
-
 const spellOut = (word) => {
   const out = [];
   for (let i = 0; i < word.length; i++) {
@@ -98,83 +90,61 @@ const changeOfMind = (level, first, second) =>
       ])
     : second;
 
+/** Puts what has to be heard in the sentence. frame: { s: "The train leaves at ____.", q } */
+const sayIn = (frame, words) => frame.s.replace('____', words);
+
+/** One question. frame: a sentence of the vault or, to spell, a name. */
 export const NUMBER_QUESTIONS = {
-  time: (level) => {
+  time: (level, frame) => {
     const hour = randomInt(1, 12);
     const minutes = level < 2 ? pickOne([0, 15, 30, 45]) : randomInt(0, 11) * 5;
-    const [said, answer] = pickOne([
-      ['The train leaves at', 'What time does the train leave?'],
-      ['The class starts at', 'What time does the class start?'],
-      ['Your appointment is at', 'What time is the appointment?'],
-      ['The museum closes at', 'What time does the museum close?'],
-    ]);
     return {
-      say: `${said} ${changeOfMind(level, timeToWords((hour % 12) + 1, 30), timeToWords(hour, minutes))}.`,
-      q: answer,
+      say: sayIn(frame, changeOfMind(level, timeToWords((hour % 12) + 1, 30), timeToWords(hour, minutes))),
+      q: frame.q,
       a: [`${hour}:${String(minutes).padStart(2, '0')}`, ...(minutes ? [] : [String(hour)])],
     };
   },
-  price: (level) => {
+  price: (level, frame) => {
     const pounds = randomInt(level < 2 ? 5 : 12, level < 3 ? 60 : 180);
     const pence = level < 2 ? 0 : pickOne([20, 25, 50, 75, 95, 99]);
     const priceInWords = (pounds, pence) => `${numberToWords(pounds)} pounds${pence ? ` ${numberToWords(pence)}` : ''}`;
-    const [said, answer] = pickOne([
-      ['The ticket is', 'How much is the ticket?'],
-      ['For one month, you pay', 'How much is one month?'],
-      ['The jacket costs', 'How much is the jacket?'],
-      ['The deposit is', 'How much is the deposit?'],
-    ]);
     return {
-      say: `${said} ${changeOfMind(level, priceInWords(pounds + 10, pence), priceInWords(pounds, pence))}.`,
-      q: answer,
+      say: sayIn(frame, changeOfMind(level, priceInWords(pounds + 10, pence), priceInWords(pounds, pence))),
+      q: frame.q,
       a: [pence ? `${pounds}.${String(pence).padStart(2, '0')}` : String(pounds), ...(pence ? [] : [`${pounds}.00`])],
     };
   },
-  phone: (level) => {
+  phone: (level, frame) => {
     const digits =
       level < 2
         ? Array.from({ length: 6 }, () => randomInt(0, 9)).join('')
         : `07${Array.from({ length: 9 }, () => randomInt(0, 9)).join('')}`;
     const groups =
       level < 2 ? [digits.slice(0, 3), digits.slice(3)] : [digits.slice(0, 5), digits.slice(5, 8), digits.slice(8)];
-    return {
-      say: `My number is ${groups.map(digitsToWords).join(', ')}.`,
-      q: 'What is the phone number?',
-      a: [digits],
-      show: groups.join(' '),
-    };
+    return { say: sayIn(frame, groups.map(digitsToWords).join(', ')), q: frame.q, a: [digits], show: groups.join(' ') };
   },
-  date: (level) => {
+  date: (level, frame) => {
     const day = randomInt(1, 28);
     const month = randomInt(0, 11);
     const monthName = capitalize(MONTHS[month]);
     const dateInWords = (day) =>
       pickOne([`the ${ordinalToWords(day)} of ${monthName}`, `${monthName} the ${ordinalToWords(day)}`]);
-    const [said, answer] = pickOne([
-      ['The course begins on', 'When does the course begin?'],
-      ['My birthday is on', 'When is the birthday?'],
-      ['We can deliver it on', 'When can they deliver it?'],
-    ]);
     return {
-      say: `${said} ${changeOfMind(level, dateInWords((day % 28) + 1), dateInWords(day))}.`,
-      q: answer,
+      say: sayIn(frame, changeOfMind(level, dateInWords((day % 28) + 1), dateInWords(day))),
+      q: frame.q,
       a: [`${day} ${monthName}`],
     };
   },
-  name: () => {
-    const surname = pickOne(SURNAMES);
-    return {
-      say: pickOne([
-        `My surname is ${surname}. That's ${spellOut(surname)}.`,
-        `It's ${surname}, spelled ${spellOut(surname)}.`,
-      ]),
-      q: 'What is the surname?',
-      a: [surname],
-      name: true,
-    };
-  },
-  street: (level) => {
-    const place = pickOne(PLACES);
+  name: (_level, surname) => ({
+    say: pickOne([
+      `My surname is ${surname}. That's ${spellOut(surname)}.`,
+      `It's ${surname}, spelled ${spellOut(surname)}.`,
+    ]),
+    q: 'What is the surname?',
+    a: [surname],
+    name: true,
+  }),
+  street: (level, place) => {
     const house = randomInt(2, level < 2 ? 40 : 190);
     return {
       say: `The address is ${numberToWords(house)} ${place} Road. ${place} is ${spellOut(place)}.`,
@@ -183,7 +153,7 @@ export const NUMBER_QUESTIONS = {
       name: true,
     };
   },
-  post: (level) => {
+  post: (level, frame) => {
     const letter = () => pickOne([...'ABDEGHJLNPQRSTUWXY']);
     const area = letter() + letter();
     const district = String(randomInt(1, 9)) + (level > 2 ? randomInt(1, 9) : '');
@@ -191,65 +161,49 @@ export const NUMBER_QUESTIONS = {
     const unit = letter() + letter();
     const spelled = (code) => [...code].map((char) => (/\d/.test(char) ? ONES[+char] : char)).join(', ');
     return {
-      say: `The postcode is ${spelled(area)}, ${numberToWords(+district)}. ${spelled(sector)}, ${spelled(unit)}.`,
-      q: 'What is the postcode?',
+      say: sayIn(frame, `${spelled(area)}, ${numberToWords(+district)}. ${spelled(sector)}, ${spelled(unit)}`),
+      q: frame.q,
       a: [`${area}${district} ${sector}${unit}`],
     };
   },
-  teen: () => {
+  teen: (_level, frame) => {
     const teen = pickOne([13, 14, 15, 16, 17, 18, 19]);
     const right = Math.random() < 0.5 ? teen : (teen - 10) * 10;
-    const [said, answer] = pickOne([
-      ['There are', 'students in the group|How many students are there?'],
-      ['It is about', 'minutes from here|How many minutes is it from here?'],
-      ['She waited for', 'days|How many days did she wait?'],
-    ]);
-    const [heard, qq] = answer.split('|');
     return {
-      say: `${said} ${numberToWords(right)} ${heard}.`,
-      q: qq,
+      say: sayIn(frame, numberToWords(right)),
+      q: frame.q,
       a: [String(right)],
       note: `${capitalize(numberToWords(teen))} and ${numberToWords((teen - 10) * 10)}: in the first one the end is strong and long, "-TEEN". In the second one the beginning is strong: "${TENS[teen - 10].toUpperCase()}".`,
     };
   },
-  year: () => {
+  year: (_level, frame) => {
     const year = randomInt(1780, 2024);
     const yearInWords =
       year >= 2000 && year < 2010
         ? `two thousand${year % 100 ? ` and ${numberToWords(year % 100)}` : ''}`
         : numberToWords((year / 100) | 0) +
           (year % 100 ? ` ${year % 100 < 10 ? 'oh ' : ''}${numberToWords(year % 100)}` : ' hundred');
-    return {
-      say: `${pickOne(['The bridge was built in', 'The school opened in', 'He was born in'])} ${yearInWords}.`,
-      q: 'Which year?',
-      a: [String(year)],
-    };
+    return { say: sayIn(frame, yearInWords), q: frame.q, a: [String(year)] };
   },
-  big: () => {
+  big: (_level, frame) => {
     const amount = pickOne([
       randomInt(11, 99) * 100 + randomInt(1, 9) * 1000,
       randomInt(101, 990) * 1000,
       randomInt(2, 9) * 1000 + randomInt(11, 99),
     ]);
     return {
-      say: pickOne([
-        `The town has a population of ${numberToWords(amount)}.`,
-        `The project cost ${numberToWords(amount)} pounds.`,
-        `More than ${numberToWords(amount)} people came.`,
-      ]),
-      q: 'Which number?',
+      say: sayIn(frame, numberToWords(amount)),
+      q: frame.q,
       a: [String(amount)],
       show: amount.toLocaleString('en-US'),
     };
   },
-  percent: (level) => {
+  percent: (level, frame) => {
     const whole = randomInt(11, 97);
     const decimal = level > 2 ? randomInt(1, 9) : 0;
     return {
-      say:
-        `${pickOne(['Unemployment fell to', 'About', 'Sales went up by'])} ${numberToWords(whole)}${decimal ? ` point ${ONES[decimal]}` : ''} per cent` +
-        '.',
-      q: 'Which percentage?',
+      say: sayIn(frame, `${numberToWords(whole)}${decimal ? ` point ${ONES[decimal]}` : ''} per cent`),
+      q: frame.q,
       a: [decimal ? `${whole}.${decimal}` : String(whole)],
     };
   },

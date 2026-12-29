@@ -1,5 +1,6 @@
 // The memory of the app while it is open. It is the only thing that several parts of the app can change,
 // so it lives in one place with readable names. What lasts is in GitHub (services/memory.js, services/outbox.js).
+import NUMBER_FRAMES from '../core/number-frames.json' with { type: 'json' };
 import { DEFAULT_SPEC } from '../core/session-spec.js';
 import { localStore } from '../lib/local-store.js';
 
@@ -43,8 +44,10 @@ export const state = {
   listenings: [],
   audioIndex: {},
   prompts: { part1: [], cards: [], explain: [], task1: [], task2: [] },
+  numberFrames: NUMBER_FRAMES, // the sentences and names of the drill of numbers
   soundsLab: { pairs: [], endings: [], stress: [], links: [], aloud: [] },
   story: { index: null, finds: [], parts: {} }, // see services/story.js
+  growth: {}, // how much of each section he has done, and the new batch that is on its way
   exerciseRules: '',
   teacherRules: {},
   seenExercises: {},

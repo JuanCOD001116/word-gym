@@ -2,9 +2,9 @@
 import { correctedText } from '../../core/sentence-check.js';
 import { today } from '../../lib/dates.js';
 import { localStore } from '../../lib/local-store.js';
-import { lower } from '../../lib/text.js';
 import { queueRound, sendOutbox } from '../../services/outbox.js';
 import { addWritings, applyRound } from '../../store/apply-round.js';
+import { placeOfSaved } from '../../services/saved-list.js';
 import { state } from '../../store/state.js';
 
 const MAX_MESSAGES = 40;
@@ -46,7 +46,7 @@ export function flushChat() {
 /** What each tool of the coach can change. Each one returns what he reads under the message, or nothing. */
 const EFFECTS = {
   word({ text }, out) {
-    if (state.savedWords.some((word) => lower(word) === lower(text))) return '';
+    if (placeOfSaved(text)) return '';
     out.wanted.push(text);
     state.savedWords.push(text);
     return `On your list: ${text}`;

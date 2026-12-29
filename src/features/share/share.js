@@ -5,7 +5,7 @@ import { html } from '../../lib/html.js';
 import { tidy } from '../../lib/text.js';
 import { noteError } from '../../services/error-log.js';
 import { saveAndReport } from '../../services/outbox.js';
-import { addToList } from '../../services/saved-list.js';
+import { addToList, placeOfSaved } from '../../services/saved-list.js';
 import { takeShared } from '../../services/shared.js';
 import { state } from '../../store/state.js';
 import { goHome, openLessons } from '../../ui/navigation.js';
@@ -56,7 +56,11 @@ function choose(text) {
     $('#k1').disabled = true;
     const piece = chosen();
     const note = $('#sv');
-    if (!addToList(piece)) return void (note.textContent = `"${piece}" was already on your list.`);
+    const place = placeOfSaved(piece);
+    if (!addToList(piece)) {
+      note.textContent = `"${piece}" was already ${place === 'list' ? 'on your list' : 'in your vocabulary'}.`;
+      return;
+    }
     note.textContent = 'Saving…';
     await saveAndReport(note);
     if (note.textContent.startsWith('Saved')) note.textContent = `Saved. "${piece}" is on your list.`;

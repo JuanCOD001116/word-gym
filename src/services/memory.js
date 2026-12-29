@@ -150,6 +150,7 @@ async function readMaterial(read) {
     audioIndex: json('audio.json'),
     prompts: json('prompts.json'),
     soundsLab: json('sounds-lab.json'),
+    numbers: json('numbers.json'),
     writings: lines('writing.jsonl'),
     teacherRules: text('teacher-rules.md'),
     exerciseRules: text('exercise-rules.md'),
@@ -163,6 +164,7 @@ async function readMaterial(read) {
     pushInfo: json('push.json'),
     attempts: lines('attempts.jsonl'),
     weakPoints: json('weak-points.json'),
+    growth: json('growth.json'),
     storyIndex: json('story/index.json'),
     finds: json('story/finds.json'),
   };
@@ -187,6 +189,7 @@ function useExamMaterial(files) {
     audioIndex: files.audioIndex || {},
     prompts: files.prompts || state.prompts,
     soundsLab: files.soundsLab || state.soundsLab,
+    numberFrames: files.numbers || state.numberFrames,
     teacherRules: sectionsOf(files.teacherRules),
     exerciseRules: instructionsOf(files.exerciseRules),
   });
@@ -208,6 +211,7 @@ function useMaterial(files) {
   useBank(files);
   useExamMaterial(files);
   useCoach(files);
+  state.growth = files.growth?.sections || {};
   if (files.storyIndex) Object.assign(state.story, { index: files.storyIndex, finds: files.finds || [] });
   for (const round of state.recentRounds) {
     addRoundToBank(round);

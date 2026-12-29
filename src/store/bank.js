@@ -1,8 +1,7 @@
 // The bank of exercises: what there is for each word and what he has already seen.
 import { exerciseId, fullSentence, gapOf } from '../core/exercises.js';
-import { today } from '../lib/dates.js';
-import { localStore } from '../lib/local-store.js';
 import { countWords, normalize } from '../lib/text.js';
+import { noteSeen } from './seen.js';
 import { state } from './state.js';
 
 export function addToBank(line) {
@@ -60,11 +59,7 @@ export const knownWords = () =>
   ));
 
 export const markSeen = (step, res) => {
-  if (!step.x) return;
-  const key = `${step.x}:${step.kind}`;
-  state.seenExercises[key] = [today(), res[0]];
-  state.seenUnsaved[key] = res;
-  if (!state.isDemo) localStore.set('seenOut', state.seenUnsaved);
+  if (step.x) noteSeen(step.x, step.kind, res);
 };
 
 export const lastSeen = (id) =>

@@ -3,9 +3,9 @@ import { pickByScore } from '../../../core/areas.js';
 import { LAB_QUESTIONS } from '../../../core/sounds-questions.js';
 import { answerLine, choiceBox, withSound, writtenBox } from './answer-boxes.js';
 import { html } from '../../../lib/html.js';
-import { pickOne } from '../../../lib/random.js';
 import { bareWords, escapeHtml } from '../../../lib/text.js';
 import { randomVoice, speak } from '../../../services/speech.js';
+import { markSound, nextSounds } from '../../../store/sounds.js';
 import { state } from '../../../store/state.js';
 import { areaOf } from '../../../store/weak-points.js';
 import { slashedIpa } from '../../../ui/pronunciation.js';
@@ -18,7 +18,8 @@ export function makeSounds() {
   const parts = areaOf('sounds').parts.filter((part) => state.soundsLab[part.sub]?.length);
   const kind = pickByScore(parts, (part) => part.priority)?.sub;
   if (!kind) return null;
-  const question = LAB_QUESTIONS[kind](pickOne(state.soundsLab[kind]));
+  const [sound] = nextSounds(kind, 1);
+  const question = LAB_QUESTIONS[kind](sound);
   const voice = randomVoice(question.say);
   const intro = html`<p class="ask">${question.ask}</p>`;
   const explain = () => explanation(question);
@@ -33,6 +34,7 @@ export function makeSounds() {
   return {
     sub: [kind],
     tag: 'Pronunciation',
+    whenAnswered: (isRight) => markSound(kind, sound, isRight),
     draw: question.quiet ? draw : withSound((isSlow) => speak(question.say, isSlow ? 0.6 : 0.95, voice), draw),
   };
 }

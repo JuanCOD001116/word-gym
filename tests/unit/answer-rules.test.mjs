@@ -4,9 +4,11 @@ import test from 'node:test';
 import { bandFromMarks } from '../../src/core/ielts-bands.js';
 import { exerciseId } from '../../src/core/exercises.js';
 import { normalizeHeard } from '../../src/core/listening-answers.js';
-import { NUMBER_QUESTIONS, NUMBER_SETS } from '../../src/core/number-drills.js';
+import { NUMBER_SETS } from '../../src/core/number-drills.js';
 import { closestVersion } from '../../src/core/sentence-check.js';
 import { pickOne } from '../../src/lib/random.js';
+import { nextNumber } from '../../src/store/number-level.js';
+import { state } from '../../src/store/state.js';
 
 const SAME = [
   ['£27.50', '27.50 pounds'],
@@ -31,10 +33,11 @@ test('the same number or date, written in different ways', () => {
 });
 
 test('every question of the numbers drill has an answer that the app accepts, and a natural sentence', () => {
+  state.isDemo = true;
   for (let i = 0; i < 4000; i++) {
     const level = 1 + (i % 4);
     const kind = pickOne(NUMBER_SETS[level - 1]);
-    const { say, a: answers } = NUMBER_QUESTIONS[kind](level);
+    const { say, a: answers } = nextNumber({ level, only: kind });
     assert.ok(answers.length && answers.every(normalizeHeard), `${kind}: ${say}`);
     assert.doesNotMatch(say, /undefined|NaN| {2}| \./, kind);
     assert.match(say, /[.]$/, kind);

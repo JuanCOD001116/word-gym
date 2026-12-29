@@ -1,6 +1,6 @@
 // The exercises: how they are written in the bank, which kinds exist and which ones are well made.
 import { coreOf } from './word-state.js';
-import { countWords, lettersOnly, lower, plain, tidy } from '../lib/text.js';
+import { countWords, lettersOnly, lower, plain, shortId, tidy } from '../lib/text.js';
 
 /** Hides the item inside its own example. */
 export function gapOf(word) {
@@ -45,15 +45,8 @@ export const ANSWER_MODE = {
   use: 'use',
 };
 
-export const exerciseId = (exercise) => {
-  let hash = 2166136261;
-  for (const byte of new TextEncoder().encode(
-    `${exercise.k}|${exercise.s}|${exercise.from || ''}|${exercise.a || ''}`,
-  )) {
-    hash = Math.imul(hash ^ byte, 16777619) >>> 0;
-  }
-  return hash.toString(36);
-};
+export const exerciseId = (exercise) =>
+  shortId(`${exercise.k}|${exercise.s}|${exercise.from || ''}|${exercise.a || ''}`);
 
 export const GAP = /\{([^{}|]*)(?:\|([^{}]*))?\}/;
 

@@ -14,6 +14,7 @@ import { shelfSheet } from '../practise/notes.js';
 import { practiseTab, sessionTab } from '../practise/practise.js';
 import { connectBuilder } from '../practise/session-builder.js';
 import { startSession } from '../practise/session.js';
+import { openLesson } from '../practise/lesson.js';
 import { topicSheet } from '../practise/topic-sheet.js';
 import { weakestEvents } from '../practise/weakest.js';
 import { mistakesEvents, mistakesTab } from '../progress/mistakes.js';
@@ -179,6 +180,7 @@ const BUTTONS = {
   '[data-desk]': ({ desk }) => state.prompts.task2.length && openDesk(desk),
   '[data-plan1]': () => state.prompts.task2.length && openEssayPlan(),
   '[data-lab]': ({ lab }) => openSoundsRound(lab),
+  '[data-lesson]': ({ lesson }) => openLesson(lesson),
   '[data-sun]': ({ sun }) => sundayPart(sun),
   '[data-w0]': ({ w0: item }) => openWordCard(findWord(item)),
   '[data-shelf]': ({ shelf }) => shelfSheet(shelf),

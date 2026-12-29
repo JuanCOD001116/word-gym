@@ -2,16 +2,17 @@
 import { LAB_QUESTIONS } from '../../core/sounds-questions.js';
 import { $, app } from '../../lib/dom.js';
 import { html } from '../../lib/html.js';
-import { shuffle } from '../../lib/random.js';
 import { bareWords, escapeHtml, tidy } from '../../lib/text.js';
 import { loadSounds } from '../../services/dictionary.js';
 import { recordActivity, saveAndReport } from '../../services/outbox.js';
 import { playEffect } from '../../services/sound-effects.js';
 import { canSpeak, randomVoice, speak } from '../../services/speech.js';
 import { minutesSpent } from '../../store/activity.js';
+import { markSound, nextSounds } from '../../store/sounds.js';
 import { state } from '../../store/state.js';
 import { currentLevel } from '../../store/streak.js';
 import { drawProgressDots, dropPlates, setStatus } from '../../ui/header.js';
+import { lessonsList } from '../../ui/growth.js';
 import { icon } from '../../ui/icons.js';
 import { kilo } from '../../ui/kilo.js';
 import { goHome, openSpeaking } from '../../ui/navigation.js';
@@ -46,6 +47,7 @@ export function soundsTab() {
           </button>`,
       ).join('')}
     </div>
+    ${lessonsList('pairs', 'endings', 'stress', 'links', 'aloud')}
     ${state.soundsLab.pairs.length ? '' : '<p class="soft">The sounds are not here yet. Try in a minute.</p>'}`;
 }
 
@@ -140,7 +142,7 @@ function askQuestion(question, onAnswer) {
   });
 }
 
-async function finishDrill(kind, questions, missed) {
+async function finishDrill({ kind, only }, questions, missed) {
   const total = questions.length;
   const right = total - missed.length;
   const levelBefore = currentLevel();
@@ -156,18 +158,18 @@ async function finishDrill(kind, questions, missed) {
   setStatus('');
   scrollTo(0, 0);
   app.innerHTML = resultView({ right, total, missed, levelBefore });
-  $('#e1').onclick = () => openSoundsRound(kind);
+  $('#e1').onclick = () => openSoundsRound(kind, only);
   $('#e2').onclick = () => goHome(null, '', 'sounds');
   playEffect('end');
   if (right === total) dropPlates();
   await saveAndReport($('#sv'));
 }
 
-export async function openSoundsRound(kind) {
+/** only: one lesson of that kind, for example only ship and sheep. */
+export async function openSoundsRound(kind, only) {
   if (kind === 'aloud') return openSpeaking('aloud');
-  const questions = shuffle(state.soundsLab[kind])
-    .slice(0, kind === 'links' ? 6 : 10)
-    .map(LAB_QUESTIONS[kind]);
+  const sounds = nextSounds(kind, kind === 'links' ? 6 : 10, only);
+  const questions = sounds.map(LAB_QUESTIONS[kind]);
   const page = openPage('Sounds lab', () => goHome(null, '', 'sounds'));
   const missed = [];
   await loadSounds(questions.flatMap((question) => question.words)).catch(() => {});
@@ -175,12 +177,13 @@ export async function openSoundsRound(kind) {
   const next = (i) => {
     if (state.activity !== page) return;
     const question = questions[i];
-    if (!question) return finishDrill(kind, questions, missed);
+    if (!question) return finishDrill({ kind, only }, questions, missed);
     drawProgressDots(questions.length, i);
     setStatus(`${i + 1} of ${questions.length}`);
     scrollTo(0, 0);
     askQuestion(question, (isRight, given) => {
       if (!isRight) missed.push(question);
+      markSound(kind, sounds[i], isRight);
       playEffect(isRight ? 'right' : 'wrong');
       if (question.quiet) speak(question.say, 0.9, 'ipa');
       app.insertAdjacentHTML('beforeend', answerView(question, isRight, given, !questions[i + 1]));

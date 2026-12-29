@@ -10,3 +10,5 @@ One page for each choice that shapes the project: what the problem was, what was
 | 4   | [Layers of plain modules, without a framework](0004-layers-without-a-framework.md)               |
 | 5   | [The key stays in the browser, so the browser has to protect it](0005-the-key-in-the-browser.md) |
 | 6   | [Rewards that follow learning, not time in the app](0006-rewards-that-follow-learning.md)        |
+| 7   | [A backup that speaks the language of Gemini](0007-a-backup-that-speaks-gemini.md)               |
+| 8   | [Lessons that grow when he has done 80% of them](0008-lessons-that-grow-at-80.md)                |

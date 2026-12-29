@@ -23,7 +23,7 @@ function hisExpression({ sentence, start, end }) {
 }
 
 function hisWord({ text, words, to }) {
-  const word = findWord(text) || findWord(`to ${text}`);
+  const word = findWord(text);
   return word && !PARTICLE.test(words.slice(to + 1, to + 1 + NEAR).join(' ')) ? word : null;
 }
 

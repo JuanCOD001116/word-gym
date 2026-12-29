@@ -18,6 +18,7 @@ import { state } from '../../store/state.js';
 import { currentLevel } from '../../store/streak.js';
 import { nextListening } from '../../store/weak-points.js';
 import { dropPlates, setStatus } from '../../ui/header.js';
+import { cousinOf, lessonsList } from '../../ui/growth.js';
 import { icon } from '../../ui/icons.js';
 import { offerWords } from '../touch/touch-words.js';
 import { emptyQuestions, mapDrawing, markQuestions, questionsView, readAnswer } from '../../ui/ielts-questions-view.js';
@@ -341,7 +342,7 @@ export function listeningTab() {
         <span>${escapeHtml(listening.title)}</span
         ><small
           >${LISTENING_PARTS[listening.part].split(':')[0]}, around band ${listening.band}.
-          ${state.audioIndex[listening.id] ? state.audioIndex[listening.id].accent : state.isDemo ? 'Browser voices' : 'Voices on the way'}</small
+          ${state.audioIndex[listening.id] ? state.audioIndex[listening.id].accent : state.isDemo ? 'Browser voices' : 'Voices on the way'}.${cousinOf(listening)}</small
         >
       </div>
     </button>`;
@@ -357,6 +358,7 @@ export function listeningTab() {
         ${icon('pen', 1)}<span><b>Listen and write</b><small>Whole sentences</small></span>
       </button>
     </div>
+    ${lessonsList('listening', 'numbers', 'dictation')}
     ${
       [1, 2, 3, 4]
         .map((part) => {

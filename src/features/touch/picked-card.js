@@ -9,7 +9,7 @@ import { noteError } from '../../services/error-log.js';
 import { explainGeminiError } from '../../services/gemini.js';
 import { saveAndReport } from '../../services/outbox.js';
 import { canFind, findExpression, keepForLater, learn } from '../../services/picked-words.js';
-import { isOnList } from '../../services/saved-list.js';
+import { placeOfSaved } from '../../services/saved-list.js';
 import { findWord } from '../../store/answers.js';
 import { state } from '../../store/state.js';
 import { openWordCard } from '../../ui/navigation.js';
@@ -141,9 +141,10 @@ class PickedCard {
 
   showWords(note) {
     this.isKept = false;
-    const isSaved = isOnList(this.picked.text);
-    this.show(wordsView(this.picked, isSaved ? 'It is on your list.' : note, this.isExam));
-    $('#wsv').disabled = isSaved;
+    const place = placeOfSaved(this.picked.text);
+    const places = { list: 'It is on your list.', vocabulary: 'You have it already in your vocabulary.' };
+    this.show(wordsView(this.picked, places[place] || note, this.isExam));
+    $('#wsv').disabled = !!place;
     $('#wsv').onclick = async () => {
       $('#wsv').disabled = true;
       this.isKept = true;

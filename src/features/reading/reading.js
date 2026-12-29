@@ -16,6 +16,7 @@ import { state } from '../../store/state.js';
 import { currentLevel, newStreakDays } from '../../store/streak.js';
 import { startCountdown } from '../../ui/clock.js';
 import { dropPlates, setStatus } from '../../ui/header.js';
+import { cousinOf, lessonsList } from '../../ui/growth.js';
 import { icon } from '../../ui/icons.js';
 import { emptyQuestions, markQuestions, questionsView, readAnswer } from '../../ui/ielts-questions-view.js';
 import { kilo } from '../../ui/kilo.js';
@@ -32,7 +33,7 @@ export function readingTab() {
       ${icon('exam', 1)}
       <div>
         <span>${escapeHtml(text.title)}</span
-        ><small>Around band ${text.band}. ${text.minutes} minutes, ${text.q.length} questions</small>
+        ><small>Around band ${text.band}. ${text.minutes} minutes, ${text.q.length} questions.${cousinOf(text)}</small>
       </div>
     </button>`;
   return html`${BACK_TO_PRACTISE}
@@ -41,7 +42,7 @@ export function readingTab() {
       Here there are no hints and no explanations while you answer. You see every mistake at the end, as in a real mock
       test.
     </p>
-    ${state.readings.length ? weakestCard('reading') : ''}
+    ${state.readings.length ? weakestCard('reading') : ''} ${lessonsList('reading')}
     ${
       long.length
         ? html`<h2>The real length</h2>

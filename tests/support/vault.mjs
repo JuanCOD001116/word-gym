@@ -232,6 +232,20 @@ const SHELVES = [
   shelf('phrasal', 'Phrasal verbs', 'C1 notebook', ['phrasal verbs']),
   shelf('green', 'The environment', 'B2 notebook', ['environment']),
 ];
+/** One section has just grown, and the new batch of another one is on its way. */
+const GROWTH = {
+  'notes green': {
+    title: 'The environment',
+    total: 10,
+    done: 6,
+    last: { date: day(-1), new: ['to dry up', 'a drought'], similar: ['scarce'] },
+  },
+  'numbers name': { title: 'Names and spelling', total: 5, done: 4, order: { since: day(0), new: 1, similar: 1 } },
+  'numbers time': { title: 'Times', total: 4, done: 0 },
+  'listening 1': { title: 'Part 1', total: 5, done: 1 },
+  'pairs ship-sheep': { title: 'ship / sheep', total: 1, done: 0 },
+  'essay opinion': { title: 'Essays: opinion', total: 1, done: 0 },
+};
 /** The first part of the story, as in the demo, and a second one with only one chapter. */
 const STORY = JSON.parse(readFileSync(new URL('../../src/demo/data/story.json', import.meta.url)));
 const LAST = { ...STORY.part[0], n: 6, title: 'The notebook' };
@@ -269,6 +283,9 @@ export const newVault = () => ({
   '00-System/agent/contract.json': JSON.stringify(CONTRACT),
   '00-System/agent/config.json': JSON.stringify(CONFIG),
   '00-System/shelves.json': JSON.stringify(SHELVES),
+  '00-System/growth.json': JSON.stringify({ sections: GROWTH }),
+  '10-English-IELTS/New-lessons/green.md':
+    '---\ntype: new-lessons\n---\n\n# The environment: new lessons\n\n## 2027-01-01\n\n### to dry up\n\n**When.** A river.\n',
   '00-System/coach.json': JSON.stringify({
     date: day(0),
     headline: 'Today: scarce',

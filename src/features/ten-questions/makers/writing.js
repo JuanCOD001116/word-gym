@@ -2,7 +2,6 @@
 import { weakestPart } from '../../../core/areas.js';
 import { CORRECTED_AT_THE_END, writtenBox } from './answer-boxes.js';
 import { html } from '../../../lib/html.js';
-import { shuffle } from '../../../lib/random.js';
 import { escapeHtml } from '../../../lib/text.js';
 import { nextUnasked } from '../../../store/prompts.js';
 import { state } from '../../../store/state.js';
@@ -11,7 +10,8 @@ import { chartView } from '../../../ui/charts.js';
 
 function overviewTask() {
   if (weakestPart(areaOf('writing'))?.sub !== 'task 1') return null;
-  const chart = shuffle(state.prompts.task1.filter((prompt) => prompt.x))[0];
+  const charts = state.prompts.task1.filter((prompt) => prompt.x);
+  const chart = charts.length && nextUnasked('task1', charts);
   return (
     chart && {
       part: 'task 1',

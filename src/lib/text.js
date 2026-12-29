@@ -86,3 +86,10 @@ export const bareWords = (text) =>
   lower(text)
     .replace(/[^a-z' ]/g, '')
     .trim();
+
+/** A short number for a text, the same that the vault calculates (FNV-1a in base 36). */
+export function shortId(text) {
+  let hash = 2166136261;
+  for (const byte of new TextEncoder().encode(text)) hash = Math.imul(hash ^ byte, 16777619) >>> 0;
+  return hash.toString(36);
+}

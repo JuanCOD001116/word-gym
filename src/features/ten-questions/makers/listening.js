@@ -3,7 +3,7 @@ import { LISTENING_PARTS, pickByScore } from '../../../core/areas.js';
 import { fullSentence } from '../../../core/exercises.js';
 import { QUESTION_NAMES, rightAnswers } from '../../../core/ielts-questions.js';
 import { normalizeHeard } from '../../../core/listening-answers.js';
-import { NUMBER_NAMES, NUMBER_QUESTIONS } from '../../../core/number-drills.js';
+import { NUMBER_NAMES } from '../../../core/number-drills.js';
 import { closestVersion } from '../../../core/sentence-check.js';
 import { answerLine, choiceBox, heWrote, withSound, writtenBox } from './answer-boxes.js';
 import { html } from '../../../lib/html.js';
@@ -13,7 +13,7 @@ import { loadAudio } from '../../../services/listening-audio.js';
 import { canSpeak, randomVoice, speak } from '../../../services/speech.js';
 import { exercisesOf } from '../../../store/bank.js';
 import { isListeningDone } from '../../../store/exam-progress.js';
-import { pickNumberKind } from '../../../store/number-level.js';
+import { nextNumber } from '../../../store/number-level.js';
 import { sentenceTasks } from '../../../store/selection.js';
 import { state } from '../../../store/state.js';
 import { areaOf, needOf } from '../../../store/weak-points.js';
@@ -36,8 +36,7 @@ function choosePart(used) {
 
 function numberQuestion() {
   const level = Math.round(state.numbersLevel);
-  const kind = pickNumberKind(level, '');
-  const question = NUMBER_QUESTIONS[kind](level);
+  const question = nextNumber({ level });
   const voice = randomVoice(question.say);
   const check = (text) => {
     const isRight = question.a.some((answer) => isSameAnswer(answer, text));
@@ -49,8 +48,9 @@ function numberQuestion() {
     ];
   };
   return {
-    sub: ['numbers', NUMBER_NAMES[kind]],
+    sub: ['numbers', NUMBER_NAMES[question.kind]],
     tag: 'Numbers and names',
+    whenAnswered: question.mark,
     draw: withSound(
       (isSlow) => speak(question.say, isSlow ? 0.7 : 0.98, voice),
       writtenBox({ intro: html`<p class="ask">${escapeHtml(question.q)}</p>`, check }),

@@ -2,8 +2,9 @@
 import { DEFAULT_SPEC } from '../../core/session-spec.js';
 import { STATE_LABELS, stateOf } from '../../core/word-state.js';
 import { SAMPLE_NOTE } from '../../demo/samples.js';
+import { openLesson } from './lesson.js';
 import { startSession } from './session.js';
-import { $ } from '../../lib/dom.js';
+import { $, onClick } from '../../lib/dom.js';
 import { html } from '../../lib/html.js';
 import { markdownToHtml, noteSection } from '../../lib/markdown.js';
 import { escapeHtml } from '../../lib/text.js';
@@ -12,6 +13,7 @@ import { findWord } from '../../store/answers.js';
 import { shelfById, shelfGroups, shelfScore, shelfWords } from '../../store/notes.js';
 import { state } from '../../store/state.js';
 import { guideView } from '../../ui/help.js';
+import { growthBox, lessonsList } from '../../ui/growth.js';
 import { icon } from '../../ui/icons.js';
 import { openWordCard } from '../../ui/navigation.js';
 
@@ -45,6 +47,28 @@ export const notesList = () =>
     )
     .join('');
 
+/** The note that GitHub writes with each new batch of lessons, if there is one. */
+const newLessons = (id) =>
+  state.growth[`notes ${id}`]?.last?.new.length ? `10-English-IELTS/New-lessons/${id.replaceAll(' ', '-')}.md` : '';
+
+/** Shows a note of the vault in the same dialog. section: only that part of it. */
+async function openNote(button, path, section) {
+  const dialog = $('#wd');
+  button.textContent = 'Opening…';
+  try {
+    const text = state.isDemo ? SAMPLE_NOTE : await (await githubFile(encodeURI(path))).text();
+    if (!dialog.open) return;
+    const part = section ? noteSection(text, section) : text;
+    dialog.innerHTML = html`<div class="sheet note">
+      ${markdownToHtml(part)}<button id="wx" class="go">Close</button>
+    </div>`;
+    dialog.scrollTop = 0;
+    $('#wx').onclick = () => dialog.close();
+  } catch (error) {
+    button.textContent = explainGithubError(error);
+  }
+}
+
 export function shelfSheet(id) {
   const shelf = shelfById(id);
   const words = shelfWords(shelf);
@@ -56,7 +80,8 @@ export function shelfSheet(id) {
       ${escapeHtml(shelf.group)}.
       ${words.length ? `${words.length} items${score === null ? '' : `, you know ${score}%`}.` : ''}
     </p>
-    ${words.length || shelf.also ? html`<button class="go" id="s1">Practise it, 10 minutes</button>` : ''}${shelf.guide && state.guides[shelf.guide] ? guideView(shelf.guide).replace(/<h2>.*?<\/h2>/, '') : ''}${shelf.note ? '<button id="s2" class="wide1">Read my note</button>' : ''}${
+    ${growthBox(`notes ${id}`)}${lessonsList(...shelf.topics.flatMap((topic) => [`repair ${topic}`, `lab ${topic}`]))}
+    ${words.length || shelf.also ? html`<button class="go" id="s1">Practise it, 10 minutes</button>` : ''}${shelf.guide && state.guides[shelf.guide] ? guideView(shelf.guide).replace(/<h2>.*?<\/h2>/, '') : ''}${shelf.note ? '<button id="s2" class="wide1">Read my note</button>' : ''}${newLessons(id) ? '<button id="s3" class="wide1">Read the new lessons</button>' : ''}${
       words.length
         ? html`<h3>Inside</h3>
             <div class="list">
@@ -87,23 +112,9 @@ export function shelfSheet(id) {
       });
     };
   }
-  if ($('#s2')) {
-    $('#s2').onclick = async () => {
-      const button = $('#s2');
-      button.textContent = 'Opening…';
-      try {
-        const md = state.isDemo ? SAMPLE_NOTE : await (await githubFile(encodeURI(shelf.note))).text();
-        if (!dialog.open) return;
-        dialog.innerHTML = html`<div class="sheet note">
-          ${markdownToHtml(noteSection(md, shelf.section))}<button id="wx" class="go">Close</button>
-        </div>`;
-        dialog.scrollTop = 0;
-        $('#wx').onclick = () => dialog.close();
-      } catch (error) {
-        button.textContent = explainGithubError(error);
-      }
-    };
-  }
+  onClick('[data-lesson]', ({ lesson }) => (dialog.close(), openLesson(lesson)), dialog);
+  onClick('#s2', (_, button) => openNote(button, shelf.note, shelf.section), dialog);
+  onClick('#s3', (_, button) => openNote(button, newLessons(id)), dialog);
   dialog
     .querySelectorAll('[data-w]')
     .forEach((button) => (button.onclick = () => openWordCard(findWord(button.dataset.w))));

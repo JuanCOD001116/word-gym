@@ -1,4 +1,5 @@
 // If an answer is right, and which other words of his are also valid.
+import { isSameWord } from '../core/same-word.js';
 import { inflectLike } from '../core/sentence-check.js';
 import { coreOf, isSameMeaning } from '../core/word-state.js';
 import { addDays, today } from '../lib/dates.js';
@@ -14,8 +15,12 @@ export const isOnHold = (word) =>
     (pending) => normalize(pending.item) === normalize(word.item) && addDays(pending.date, HOLD_DAYS) >= today(),
   );
 
-export const findWord = (item) =>
-  [...state.words, ...state.waitingWords].find((word) => normalize(word.item) === normalize(item));
+/** The word of his vocabulary, also if it is written in another form: "switched on" finds "to switch on". */
+export function findWord(item) {
+  const all = [...state.words, ...state.waitingWords];
+  const name = normalize(item);
+  return all.find((word) => normalize(word.item) === name) || all.find((word) => isSameWord(word.item, item));
+}
 
 // Another valid answer: {a, fits} or null. fits=false: the meaning is right, but not the grammar of this sentence.
 export function otherAnswers(word, typed, gap) {

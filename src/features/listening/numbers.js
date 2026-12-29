@@ -1,16 +1,16 @@
 // Numbers and names: the ear for part 1 of the listening. It never ends, and it gets faster.
 import { tally } from '../../core/ielts-questions.js';
 import { normalizeHeard } from '../../core/listening-answers.js';
-import { NUMBER_NAMES, NUMBER_QUESTIONS } from '../../core/number-drills.js';
+import { NUMBER_NAMES } from '../../core/number-drills.js';
 import { $, app } from '../../lib/dom.js';
 import { html } from '../../lib/html.js';
 import { pickOne } from '../../lib/random.js';
-import { escapeHtml } from '../../lib/text.js';
+import { capitalize, escapeHtml } from '../../lib/text.js';
 import { recordActivity, saveAndReport } from '../../services/outbox.js';
 import { playEffect } from '../../services/sound-effects.js';
 import { canSpeak, randomVoice, speak } from '../../services/speech.js';
 import { minutesSpent } from '../../store/activity.js';
-import { adjustNumbersLevel, pickNumberKind } from '../../store/number-level.js';
+import { adjustNumbersLevel, nextNumber } from '../../store/number-level.js';
 import { state } from '../../store/state.js';
 import { currentLevel } from '../../store/streak.js';
 import { drawProgressDots, setStatus } from '../../ui/header.js';
@@ -95,8 +95,12 @@ class NumbersDrill {
   #byKind = {};
   #lastKind = '';
 
+  constructor(only) {
+    this.only = only;
+  }
+
   open() {
-    this.page = openPage('Numbers and names', () => {
+    this.page = openPage(this.only ? capitalize(NUMBER_NAMES[this.only]) : 'Numbers and names', () => {
       if (!this.#asked || this.#asked >= QUESTIONS) return goBack();
       confirmLeaving('Leave the drill?', 'These answers are not saved.', 'Leave', goBack);
     });
@@ -111,8 +115,8 @@ class NumbersDrill {
     if (!this.isOpen) return;
     if (this.#asked >= QUESTIONS) return this.finish();
     const level = Math.round(state.numbersLevel);
-    const kind = pickNumberKind(level, this.#lastKind);
-    const question = NUMBER_QUESTIONS[kind](level);
+    const question = nextNumber({ level, only: this.only, last: this.#lastKind });
+    const { kind } = question;
     const voice = randomVoice(question.say) || undefined;
     this.#lastKind = kind;
     drawProgressDots(QUESTIONS, this.#asked);
@@ -144,6 +148,7 @@ class NumbersDrill {
     this.#row = isRight ? this.#row + 1 : 0;
     tally(this.#byKind, NUMBER_NAMES[kind], isRight);
     adjustNumbersLevel(isRight, wasSlow);
+    question.mark(isRight);
     playEffect(!isRight ? 'wrong' : this.#row > 2 ? 'combo' : 'right');
     drawProgressDots(QUESTIONS, this.#asked);
     $('#a').disabled = true;
@@ -181,13 +186,14 @@ class NumbersDrill {
     app.innerHTML = resultView({ right: this.#right, missed: this.#missed, levelBefore });
     scrollTo(0, 0);
     playEffect('end');
-    $('#n1').onclick = openNumbers;
+    $('#n1').onclick = () => openNumbers(this.only);
     $('#n2').onclick = goBack;
     await saveAndReport($('#sv'));
   }
 }
 
-export function openNumbers() {
+/** only: one kind of number of NUMBER_NAMES, for example the names to spell. */
+export function openNumbers(only) {
   if (!canSpeak) return goHome('This browser has no voices. Try Chrome or Brave.', 'fb mid');
-  new NumbersDrill().open();
+  new NumbersDrill(only).open();
 }

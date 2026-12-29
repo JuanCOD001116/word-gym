@@ -1,11 +1,13 @@
 // Before a topic: how it works, his level, and easier or harder if he wants.
 import { TOPIC_LEVELS } from '../../core/leveling.js';
+import { openLesson } from './lesson.js';
 import { $, onClick } from '../../lib/dom.js';
 import { html } from '../../lib/html.js';
 import { capitalize, escapeHtml, slug } from '../../lib/text.js';
 import { bankEntry } from '../../store/bank.js';
 import { topicLevel, topicSkill } from '../../store/selection.js';
 import { state } from '../../store/state.js';
+import { growthBox, lessonsList } from '../../ui/growth.js';
 import { guideName, guideView } from '../../ui/help.js';
 import { startActivity } from '../../ui/navigation.js';
 import { levelBadge } from '../../ui/word-parts.js';
@@ -27,6 +29,7 @@ function sheetView(topic, words) {
     <p class="soft small">
       ${words.length} ${words.length === 1 ? 'item' : 'items'}, ${exercises} exercises.${resultsText(topic)}
     </p>
+    ${growthBox(`topic ${topic}`)}${lessonsList(`repair ${topic}`, `lab ${topic}`)}
     ${
       guide
         ? html`<details ${state.guides[guide].level ? 'open' : ''}>
@@ -50,6 +53,7 @@ export async function topicSheet(id) {
   const dialog = $('#wd');
   dialog.innerHTML = sheetView(topic, words);
   onClick('#wx', () => dialog.close(), dialog);
+  onClick('[data-lesson]', ({ lesson }) => (dialog.close(), openLesson(lesson)), dialog);
   onClick(
     '[data-push]',
     ({ push }) => {

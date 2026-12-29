@@ -410,3 +410,53 @@ h4 {
 .weeks .now {
   box-shadow: inset 0 0 0 2px var(--go);
 }
+
+/* how much of a lesson he has done */
+.grown {
+  color: var(--green);
+}
+.growth {
+  margin: 14px 0;
+}
+.growth p {
+  margin: 6px 0;
+}
+.bar {
+  position: relative;
+  height: 10px;
+  border-radius: 5px;
+  background: var(--line);
+}
+.bar i {
+  display: block;
+  height: 100%;
+  border-radius: 5px;
+  background: var(--green);
+}
+.bar u {
+  position: absolute;
+  left: 80%;
+  top: -3px;
+  width: 2px;
+  height: 16px;
+  background: var(--ink);
+}
+.lessons1 {
+  margin: 16px 0;
+}
+.lesson1 {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 8px 12px;
+  width: 100%;
+  margin-top: 8px;
+  padding: 12px 14px;
+  text-align: left;
+}
+.lesson1 small {
+  text-align: right;
+}
+.lesson1 .bar {
+  grid-column: 1 / -1;
+}

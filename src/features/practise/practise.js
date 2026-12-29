@@ -12,6 +12,7 @@ import { savedSession } from '../../store/flow.js';
 import { topicLevel } from '../../store/selection.js';
 import { state } from '../../store/state.js';
 import { weakMap } from '../../store/weak-points.js';
+import { lessonsList } from '../../ui/growth.js';
 import { icon, topicIcon } from '../../ui/icons.js';
 import { levelBadge } from '../../ui/word-parts.js';
 
@@ -111,7 +112,8 @@ function skillsView(weak) {
         .map(([mode, ...rest]) => modeButton(`data-m="${mode}" ${isOff(mode)}`, ...rest))
         .join('')}
       ${modeButton('data-m="fresh" class="wide"', 'spark', 'Fresh round', 'Gemini writes new exercises for your hard words')}
-    </div>`;
+    </div>
+    ${lessonsList('repair', 'lab')}`;
 }
 
 // ---------- the topics ----------

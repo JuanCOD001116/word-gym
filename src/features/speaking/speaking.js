@@ -19,6 +19,7 @@ import { state } from '../../store/state.js';
 import { currentLevel } from '../../store/streak.js';
 import { minutesAndSeconds } from '../../ui/clock.js';
 import { drawProgressDots, setStatus } from '../../ui/header.js';
+import { lessonsList } from '../../ui/growth.js';
 import { icon } from '../../ui/icons.js';
 import { goHome } from '../../ui/navigation.js';
 import { BACK_TO_PRACTISE, confirmLeaving, openPage, RETURN_TABS, thinkingScreen } from '../../ui/page.js';
@@ -388,5 +389,6 @@ export function speakingTab() {
             </button>`,
         )
         .join('')}
-    </div>`;
+    </div>
+    ${lessonsList('talk')}`;
 }
