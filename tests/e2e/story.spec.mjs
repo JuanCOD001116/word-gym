@@ -64,32 +64,6 @@ test('the next chapter says if he was right about what would happen', async ({ p
   }
 });
 
-test('any word of the text can be heard and saved, and his own words open their card', async ({ page, request }) => {
-  await todayCounts(page);
-  await look(
-    page,
-    "(state.words.push({...findWord('commuter'),item:'suitcase'}),(state.words.at(-1).history=[]),startActivity('story'),0)",
-  );
-  await page.locator('.his').first().click();
-  await expect(page.locator('#wd')).toContainText('Practise it');
-  await page.click('#wx');
-  const place = await page.evaluate(() => {
-    const paragraph = document.querySelector('[data-p="1"]');
-    const text = document.createTreeWalker(paragraph, NodeFilter.SHOW_TEXT).nextNode();
-    const range = document.createRange();
-    const at = text.data.indexOf('island');
-    range.setStart(text, at);
-    range.setEnd(text, at + 6);
-    range.startContainer.parentElement.scrollIntoView({ block: 'center' });
-    const { x, y, width, height } = range.getBoundingClientRect();
-    return { x: x + width / 2, y: y + height / 2 };
-  });
-  await page.mouse.click(place.x, place.y);
-  await expect(page.locator('#wd .word')).toHaveText('island');
-  await page.click('#wsv');
-  await expect.poll(async () => (await inbox(request)).at(-1)?.wanted).toEqual(['island']);
-});
-
 test('three missions open one box a day, and the surprise is a secret until he does another one', async ({
   page,
   request,

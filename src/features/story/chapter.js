@@ -2,7 +2,8 @@
 import { storyArt } from '../../ui/story-art.js';
 import { connectPrediction, predictionView } from './prediction.js';
 import { askAbout } from './questions.js';
-import { connectWords, paragraphView } from './story-words.js';
+import { paragraphView } from './story-words.js';
+import { offerWords } from '../touch/touch-words.js';
 import { $, app, onClick } from '../../lib/dom.js';
 import { html } from '../../lib/html.js';
 import { localStore } from '../../lib/local-store.js';
@@ -48,7 +49,8 @@ const chapterView = (chapter, part) =>
     </div>
     <div id="tale">${chapter.text.map(paragraphView).join('')}</div>
     <p class="soft small">
-      The words with a line under them are in your list. Touch any other word to hear it and to save it.
+      The words with a line under them are in your list. Touch any other word, or select some, to see what they mean
+      here and to save them.
     </p>
     <button id="q0" class="go">I have read it</button>
   </article>`;
@@ -163,7 +165,7 @@ export async function openChapter(n) {
   if (!isOpen()) return;
   page.t = Date.now();
   app.innerHTML = chapterView(chapter, partInfo(partOfChapter(n)));
-  connectWords($('#tale'));
+  offerWords($('#tale'), { expressions: chapter.expressions });
   connectVoice(chapter, page);
   $('#q0').onclick = ({ currentTarget: button }) => {
     button.hidden = true;

@@ -2,7 +2,7 @@
 import { LONGEST_SAVED, pieceOf, readShared } from '../../core/shared-text.js';
 import { $, app } from '../../lib/dom.js';
 import { html } from '../../lib/html.js';
-import { escapeHtml, tidy } from '../../lib/text.js';
+import { tidy } from '../../lib/text.js';
 import { noteError } from '../../services/error-log.js';
 import { saveAndReport } from '../../services/outbox.js';
 import { addToList } from '../../services/saved-list.js';
@@ -10,14 +10,7 @@ import { takeShared } from '../../services/shared.js';
 import { state } from '../../store/state.js';
 import { goHome, openLessons } from '../../ui/navigation.js';
 import { openPage } from '../../ui/page.js';
-
-const wordsView = (words, [from, to]) =>
-  words
-    .map((word, i) => {
-      const isIn = i >= from && i <= to;
-      return html`<button type="button" data-i="${i}" aria-pressed="${isIn}">${escapeHtml(word)}</button>`;
-    })
-    .join(' ');
+import { wordChips } from '../../ui/word-chips.js';
 
 const choiceView = () =>
   html`<h2>What do you want to learn?</h2>
@@ -53,21 +46,12 @@ function choose(text) {
   app.innerHTML = choiceView();
   const chosen = () => (range[0] === 0 && range[1] === last ? tidy(text) : pieceOf(words, ...range));
 
-  const draw = () => {
-    $('#tk').innerHTML = wordsView(words, range);
+  wordChips($('#tk'), words, range, (now) => {
+    range = now;
     const isTooLong = chosen().length > LONGEST_SAVED;
     $('#ch1').textContent = isTooLong ? 'It is too long. Press the words that you want.' : chosen();
     $('#k1').disabled = $('#k2').disabled = isTooLong || !chosen();
-  };
-  $('#tk').onclick = ({ target }) => {
-    const i = Number(target.dataset?.i ?? -1);
-    if (i < 0) return;
-    const [from, to] = range;
-    const isNew = to > from || i === from;
-    range = isNew ? [i, i] : [Math.min(from, i), Math.max(from, i)];
-    draw();
-    $(`[data-i="${i}"]`, $('#tk')).focus();
-  };
+  });
   $('#k1').onclick = async () => {
     $('#k1').disabled = true;
     const piece = chosen();
@@ -78,7 +62,6 @@ function choose(text) {
     if (note.textContent.startsWith('Saved')) note.textContent = `Saved. "${piece}" is on your list.`;
   };
   $('#k2').onclick = () => openLessons([chosen()]);
-  draw();
 }
 
 function askForText(isOnlyLink) {

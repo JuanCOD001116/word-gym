@@ -199,6 +199,21 @@ function writing() {
   };
 }
 
+/** It finds "carry … out", and with any other word it makes something up, to see that the app does not show it. */
+function find(text) {
+  const [, touched] = text.match(/«(.*?)»/);
+  if (/carr|out/.test(touched)) {
+    return {
+      pieces: ['carried', 'out'],
+      item: 'to carry out',
+      type: 'phrasal',
+      cefr: 'B2',
+      meaning: 'to do a piece of work',
+    };
+  }
+  return { pieces: ['not in the sentence'], item: 'to invent', type: 'phrasal', cefr: 'B2', meaning: 'an invention' };
+}
+
 const talk = () => ({ heard: 'I live here.', question: 'You live here! Why do you like it?' });
 const check = (text) => text.split('\n').map((line) => ({ n: parseInt(line), ok: !line.includes('INVENTED') }));
 const judge = () => ({ valid: false, fits: false, form: '', base: 'x', cefr: 'A1', note: 'No.' });
@@ -211,6 +226,7 @@ const AGENTS = [
   [/TALKER/, talk],
   [/^PLAN$/, plan],
   [/READER/, read],
+  [/^FINDER$/, find],
   [/IELTS examiner\. Read the text/, solve],
   [/^CHECK$/, check],
   [/^SPEAKING$/, speaking],

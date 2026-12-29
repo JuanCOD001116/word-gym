@@ -205,6 +205,7 @@ const CONTRACT = {
   diagnosis: { type: 'OBJECT', properties: {} },
   correction: { type: 'OBJECT', properties: {} },
   reader: { type: 'OBJECT', properties: {} },
+  finder: { type: 'OBJECT', properties: {} },
 };
 const CONFIG = {
   models: { fast: ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.8-flash'] },
@@ -264,7 +265,7 @@ export const newVault = () => ({
     },
   ]),
   '00-System/agent/coach.md':
-    '# x\n\n## identity\nWHO\n\n## diagnose\nDIAGNOSE\n\n## chat\nCHAT\n\n## correct\nCORRECTOR\n\n## talk\nTALKER\n\n## reader\nREADER\n',
+    '# x\n\n## identity\nWHO\n\n## diagnose\nDIAGNOSE\n\n## chat\nCHAT\n\n## correct\nCORRECTOR\n\n## talk\nTALKER\n\n## reader\nREADER\n\n## finder\nFINDER\n',
   '00-System/agent/contract.json': JSON.stringify(CONTRACT),
   '00-System/agent/config.json': JSON.stringify(CONFIG),
   '00-System/shelves.json': JSON.stringify(SHELVES),

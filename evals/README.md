@@ -8,6 +8,7 @@ These files are not data of the app. They are questions whose right answer is kn
 | `coach.json`             | Does it use its tools, and does it stay on its subject?        |
 | `message-corrector.json` | Does it find the mistakes of a message, without inventing any? |
 | `answer-corrector.json`  | Does it know when a different answer is also right?            |
+| `finder.json`            | Does it find the whole expression, and leave out the rest?     |
 | `text-writer.json`       | Does it write a text with the words that it was given?         |
 
 `run.mjs` asks everything and counts the points. A model never answers twice the same, so 80% is enough to pass.

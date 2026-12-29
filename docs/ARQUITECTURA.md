@@ -131,6 +131,7 @@ Lo que trabaja con la app cerrada está en Python, en el repositorio privado, y 
 | Tú contra tú                                      | [`then-and-now.js`](../src/store/then-and-now.js)                                                                                                                           |
 | Trabajar sin conexión                             | [`offline-copy.js`](../src/services/offline-copy.js), [`sw.js`](../sw.js)                                                                                                   |
 | Registro de errores                               | [`error-log.js`](../src/services/error-log.js), [`error-text.js`](../src/core/error-text.js)                                                                                |
+| **Tocar palabras en cualquier texto**             | [`features/touch/`](../src/features/touch), [`expressions.js`](../src/core/expressions.js), [`picked-words.js`](../src/services/picked-words.js)                            |
 | **Ronda de 10**                                   | [`features/ten-questions/`](../src/features/ten-questions)                                                                                                                  |
 | Notificaciones                                    | [`push.js`](../src/services/push.js), [`sw.js`](../sw.js)                                                                                                                   |
 
@@ -142,6 +143,7 @@ Un agente aquí es una pregunta a Gemini con un solo trabajo, sus propias instru
 | :--------- | :---------------------------------------------------------------------------------------------------- | :------------- |
 | Corrector  | Tu respuesta no es la esperada, pero podría valer. También corrige cada mensaje que escribes al Coach | Pequeño        |
 | Revisor    | Resuelve lo que otro agente escribió, sin ver la respuesta, y quita lo dudoso                         | Pequeño        |
+| Buscador   | Tocas o seleccionas palabras mientras lees: encuentra la expresión completa y quita lo que sobra      | Pequeño        |
 | Detective  | Fallaste y el código no sabe por qué                                                                  | Mediano        |
 | Profesor   | Explica las palabras y oraciones que guardas                                                          | Mediano        |
 | Examinador | Corrige tu voz y tus textos, con bandas estimadas                                                     | Mediano        |
@@ -161,6 +163,23 @@ flowchart TD
   V -->|No| B[Queda un botón para pedirla]
   D --> E[Explicación de Gemini: causa, regla y truco]
 ```
+
+### Qué pasa cuando tocas una palabra
+
+```mermaid
+flowchart TD
+  T[Tocas o seleccionas algo] --> X{¿Estás en un ejercicio IELTS?}
+  X -->|Sí| L[Solo se guarda. El significado sale al terminar]
+  X -->|No| K{¿Ya se sabe qué es ahí?}
+  K -->|La historia lo trae, o es una palabra tuya| R[Sale al instante, sin IA]
+  K -->|No| B[Buscador: lee la oración entera]
+  L --> B
+  B --> C{¿Sus piezas están en la oración y alrededor de lo que tocaste?}
+  C -->|Sí| V[Entra en tu vocabulario con su significado y esa oración]
+  C -->|No, o no hay conexión| G[Se guarda en tu lista tal como lo elegiste]
+```
+
+La IA propone y el código comprueba ([`finder.js`](../src/agent/finder.js)): una expresión que no está en la oración nunca llega a la pantalla.
 
 ### Las herramientas del Coach
 

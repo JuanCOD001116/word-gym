@@ -19,6 +19,7 @@ import { currentLevel } from '../../store/streak.js';
 import { nextListening } from '../../store/weak-points.js';
 import { dropPlates, setStatus } from '../../ui/header.js';
 import { icon } from '../../ui/icons.js';
+import { offerWords } from '../touch/touch-words.js';
 import { emptyQuestions, mapDrawing, markQuestions, questionsView, readAnswer } from '../../ui/ielts-questions-view.js';
 import { kilo } from '../../ui/kilo.js';
 import { goHome } from '../../ui/navigation.js';
@@ -102,14 +103,15 @@ const resultView = ({ right, total, isRepeated, levelBefore }) =>
 const scriptView = (listening, how) =>
   html`<details>
       <summary>Read the whole script</summary>
-      <p class="soft small">Press a line to hear it.</p>
+      <p class="soft small">Press a name to hear that line. Touch a word, or select some, to know what they mean.</p>
       <div class="script">
         ${listening.lines
           .map(
             ([who, text], i) =>
-              html`<button type="button" data-line="${i}">
-                <b>${escapeHtml(listening.who[who] || who)}</b> ${escapeHtml(text)}
-              </button>`,
+              html`<button type="button" data-line="${i}" aria-label="Hear line ${i + 1}">
+                  ${icon('sound')}<b>${escapeHtml(listening.who[who] || who)}</b>
+                </button>
+                <p>${escapeHtml(text)}</p>`,
           )
           .join('')}
       </div>
@@ -305,6 +307,7 @@ class ListeningTest {
     setStatus(`${right} of ${total} right`);
     app.insertAdjacentHTML('afterbegin', resultView({ right, total, isRepeated: this.isRepeated, levelBefore }));
     app.insertAdjacentHTML('beforeend', scriptView(this.listening, this.how));
+    offerWords($('.script'));
     onClick('[data-line]', ({ line }) => this.audio.line(Number(line)));
     $('#hm').onclick = () => {
       this.leave();

@@ -292,6 +292,21 @@ for (const c of casesOf('answer-corrector')) {
     ];
   });
 }
+for (const c of casesOf('finder')) {
+  await run('find', c.name, async () => {
+    const [before, touched] = c.sentence.split(/[«»]/);
+    const sentence = c.sentence.replace(/[«»]/g, '');
+    const found = await team.find({ sentence, start: before.length, end: before.length + touched.length });
+    return [
+      check([
+        [`it is ${found.item}`, has(found.item, c.item)],
+        ['the meaning is another one', has(found.meaning, c.meaning)],
+        ['too long', found.meaning.split(' ').length <= 20],
+      ]),
+      `${found.item} (${found.type}): ${found.meaning}`,
+    ];
+  });
+}
 for (const c of casesOf('text-writer')) {
   await run('text', c.name, async () => {
     const t = await team.composeText({ targets: c.targets, level: c.level, id: 'x' });

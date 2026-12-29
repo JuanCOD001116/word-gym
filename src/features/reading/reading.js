@@ -1,7 +1,8 @@
-// A text as in the exam: no hints, and the corrections come at the end.
+// A text as in the exam: no hints, and the corrections come at the end. He can save words, but he sees them only then.
 import { marksByPart } from '../../core/ielts-questions.js';
 import { coachBox } from '../coach/diagnosis.js';
 import { savePart } from '../exam/full-exam.js';
+import { offerWords, showSaved } from '../touch/touch-words.js';
 import { $, app } from '../../lib/dom.js';
 import { html } from '../../lib/html.js';
 import { escapeHtml, lettersOnly } from '../../lib/text.js';
@@ -70,16 +71,21 @@ const comparable = (text) =>
 function textView(text) {
   const paragraph = (words, i) =>
     html`<p>${text.lists?.headings ? html`<b class="pl">${'ABCDEFG'[i]}</b> ` : ''}${escapeHtml(words)}</p>`;
-  return html`<article class="text">
-      <h2>${escapeHtml(text.title)}</h2>
-      ${text.text.map(paragraph).join('')}
-    </article>
-    <form id="rq">
-      <h2>Questions</h2>
-      ${questionsView(text)}
-      <p class="err" id="ch" hidden></p>
-      <button class="go">Finish and check</button>
-    </form>
+  return html`<div id="words">
+      <article class="text">
+        <h2>${escapeHtml(text.title)}</h2>
+        ${text.text.map(paragraph).join('')}
+      </article>
+      <p class="soft small">
+        Is there a word that you want to learn? Touch it, or select some. You see what it means when you finish.
+      </p>
+      <form id="rq">
+        <h2>Questions</h2>
+        ${questionsView(text)}
+        <p class="err" id="ch" hidden></p>
+        <button class="go">Finish and check</button>
+      </form>
+    </div>
     ${text.long ? '<button type="button" id="flip" class="flip1">Questions</button>' : ''}`;
 }
 
@@ -127,9 +133,10 @@ const resultView = ({ text, right, total, isRepeated, levelBefore }) =>
       ${isRepeated ? '' : celebration(levelBefore)}
     </div>
     ${text.used?.length ? html`<p><b>Your words in this text:</b> ${text.used.map(escapeHtml).join(', ')}.</p>` : ''}
+    <div id="kept"></div>
     <div id="cb"></div>`;
 
-async function report(text, how, given) {
+async function report(text, how, given, saved) {
   const isRepeated = isReadingDone(text) && how !== 'full';
   const minutes = minutesSpent();
   const marks = markQuestions(
@@ -161,6 +168,7 @@ async function report(text, how, given) {
     'beforeend',
     html`<button class="go" id="hm" style="margin-top:16px">${RETURN_LABELS[how] || 'Back to the texts'}</button>`,
   );
+  showSaved($('#kept'), saved);
   coachBox($('#cb'), attempts);
   $('#hm').onclick = () => {
     goHome(null, '', RETURN_TABS[how] || 'ielts');
@@ -192,6 +200,7 @@ export function openReading(text, how) {
     whenOver: 'Time is up. In the exam you would stop here.',
   });
   if (text.long) connectFlip(isOpen);
+  const saved = offerWords($('#words'), { isExam: () => !page.answered });
   $('#rq').onsubmit = (event) => {
     event.preventDefault();
     if (page.answered) return;
@@ -206,6 +215,6 @@ export function openReading(text, how) {
     $('#flip')?.remove();
     $('#ch').hidden = true;
     $('#rq .go').hidden = true;
-    return report(text, how, given);
+    return report(text, how, given, saved);
   };
 }

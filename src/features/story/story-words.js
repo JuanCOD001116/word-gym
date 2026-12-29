@@ -1,15 +1,9 @@
-// The words of the text: his own ones are marked, and any other can be heard and saved with one touch.
+// The paragraphs of a chapter, with a line under his own words.
 import { findItem } from '../../core/find-item.js';
 import { isGrammar } from '../../core/word-state.js';
-import { $ } from '../../lib/dom.js';
 import { html } from '../../lib/html.js';
 import { escapeHtml, plain } from '../../lib/text.js';
-import { saveAndReport } from '../../services/outbox.js';
-import { addToList, isOnList } from '../../services/saved-list.js';
-import { findWord } from '../../store/answers.js';
 import { state } from '../../store/state.js';
-import { openWordCard } from '../../ui/navigation.js';
-import { soundLine } from '../../ui/pronunciation.js';
 
 const MOST_MARKS = 3; // in one paragraph: more would be a wall of colour
 
@@ -41,47 +35,4 @@ export function paragraphView(text, i) {
     at = end;
   }
   return html`<p data-p="${i}">${withItalics(out + escapeHtml(text.slice(at)))}</p>`;
-}
-
-/** The word under his finger. */
-function wordAt({ clientX: x, clientY: y }) {
-  const place = document.caretPositionFromPoint?.(x, y);
-  const range = place ? null : document.caretRangeFromPoint?.(x, y);
-  const node = place?.offsetNode || range?.startContainer;
-  const offset = place?.offset ?? range?.startOffset;
-  if (node?.nodeType !== Node.TEXT_NODE) return '';
-  const before = node.data.slice(0, offset).match(/[\w'’-]*$/)[0];
-  const after = node.data.slice(offset).match(/^[\w'’-]*/)[0];
-  return (before + after).replace(/^['’-]+|['’-]+$/g, '');
-}
-
-function openAnyWord(text) {
-  const known = findWord(text) || findWord(`to ${text}`);
-  if (known) return openWordCard(known);
-  const dialog = $('#wd');
-  const isSaved = isOnList(text);
-  dialog.innerHTML = html`<p class="word">${escapeHtml(text)}</p>
-    ${soundLine(text)}
-    <p class="soft small" id="ws1" role="status">
-      ${isSaved ? 'It is on your list.' : 'Save it, and the app explains it to you later with exercises.'}
-    </p>
-    <div class="row">
-      <button id="wx">Close</button><button id="wsv" class="go" ${isSaved ? 'disabled' : ''}>Save it</button>
-    </div>`;
-  $('#wx').onclick = () => dialog.close();
-  $('#wsv').onclick = async () => {
-    $('#wsv').disabled = true;
-    addToList(text);
-    await saveAndReport($('#ws1'));
-  };
-  if (!dialog.open) dialog.showModal();
-}
-
-export function connectWords(article) {
-  article.onclick = (event) => {
-    const his = event.target.closest('[data-w0]');
-    if (his) return openWordCard(findWord(his.dataset.w0));
-    const text = getSelection().isCollapsed ? wordAt(event) : '';
-    if (/^[A-Za-z][\w'’-]+$/.test(text)) openAnyWord(text);
-  };
 }

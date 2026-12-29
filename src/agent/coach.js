@@ -1,6 +1,7 @@
 // The team that the screens use. Each agent has one job, its own instructions and its own limit of questions.
 // The rule of the house: first the code, then a memory of what is already known, and only then a question to Gemini.
 import { diagnosisRequest, readDiagnosis, MAX_ATTEMPTS } from './diagnosis.js';
+import { finderRequest, readFound } from './finder.js';
 import { GeminiError } from './gemini.js';
 import { knownCause, worthAsking } from './known.js';
 import { runTurn } from './loop.js';
@@ -112,6 +113,23 @@ export class Team {
       ms: 20_000,
     });
     return { text: tidy(text), ...readCorrection(data, text, this.kinds) };
+  }
+
+  // ---------- the finder ----------
+
+  /** The whole expression of what he touched in a sentence: { sentence, start, end }. */
+  async find(picked) {
+    const book = this.#needBook();
+    const data = await this.ask('finder', {
+      ...finderRequest({ coachText: book.text, contract: book.contract, picked }),
+      temperature: 0,
+      ms: 14_000,
+    });
+    try {
+      return readFound(data, picked);
+    } catch (error) {
+      throw new GeminiError('bad', error.message);
+    }
   }
 
   // ---------- the coach ----------

@@ -265,3 +265,51 @@
 #pf .go {
   margin-top: 8px;
 }
+
+/* any text where he can touch a word or select some */
+.touch p,
+.touch li {
+  user-select: text;
+}
+.pickbar {
+  position: fixed;
+  z-index: 8;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(560px, calc(100vw - 28px));
+  padding: 10px 10px 10px 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+  user-select: none;
+}
+.pickbar[hidden] {
+  display: none;
+}
+.pickbar span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pickbar .go {
+  width: auto;
+  margin: 0;
+  flex: none;
+}
+#where b {
+  color: var(--green);
+}
+.kept {
+  padding: 0;
+  list-style: none;
+}
+.kept li {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}

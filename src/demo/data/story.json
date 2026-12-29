@@ -71,7 +71,69 @@
         "o": ["It has a battery inside", "Somebody controls it from another place", "Nora dreamt it"],
         "a": 1
       },
-      "teaser": "A machine without a cable cannot turn. This one did."
+      "teaser": "A machine without a cable cannot turn. This one did.",
+      "expressions": [
+        {
+          "in": "fell apart",
+          "item": "to fall apart",
+          "type": "phrasal",
+          "meaning": "to break into pieces because it is old or badly made"
+        },
+        {
+          "in": "weather permitting",
+          "item": "weather permitting",
+          "type": "expression",
+          "meaning": "if the weather is good enough"
+        },
+        {
+          "in": "showed (me) around",
+          "item": "to show somebody around",
+          "type": "phrasal",
+          "meaning": "to go with a visitor and show them a place"
+        },
+        {
+          "in": "pointed at",
+          "item": "to point at",
+          "type": "phrasal",
+          "meaning": "to show where something is with your finger"
+        },
+        {
+          "in": "out of order",
+          "item": "out of order",
+          "type": "expression",
+          "meaning": "broken, not working (for machines)"
+        },
+        {
+          "in": "switch (it) on",
+          "item": "to switch on",
+          "type": "phrasal",
+          "meaning": "to make a machine or a light start working"
+        },
+        {
+          "in": "bear (it) in mind",
+          "item": "to bear in mind",
+          "type": "expression",
+          "meaning": "to remember something and think about it when you decide"
+        },
+        {
+          "in": "plugged in",
+          "item": "to plug in",
+          "type": "phrasal",
+          "meaning": "to connect a machine to the electricity"
+        },
+        {
+          "in": "started to turn",
+          "item": "to start to do",
+          "type": "collocation",
+          "meaning": "to begin an action"
+        },
+        {
+          "in": "nobody else",
+          "item": "nobody else",
+          "type": "expression",
+          "meaning": "no other person"
+        }
+      ]
     },
     {
       "n": 2,
@@ -106,7 +168,87 @@
         "o": ["An actress from the radio", "A teacher of the island", "Somebody who was learning English in 1962"],
         "a": 2
       },
-      "teaser": "The tape is sixty-four years old. So why did it wait for my answer?"
+      "teaser": "The tape is sixty-four years old. So why did it wait for my answer?",
+      "expressions": [
+        {
+          "in": "fallen asleep",
+          "item": "to fall asleep",
+          "type": "collocation",
+          "meaning": "to start to sleep, often without wanting to"
+        },
+        {
+          "in": "staring at",
+          "item": "to stare at",
+          "type": "phrasal",
+          "meaning": "to look at something for a long time without moving your eyes"
+        },
+        {
+          "in": "felt like",
+          "item": "to feel like",
+          "type": "phrasal",
+          "meaning": "to seem, to give you the idea of something"
+        },
+        {
+          "in": "made sense",
+          "item": "to make sense",
+          "type": "collocation",
+          "meaning": "to be logical, to be easy to understand"
+        },
+        {
+          "in": "came out of",
+          "item": "to come out of",
+          "type": "phrasal",
+          "meaning": "to leave the inside of something"
+        },
+        {
+          "in": "wake (somebody) up",
+          "item": "to wake up",
+          "type": "phrasal",
+          "meaning": "to make somebody stop sleeping, or to stop sleeping"
+        },
+        {
+          "in": "kept turning",
+          "item": "to keep doing",
+          "type": "expression",
+          "meaning": "to continue doing something, not to stop"
+        },
+        {
+          "in": "used to leave",
+          "item": "used to do",
+          "type": "expression",
+          "meaning": "did something often in the past, but not now"
+        },
+        {
+          "in": "ended up",
+          "item": "to end up",
+          "type": "phrasal",
+          "meaning": "to finally do something or be somewhere, without having planned it"
+        },
+        {
+          "in": "went off",
+          "item": "to go off",
+          "type": "phrasal",
+          "meaning": "to stop working (for a light or the electricity)"
+        },
+        {
+          "in": "came on",
+          "item": "to come on",
+          "type": "phrasal",
+          "meaning": "to start working (for a light or a machine)"
+        },
+        {
+          "in": "as though",
+          "item": "as though",
+          "type": "expression",
+          "meaning": "in a way that makes you think something: as if"
+        },
+        {
+          "in": "faded with the years",
+          "item": "to fade with the years",
+          "type": "collocation",
+          "meaning": "to lose colour little by little as time passes"
+        }
+      ]
     },
     {
       "n": 3,
@@ -143,7 +285,75 @@
         "o": ["He left on another boat", "He is still on the island", "He never existed"],
         "a": 1
       },
-      "teaser": "Eleven weeks. One ferry. And one passenger who was never counted."
+      "teaser": "Eleven weeks. One ferry. And one passenger who was never counted.",
+      "expressions": [
+        {
+          "in": "makes a good impression",
+          "item": "to make a good impression",
+          "type": "collocation",
+          "meaning": "to make people think well of you"
+        },
+        {
+          "in": "went down to",
+          "item": "to go down to",
+          "type": "phrasal",
+          "meaning": "to go to a place that is lower, or to the coast"
+        },
+        {
+          "in": "half asleep",
+          "item": "half asleep",
+          "type": "expression",
+          "meaning": "not completely awake"
+        },
+        {
+          "in": "picked up",
+          "item": "to pick up",
+          "type": "phrasal",
+          "meaning": "to receive a signal or a sound (for a radio)"
+        },
+        {
+          "in": "as well",
+          "item": "as well",
+          "type": "expression",
+          "meaning": "also, too"
+        },
+        {
+          "in": "get fed up with",
+          "item": "to get fed up with",
+          "type": "phrasal",
+          "meaning": "to become bored or annoyed with something that lasts too long"
+        },
+        {
+          "in": "thought (it) over",
+          "item": "to think over",
+          "type": "phrasal",
+          "meaning": "to think about something carefully before you answer or decide"
+        },
+        {
+          "in": "packed his things",
+          "item": "to pack your things",
+          "type": "collocation",
+          "meaning": "to put your clothes and objects in bags because you are leaving"
+        },
+        {
+          "in": "without so much as",
+          "item": "without so much as",
+          "type": "expression",
+          "meaning": "without even: he did not do the smallest thing that you expect"
+        },
+        {
+          "in": "lowered his voice",
+          "item": "to lower your voice",
+          "type": "collocation",
+          "meaning": "to speak more quietly"
+        },
+        {
+          "in": "apart from",
+          "item": "apart from",
+          "type": "expression",
+          "meaning": "except for"
+        }
+      ]
     },
     {
       "n": 4,
@@ -178,7 +388,87 @@
         "o": ["A machine that sounds like a person", "Nora's own breathing", "A person who was with her in 1962"],
         "a": 2
       },
-      "teaser": "She thought that she was alone when she recorded it. She was not."
+      "teaser": "She thought that she was alone when she recorded it. She was not.",
+      "expressions": [
+        {
+          "in": "treat (it) as",
+          "item": "to treat as",
+          "type": "phrasal",
+          "meaning": "to think about something in a certain way, and act like that"
+        },
+        {
+          "in": "wrote down",
+          "item": "to write down",
+          "type": "phrasal",
+          "meaning": "to write something on paper so that you do not forget it"
+        },
+        {
+          "in": "gone through",
+          "item": "to go through",
+          "type": "phrasal",
+          "meaning": "to pass from one side to the other"
+        },
+        {
+          "in": "by chance",
+          "item": "by chance",
+          "type": "expression",
+          "meaning": "without a plan, because of luck"
+        },
+        {
+          "in": "exactly the same",
+          "item": "exactly the same",
+          "type": "expression",
+          "meaning": "equal in every way"
+        },
+        {
+          "in": "kind enough",
+          "item": "to be kind enough to",
+          "type": "expression",
+          "meaning": "to do something nice for somebody"
+        },
+        {
+          "in": "listened to",
+          "item": "to listen to",
+          "type": "phrasal",
+          "meaning": "to pay attention to a sound"
+        },
+        {
+          "in": "again and again",
+          "item": "again and again",
+          "type": "expression",
+          "meaning": "many times"
+        },
+        {
+          "in": "got light",
+          "item": "to get light",
+          "type": "expression",
+          "meaning": "to become day, when the sun comes up"
+        },
+        {
+          "in": "Now that",
+          "item": "now that",
+          "type": "expression",
+          "meaning": "because now something is different"
+        },
+        {
+          "in": "look for",
+          "item": "to look for",
+          "type": "phrasal",
+          "meaning": "to try to find"
+        },
+        {
+          "in": "far from home",
+          "item": "far from home",
+          "type": "expression",
+          "meaning": "a long way from the place where you live"
+        },
+        {
+          "in": "so that",
+          "item": "so that",
+          "type": "expression",
+          "meaning": "with the purpose that something happens, or does not"
+        }
+      ]
     },
     {
       "n": 5,
@@ -213,7 +503,75 @@
         "o": ["More tapes", "A way down to the sea", "A place where somebody has been living"],
         "a": 2
       },
-      "teaser": "It has no handle. It has a microphone, and it knows my mistakes."
+      "teaser": "It has no handle. It has a microphone, and it knows my mistakes.",
+      "expressions": [
+        {
+          "in": "By the end of",
+          "item": "by the end of",
+          "type": "expression",
+          "meaning": "not later than the end of a period"
+        },
+        {
+          "in": "proud of",
+          "item": "to be proud of",
+          "type": "expression",
+          "meaning": "to feel happy about something that you did or have"
+        },
+        {
+          "in": "connected (machine four) to",
+          "item": "to connect to",
+          "type": "phrasal",
+          "meaning": "to join two things, so that one works with the other"
+        },
+        {
+          "in": "for show",
+          "item": "for show",
+          "type": "expression",
+          "meaning": "only to look good or to make people believe something, not to be useful"
+        },
+        {
+          "in": "made sense",
+          "item": "to make sense",
+          "type": "collocation",
+          "meaning": "to be logical, to be easy to understand"
+        },
+        {
+          "in": "ran down to",
+          "item": "to run down to",
+          "type": "phrasal",
+          "meaning": "to run to a place that is lower"
+        },
+        {
+          "in": "as soon as",
+          "item": "as soon as",
+          "type": "expression",
+          "meaning": "immediately after something happens"
+        },
+        {
+          "in": "out of breath",
+          "item": "out of breath",
+          "type": "expression",
+          "meaning": "breathing with difficulty, after running for example"
+        },
+        {
+          "in": "looked out of",
+          "item": "to look out of",
+          "type": "phrasal",
+          "meaning": "to look from inside to outside, through a window"
+        },
+        {
+          "in": "went back up",
+          "item": "to go back up",
+          "type": "phrasal",
+          "meaning": "to return to a higher place"
+        },
+        {
+          "in": "pulled (it) away from",
+          "item": "to pull away from",
+          "type": "phrasal",
+          "meaning": "to move something so that it is not touching or near another thing"
+        }
+      ]
     }
   ],
   "finds": [
