@@ -5,7 +5,7 @@ A [Cloudflare Worker](https://developers.cloudflare.com/workers/) that wakes up 
 - **It posts the notifications of that minute.** GitHub prepares them for the next three days each time that something changes, and leaves them in a file of its Actions, called `messages`. Each one is encrypted for one phone and signed. The clock cannot read them, and it holds no key to write others.
 - **It starts the work that needs a fixed hour:** the day at 8:30 a.m. and the new exercises at 9:10 a.m., in Colombia.
 
-- **It watches.** Every morning at 10:20 it looks if the work of the day ended, if some job failed and if its key ends soon. GitHub has already written what to say, closed, with the name of its condition: the clock only posts it if the condition is true. And if the clock itself stops, GitHub says it.
+- **It watches.** Every morning at 10:20 it looks if the work of the day ended, if some job failed and has not worked again since, and if its key ends soon. GitHub has already written what to say, closed, with the name of its condition: the clock only posts it if the condition is true. And if the clock itself stops, GitHub says it.
 
 ```mermaid
 sequenceDiagram

@@ -16,8 +16,15 @@ const PROBLEMS = {
     const runs = `actions/workflows/daily-words.yml/runs?status=success&per_page=1&created=${since(midnight)}`;
     return (await count(runs, env)) === 0;
   },
+  /** A job that failed and still does. If it worked later, or if it was a trial in another branch, he has nothing to do. */
   async failed(now, env) {
-    return (await count(`actions/runs?status=failure&per_page=1&created=${since(now - DAY)}`, env)) > 0;
+    const path = `actions/runs?branch=main&status=completed&per_page=100&created=${since(now - DAY)}`;
+    const { workflow_runs: runs } = await (await github(path, env)).json();
+    const last = new Map(); // of each job. A cancelled one says nothing
+    for (const run of runs.sort((a, b) => a.created_at.localeCompare(b.created_at))) {
+      if (['success', 'failure', 'timed_out'].includes(run.conclusion)) last.set(run.workflow_id, run.conclusion);
+    }
+    return [...last.values()].some((conclusion) => conclusion !== 'success');
   },
   /** GitHub says in every answer when the key ends. */
   async key(now, env) {
