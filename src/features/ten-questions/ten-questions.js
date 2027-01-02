@@ -2,6 +2,7 @@
 import * as Agent from '../../agent/index.js';
 import { AREAS_UI, DEALT_QUESTIONS, reasonText } from '../../core/areas.js';
 import { coachBox } from '../coach/diagnosis.js';
+import { debriefBox } from '../debrief/debrief-box.js';
 import { areasToAsk } from '../home/day-path.js';
 import { correctLateAnswers } from './late-marks.js';
 import { makeQuestion } from './makers/index.js';
@@ -20,6 +21,7 @@ import { noteAnswer } from '../../store/learner.js';
 import { state } from '../../store/state.js';
 import { currentLevel } from '../../store/streak.js';
 import { weakMap } from '../../store/weak-points.js';
+import { showWhole } from '../../ui/dock-space.js';
 import { dropPlates, setStatus } from '../../ui/header.js';
 import { icon } from '../../ui/icons.js';
 import { kilo } from '../../ui/kilo.js';
@@ -138,8 +140,11 @@ class TenQuestions {
       <div id="tq"></div>`;
     const box = $('#tq');
     this.shownAt = Date.now();
-    const ask = () =>
+    this.page.answered = undefined; // a card that teaches, or a task for the end: he can look at any word
+    const ask = () => {
+      if (!question.late) this.page.answered = false;
       question.draw(box, (isRight, explanation, given) => this.answer(question, box, { isRight, explanation, given }));
+    };
     if (!question.card) return ask();
     box.innerHTML = html`${question.card}<button class="go" id="kn">Now a question about it</button>`;
     $('#kn').onclick = () => {
@@ -151,6 +156,7 @@ class TenQuestions {
 
   answer(question, box, { isRight, explanation, given }) {
     question.isRight = isRight;
+    this.page.answered = true;
     if (isRight === false) question.log = attemptOfTen(question, given);
     this.noteForTheModel(question);
     question.off?.();
@@ -163,8 +169,7 @@ class TenQuestions {
     box.insertAdjacentHTML('beforeend', answerView(question, explanation, isLast));
     $('#next').onclick = () => this.next();
     $('#next').focus({ preventScroll: true });
-    const { bottom } = $('.fb', box).getBoundingClientRect();
-    if (bottom > innerHeight - 130) scrollBy({ top: bottom - innerHeight + 140 });
+    showWhole($('.fb', box));
   }
 
   /** The model learns from the questions about his words. */
@@ -192,7 +197,7 @@ class TenQuestions {
     const corrections = await this.correctLate();
     if (!this.isOpen) return;
     const levelBefore = currentLevel();
-    recordActivity(tenToSave({ questions, corrections, minutes }));
+    const facts = recordActivity(tenToSave({ questions, corrections, minutes }));
     scrollTo(0, 0);
     app.innerHTML = reportView({ questions, corrections, levelBefore, weakest: weakMap()[0] });
     const { right, total } = totalOf(questions);
@@ -201,6 +206,7 @@ class TenQuestions {
     playEffect('end');
     if (total && right === total) dropPlates();
     await saveAndReport($('#sv'));
+    await debriefBox($('#db'), facts);
   }
 
   connectReport(right, total) {

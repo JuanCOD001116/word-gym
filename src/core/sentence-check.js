@@ -1,7 +1,8 @@
 // Compares what he wrote with the right sentence, and gives a name to each mistake.
 import { VERB } from './exercises.js';
 import { coreOf } from './word-state.js';
-import { bareText, editDistance, lower, tidy } from '../lib/text.js';
+import { changesOnlyItsEnd, isMisspelt } from '../lib/spelling.js';
+import { bareText, lower, tidy } from '../lib/text.js';
 
 export const MISTAKE_KINDS = [
   'capital letter',
@@ -134,7 +135,7 @@ function alignWords(typed, want) {
   const sub = (mine, right) => {
     const typedWord = bareWord(mine);
     const wantWord = bareWord(right.w);
-    return typedWord === wantWord ? 0 : editDistance(typedWord, wantWord) <= 2 ? 0.7 : 1.3;
+    return typedWord === wantWord ? 0 : isMisspelt(typedWord, wantWord) ? 0.7 : 1.3;
   };
   for (let i = 1; i <= typed.length; i++) {
     for (let j = 1; j <= want.length; j++) {
@@ -164,16 +165,15 @@ function heardErrors(typed, want) {
   return [{ rule: 'apostrophes', kind: 'punctuation', wrong: withoutEnd(typed), right: withoutEnd(want) }];
 }
 
-const isNearWord = (typed, want) => editDistance(bareWord(typed), bareWord(want)) <= 2;
-
 function otherWordError(typed, want) {
-  const isNear = isNearWord(typed, want);
-  return {
-    rule: isNear ? `spelling: ${lower(withoutEnd(want))}` : 'word choice',
-    kind: isNear ? 'spelling' : 'word choice',
-    wrong: withoutEnd(typed),
-    right: withoutEnd(want),
-  };
+  const words = { wrong: withoutEnd(typed), right: withoutEnd(want) };
+  if (changesOnlyItsEnd(bareWord(typed), bareWord(want))) {
+    return { rule: 'the -s at the end', kind: 'plural or uncountable', ...words };
+  }
+  if (isMisspelt(bareWord(typed), bareWord(want))) {
+    return { rule: `spelling: ${lower(words.right)}`, kind: 'spelling', ...words };
+  }
+  return { rule: 'word choice', kind: 'word choice', ...words };
 }
 
 /** Shows the missing word next to the word that he wrote there. */
@@ -207,8 +207,9 @@ function compareSentences(given, want, rule, ear) {
     if (errors) er.push(...errors);
     else if (right.v >= 0) wrongVerbs.add(right.v);
     else {
-      er.push(otherWordError(word, right.w));
-      if (!isNearWord(word, right.w)) odd.push(word);
+      const error = otherWordError(word, right.w);
+      er.push(error);
+      if (error.kind === 'word choice') odd.push(word);
     }
   };
   const noteMissing = (right, n) => {

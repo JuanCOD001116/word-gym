@@ -17,6 +17,7 @@ import { canSpeak, speak } from '../../services/speech.js';
 import { stepsToRepeat } from '../../store/activity.js';
 import { noteAnswer } from '../../store/learner.js';
 import { state } from '../../store/state.js';
+import { showWhole } from '../../ui/dock-space.js';
 import { showQuestion } from '../../ui/navigation.js';
 
 function drawComingBack() {
@@ -32,13 +33,6 @@ function drawComingBack() {
         ${different.map(escapeHtml).join(', ')}`,
     }),
   );
-}
-
-/** The correction is never behind the button. */
-function scrollToSee(box, dock) {
-  const { top, bottom } = box.getBoundingClientRect();
-  const hidden = bottom + 16 - (innerHeight - dock.offsetHeight);
-  if (hidden > 0) scrollBy({ top: Math.min(hidden, top - 14) });
 }
 
 function playResult(outcome) {
@@ -95,8 +89,8 @@ export function showResult(step, result, details = {}) {
   drawComingBack();
 
   countRow(outcome);
-  const dock = drawDock(outcome);
-  scrollToSee(box, dock);
+  drawDock(outcome);
+  showWhole(box);
   playResult(outcome);
   autosave(1);
   sayIt(outcome);

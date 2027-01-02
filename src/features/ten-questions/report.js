@@ -100,6 +100,7 @@ export function reportView({ questions, corrections, weakest, levelBefore }) {
       <p id="sv" role="status">Saving to your progress…</p>
       ${celebration(levelBefore)}
     </div>
+    <div id="db"></div>
     <ul class="alts">
       ${areas.map((area) => areaLine(area, questions, corrections)).join('')}
     </ul>

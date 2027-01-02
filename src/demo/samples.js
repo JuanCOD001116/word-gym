@@ -64,6 +64,11 @@ export const SAMPLE_LESSON = {
   ],
 };
 
+export const SAMPLE_HEARD = {
+  text: 'Um, last year I have gone to Cartagena with my family. We was there for five days, and it depends of the weather if you enjoy it.',
+  unclear: ['weather'],
+};
+
 export const SAMPLE_TALK = (count) => {
   const talk = {
     answers: [
@@ -154,6 +159,7 @@ export const SAMPLE_CONTRACT = {
     'talk-p2': 'Speaking part 2',
     'talk-words': 'Talk with your words',
     desk: 'Writing desk',
+    better: 'Say it better',
     ielts: 'Reading',
     learn: 'Learn what you saved',
     topic: 'A topic',
@@ -290,3 +296,29 @@ export const SAMPLE_PLAN = {
   better: [{ part: 'ex1', text: 'In my city, the library lends 3D printers, and small shops use them.' }],
   next: 'Choose examples that you have seen yourself.',
 };
+
+/** The report of the demo: the numbers are the real ones of this practice, and the words are only an example. */
+export const SAMPLE_DEBRIEF = ({ mistakes, texts, criteria }) => ({
+  opening:
+    'This is only the demo, so nobody has read you. With your own key, your coach writes here about what you really said.',
+  costly: mistakes.slice(0, 2).map(({ name, kind, examples: [{ said, better, why }], before }) => ({
+    ...{ name, kind, said, better, why },
+    ...(before && { again: before.last }),
+  })),
+  valuable: texts.length
+    ? [
+        {
+          quote: texts[0].said.split(' ').slice(0, 4).join(' '),
+          why: 'Here you read which of your words are worth points.',
+        },
+      ]
+    : [],
+  aspects: criteria.slice(0, 1).map(({ skill, name }) => ({
+    name: `${skill}: ${name}`,
+    text: 'Here you read what happened with each part of your mark.',
+  })),
+  compared: 'Here your coach compares this practice with yesterday and with the days before.',
+  remember: 'One idea to keep, and no more.',
+  plan: [{ activity: 'better', why: 'And what to do now, with a button that takes you there.' }],
+  focus: mistakes[0]?.kind || '',
+});

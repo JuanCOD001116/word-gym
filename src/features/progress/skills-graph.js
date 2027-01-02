@@ -1,75 +1,96 @@
-// The four skills week by week, and the day of the exam.
+// The four skills, day by day, until the day of the exam. Each one opens its own page (skill-page.js).
 import { roundToHalf } from '../../core/ielts-bands.js';
-import { addDays, mondayOf, today } from '../../lib/dates.js';
+import { hasCriteria } from '../../core/skill-level.js';
+import { addDays, today } from '../../lib/dates.js';
 import { html } from '../../lib/html.js';
-import { escapeHtml } from '../../lib/text.js';
-import { daysToExam, weeklyBands } from '../../store/exam-progress.js';
+import { levelNow } from '../../store/exam-progress.js';
 import { state } from '../../store/state.js';
 
-const FOUR_SKILLS = [
-  ['listening', 'Listening'],
-  ['reading', 'Reading'],
-  ['writing', 'Writing'],
-  ['speaking', 'Speaking'],
-];
+export const FOUR_SKILLS = { listening: 'Listening', reading: 'Reading', writing: 'Writing', speaking: 'Speaking' };
 
-const MINUTES_A_DAY = [
-  [15, '15 minutes'],
-  [60, '1 hour'],
-  [120, '2 hours'],
-];
+const DAYS_BACK = 28; // the graph starts four weeks ago, so an old test does not squeeze it
+const DAYS_AHEAD = 21;
+const [LEFT, RIGHT, FLOOR] = [8, 142, 80];
+const LOWEST = 3;
 
-export function skillsView() {
-  const all = FOUR_SKILLS.map(([skill]) => weeklyBands(skill));
-  const first = [...all.flat().map((point) => point.w), mondayOf(today())].sort()[0];
-  const end = mondayOf(state.goal?.exam > today() ? state.goal.exam : addDays(today(), 21));
-  const weeks = Math.max(4, Math.round((new Date(end) - new Date(first)) / 6048e5));
-  const want = state.goal?.band || 7;
-  const placeOf = (week) => 8 + Math.round((new Date(week) - new Date(first)) / 6048e5) * (134 / weeks);
-  const heightOf = (band) => 8 + (9 - Math.max(3, band)) * (72 / 6);
-  const day = (week) => new Date(`${week}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
-  return html`<div class="four">
-      ${FOUR_SKILLS.map(([skill, label], i) => {
-        const points = all[i];
-        const last = points.at(-1);
-        return html`<button data-go="${skill === 'reading' ? 'ielts' : skill}">
-          <span>${label}</span><b>${last ? roundToHalf(last.v) : '–'}</b
-          ><svg
-            viewBox="0 0 150 92"
-            role="img"
-            aria-label="${label}: ${points.length ? points.map((point) => `${day(point.w)}, band ${roundToHalf(point.v)}`).join('; ') : 'no marks yet'}. Goal: ${want}"
-          >
-            <path d="M8 ${heightOf(want)}H142" stroke="var(--gold)" stroke-width="1.500" stroke-dasharray="4 4" />
-            <path d="M8 80H142" stroke="var(--line)" stroke-width="1" />
-            ${points.length > 1 ? html`<path d="${points.map((point, j) => `${j ? 'L' : 'M'}${placeOf(point.w)} ${heightOf(point.v)}`).join('')}" stroke="var(--go)" stroke-width="2.500" />` : ''}${points.map((point) => html`<circle cx="${placeOf(point.w)}" cy="${heightOf(point.v)}" r="4.500" fill="var(--go)" stroke="var(--card)" stroke-width="2"><title>Week of ${day(point.w)}: around band ${roundToHalf(point.v)}. ${point.n}</title></circle>`).join('')}</svg
-          ><small>${last ? last.n : 'Do the first one'}</small>
-        </button>`;
-      }).join('')}
-    </div>
+export const shortDay = (date) =>
+  new Date(`${date}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+
+const daysBetween = (from, to) => (new Date(to) - new Date(from)) / 864e5;
+const goalBand = () => state.goal?.band || 7;
+const heightOf = (band) => 8 + (9 - Math.max(LOWEST, band)) * ((FLOOR - 8) / (9 - LOWEST));
+
+/** One point for each day with work, and the dashed line of his goal. */
+export function levelGraph(label, points) {
+  const start = [addDays(today(), -DAYS_BACK), points[0]?.date || today()].sort().at(-1);
+  const end = state.goal?.exam > today() ? state.goal.exam : addDays(today(), DAYS_AHEAD);
+  const placeOf = (date) => LEFT + (Math.max(0, daysBetween(start, date)) / daysBetween(start, end)) * (RIGHT - LEFT);
+  const path = points.map(({ date, level }) => `${placeOf(date).toFixed(1)} ${heightOf(level).toFixed(1)}`);
+  const spoken = points.map(({ date, level }) => `${shortDay(date)}, band ${roundToHalf(level)}`).join('; ');
+  const dots = points.map(({ date, level }, i) => {
+    const isLast = i === points.length - 1;
+    return html`<circle
+      cx="${placeOf(date).toFixed(1)}"
+      cy="${heightOf(level).toFixed(1)}"
+      r="${isLast ? 4.5 : 2.5}"
+      fill="var(--go)"
+      stroke="var(--card)"
+      stroke-width="${isLast ? 2 : 1}"
+    >
+      <title>${shortDay(date)}: around band ${roundToHalf(level)}</title>
+    </circle>`;
+  });
+  return html`<svg
+    viewBox="0 0 150 92"
+    role="img"
+    aria-label="${label}: ${points.length ? spoken : 'no marks yet'}. Goal: ${goalBand()}"
+  >
+    <path
+      d="M${LEFT} ${heightOf(goalBand())}H${RIGHT}"
+      stroke="var(--gold)"
+      stroke-width="1.5"
+      stroke-dasharray="4 4"
+    />
+    <path d="M${LEFT} ${FLOOR}H${RIGHT}" stroke="var(--line)" stroke-width="1" />
+    ${path.length > 1 ? html`<path d="M${path.join('L')}" stroke="var(--go)" stroke-width="2.5" />` : ''}${dots.join('')}
+  </svg>`;
+}
+
+/** "up" or "down" since the day before, when the difference is at least half a band. */
+export function moveOf({ level, before }) {
+  const change = before === null ? 0 : roundToHalf(level) - roundToHalf(before);
+  return change
+    ? html`<i class="${change > 0 ? 'up' : 'down'}"
+        ><span class="sr">${change > 0 ? 'up' : 'down'}</span>${change > 0 ? '▲' : '▼'} ${Math.abs(change)}</i
+      >`
+    : '';
+}
+
+export const resultText = ({ band, right, total }) => (band ? `${band}` : `${right} of ${total}`);
+
+const count = (number, one) => `${number} ${one}${number === 1 ? '' : 's'}`;
+
+export function amountText(skill, { pieces, questions, missing, level }) {
+  if (!pieces.length) return 'Do the first one';
+  if (!level && !hasCriteria(skill)) return `${count(questions, 'question')}. ${missing} more for your first band`;
+  return questions ? count(questions, 'question') : count(pieces.length, hasCriteria(skill) ? 'answer' : 'exam');
+}
+
+function skillCard([skill, label]) {
+  const now = levelNow(skill);
+  return html`<button data-skill="${skill}">
+    <span>${label}</span
+    ><b>${now.level ? roundToHalf(now.level) : '–'}${now.level ? moveOf(now) : ''}</b
+    >${levelGraph(label, now.points)}<small
+      >${amountText(skill, now)}${now.level && now.last ? html`<br />Last: <em>${resultText(now.last)}</em>` : ''}</small
+    >
+  </button>`;
+}
+
+export const skillsView = () =>
+  html`<div class="four">${Object.entries(FOUR_SKILLS).map(skillCard).join('')}</div>
     <p class="soft small">
-      One point for each week. The dashed line is your goal, band ${want}, and the right side is
-      ${state.goal?.exam > today() ? 'the day of the exam' : 'three weeks from now'}. They are estimates with few
-      questions: look at the direction, not at one point.
+      It moves each day that you practise, also with your ten questions. What is newer and longer weighs more. The
+      dashed line is your goal, band ${goalBand()}, and the right side is
+      ${state.goal?.exam > today() ? 'the day of the exam' : 'three weeks from now'}. Press one to see what is inside.
     </p>`;
-}
-
-export function goalView() {
-  const daysLeft = daysToExam();
-  return html`<section class="goal1">
-    ${daysLeft === null ? '<b>When is your exam?</b><span>With a day, the app can plan the weeks.</span>' : daysLeft < 0 ? '<b>The day of the exam has passed</b><span>How did it go? Write a new day if you repeat it.</span>' : daysLeft === 0 ? '<b>Today is the day</b><span>Breathe, read each question twice, and never leave an empty answer.</span>' : html`<b>${daysLeft} ${daysLeft === 1 ? 'day' : 'days'} to your IELTS</b><span>${state.goal.sure ? '' : 'Around '}${new Date(`${state.goal.exam}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}${state.goal.sure ? '' : ', not booked yet'}. Goal: band ${state.goal.band}.</span>`}
-    ${daysLeft === null || daysLeft < 0 ? '' : '<button class="go" data-go="plan" style="margin-top:12px">See my plan by weeks</button>'}
-    <details>
-      <summary>Change it</summary>
-      <form id="gf">
-        <label for="gd">Day of the exam</label
-        ><input id="gd" type="date" value="${escapeHtml(state.goal?.exam || '')}" min="${today()}" required /><label
-          class="keep1"
-          ><input type="checkbox" id="gs" ${state.goal?.sure ? 'checked' : ''} /> I have booked it</label
-        ><label for="gm">Time that you can study each day</label
-        ><select id="gm">
-          ${MINUTES_A_DAY.map(([minutes, label]) => html`<option value="${minutes}" ${minutes === (state.goal?.minutes || 60) ? 'selected' : ''}>${label}</option>`).join('')}</select
-        ><button class="go">Save the day</button>
-      </form>
-    </details>
-  </section>`;
-}

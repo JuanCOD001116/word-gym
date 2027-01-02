@@ -1,4 +1,5 @@
 import { defineConfig } from '@playwright/test';
+import { fakeVoice } from './tests/support/voice.mjs';
 
 export default defineConfig({
   testDir: 'tests/e2e',
@@ -14,6 +15,7 @@ export default defineConfig({
       ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}),
       args: [
         '--use-fake-device-for-media-stream',
+        `--use-file-for-fake-audio-capture=${fakeVoice()}`,
         '--use-fake-ui-for-media-stream',
         '--autoplay-policy=no-user-gesture-required',
       ],

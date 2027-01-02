@@ -1,5 +1,6 @@
 // The team that the screens use. Each agent has one job, its own instructions and its own limit of questions.
 // The rule of the house: first the code, then a memory of what is already known, and only then a question to Gemini.
+import { debriefRequest, readDebrief } from './debrief.js';
 import { diagnosisRequest, readDiagnosis, MAX_ATTEMPTS } from './diagnosis.js';
 import { finderRequest, readFound } from './finder.js';
 import { GeminiError } from './gemini.js';
@@ -101,6 +102,25 @@ export class Team {
     }
   }
 
+  // ---------- the one who writes the report ----------
+  /** facts: what the code has already counted (core/debrief-facts.js). */
+  async debrief(facts) {
+    const book = this.#needBook();
+    const portrait = this.memory.portrait();
+    const data = await this.ask('debriefer', {
+      ...debriefRequest({ coachText: book.text, contract: book.contract, facts, portrait }),
+      ms: 45_000,
+    });
+    try {
+      return readDebrief(data, facts, book.contract);
+    } catch (error) {
+      throw new GeminiError('bad', error.message);
+    }
+  }
+  canDebrief() {
+    return this.ready() && !!this.book().contract.debrief;
+  }
+
   // ---------- the corrector of the chat ----------
   /** Every message in English is read by somebody who does nothing else, so no mistake is lost in the conversation. */
   async correct(text) {
@@ -136,10 +156,12 @@ export class Team {
   /** How he sounds: what the coach concluded in the morning, and his habits as they are now. */
   #now() {
     const portrait = this.memory.portrait();
+    const report = this.memory.lastReport();
     return {
       habits: this.memory.habits().slice(0, 5),
       his_favourites: this.memory.favourites(),
       ...(portrait && { how_he_sounds: portrait }),
+      ...(report && { last_report: report }),
     };
   }
 

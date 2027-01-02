@@ -260,5 +260,155 @@
     "plain": 0.55,
     "live": false,
     "weights": null
-  }
+  },
+  "reports": [
+    {
+      "ago": 9,
+      "id": "demo-r1",
+      "activity": "Ten questions",
+      "results": [
+        {
+          "skill": "writing",
+          "result": "band 6"
+        }
+      ],
+      "criteria": [],
+      "mistakes": [
+        {
+          "kind": "article",
+          "name": "A, an, the",
+          "times": 2,
+          "cost": 2
+        },
+        {
+          "kind": "preposition",
+          "name": "Prepositions",
+          "times": 1,
+          "cost": 1
+        }
+      ],
+      "opening": "A calm start: your ideas are clear, and the small words let you down.",
+      "costly": [
+        {
+          "said": "the museums",
+          "better": "museums",
+          "name": "A, an, the",
+          "kind": "article",
+          "why": "When you speak about museums in general, English uses no article. Ask yourself: all of them, or these ones?"
+        }
+      ],
+      "valuable": [],
+      "aspects": [],
+      "plan": [],
+      "compared": "",
+      "remember": "General idea, no \"the\": museums, people, life.",
+      "focus": "article"
+    },
+    {
+      "ago": 1,
+      "id": "demo-r2",
+      "activity": "Speaking part 2",
+      "results": [
+        {
+          "skill": "speaking",
+          "result": "band 6",
+          "last_time": "band 6.5",
+          "when": "10 days before",
+          "change": -0.5
+        }
+      ],
+      "criteria": [
+        {
+          "skill": "speaking",
+          "name": "fluency",
+          "band": 6.5,
+          "last": 6.5,
+          "change": 0
+        },
+        {
+          "skill": "speaking",
+          "name": "vocabulary",
+          "band": 6,
+          "last": 6,
+          "change": 0
+        },
+        {
+          "skill": "speaking",
+          "name": "grammar",
+          "band": 5.5,
+          "last": 6,
+          "change": -0.5
+        },
+        {
+          "skill": "speaking",
+          "name": "pronunciation",
+          "band": 6.5,
+          "last": 6,
+          "change": 0.5
+        }
+      ],
+      "mistakes": [
+        {
+          "kind": "verb tense",
+          "name": "Verb tenses",
+          "times": 3,
+          "cost": 13.5
+        },
+        {
+          "kind": "preposition",
+          "name": "Prepositions",
+          "times": 2,
+          "cost": 3
+        }
+      ],
+      "opening": "Honestly, a rough one: the story was good, but your past tenses fell apart as soon as you went faster.",
+      "costly": [
+        {
+          "said": "last year I have gone",
+          "better": "last year I went",
+          "name": "Verb tenses",
+          "kind": "verb tense",
+          "why": "\"Last year\" is finished, so it can only be the past simple. This is the kind of slip that keeps grammar under band 7.",
+          "again": "3 days before"
+        },
+        {
+          "said": "it depends of",
+          "better": "it depends on",
+          "name": "Prepositions",
+          "kind": "preposition",
+          "why": "Small, but an examiner hears it every time. Learn \"depend on\" as one word.",
+          "again": "12 days before"
+        }
+      ],
+      "valuable": [
+        {
+          "quote": "if you ask me",
+          "why": "A natural way to open an opinion. That is how a band 7 speaker buys time."
+        }
+      ],
+      "aspects": [
+        {
+          "name": "speaking: grammar",
+          "text": "It went down, and only because of the past. One tense for the whole story, and it goes back up."
+        },
+        {
+          "name": "speaking: pronunciation",
+          "text": "Better than the last time: your final sounds were there."
+        }
+      ],
+      "compared": "Your pronunciation is better than the last time, but the preposition after \"depend\" came back, as in your first practice.",
+      "remember": "Before a story, choose its tense. Yesterday, last year, in 2020: went, saw, did.",
+      "plan": [
+        {
+          "activity": "better",
+          "why": "Your own sentences come back until you say them well."
+        },
+        {
+          "activity": "talk-p2",
+          "why": "Tell the same story again, only in the past."
+        }
+      ],
+      "focus": "verb tense"
+    }
+  ]
 }

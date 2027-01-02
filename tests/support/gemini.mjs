@@ -162,6 +162,7 @@ function speaking(text, parts) {
         transcript: 'Yesterday I go there and water was scarce.',
         errors: [
           { wrong: 'I go', right: 'I went', rule: 'past simple', kind: 'verb tense', why: 'It is finished.' },
+          { wrong: 'go there', right: 'went away', rule: 'doubtful', kind: 'word choice', why: 'Not clear.' },
           { wrong: 'he never said this', right: 'x', rule: 'r', kind: 'article', why: 'y' },
         ],
         natural: [
@@ -224,6 +225,35 @@ const talk = () => ({ heard: 'I live here.', question: 'You live here! Why do yo
 const check = (text) => text.split('\n').map((line) => ({ n: parseInt(line), ok: !line.includes('INVENTED') }));
 const judge = () => ({ valid: false, fits: false, form: '', base: 'x', cefr: 'A1', note: 'No.' });
 
+const listen = () => ({ transcript: 'Yesterday I go there and water was scarce.', unclear: ['there', 'never said'] });
+
+/** A report with things that cannot be proved, to see that the app does not show them. */
+const debrief = (text) => ({
+  opening: 'A rough one today. You made 999 mistakes.',
+  costly: [
+    { n: 1, why: 'The past is finished.' },
+    { n: 50, why: 'This mistake does not exist.' },
+  ],
+  valuable: [
+    { quote: 'there and water', why: 'A good link.' },
+    { quote: 'words that he never said', why: 'Invented.' },
+  ],
+  aspects: [
+    {
+      name: /speaking: grammar/.test(text) || !/writing/.test(text) ? 'speaking: grammar' : 'writing: grammar',
+      text: 'It needs the past.',
+    },
+    { name: 'speaking: dancing', text: 'Invented.' },
+  ],
+  compared: 'The same as before.',
+  remember: 'Yesterday, went.',
+  plan: [
+    { activity: 'weak', why: 'Five minutes.' },
+    { activity: 'fly', why: 'Invented.' },
+  ],
+  focus: 'verb tense',
+});
+
 /** Which answer goes with which instructions. The first one that fits. */
 const AGENTS = [
   [/^EXPLAIN$/, explain],
@@ -235,6 +265,8 @@ const AGENTS = [
   [/^FINDER$/, find],
   [/IELTS examiner\. Read the text/, solve],
   [/^CHECK$/, check],
+  [/^LISTEN$/, listen],
+  [/DEBRIEFER/, debrief],
   [/^SPEAKING$/, speaking],
   [/^WRITING$/, writing],
   [/(?:)/, judge],

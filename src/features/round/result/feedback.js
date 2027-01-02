@@ -8,6 +8,7 @@ import { escapeHtml, normalize, tidy } from '../../../lib/text.js';
 import { team } from '../../../services/coach-team.js';
 import { isGeminiResting } from '../../../services/gemini.js';
 import { findWord } from '../../../store/answers.js';
+import { dictationView } from '../../../ui/dictation-view.js';
 import { hearSentence, ipaGuide, sentenceWithIpa, soundLine } from '../../../ui/pronunciation.js';
 import {
   cefrBadge,
@@ -155,7 +156,7 @@ function situationView(outcome) {
 function wholeSentenceView({ step, word, result, details, given, want, errors, isSentence, sentence }) {
   const hidesHis = result === 'right' || !given || isSentence || step.kind === 'verbs';
   return html`${hidesHis ? '' : html`<p>You wrote: ${escapeHtml(given)}</p>`}
-  ${details.silent ? html`<p>You wrote: ${escapeHtml(given || 'nothing')}</p>` : mistakeList(errors)}
+  ${details.silent ? dictationView(given, want, errors) : mistakeList(errors)}
   ${paragraph(details.also1)}${labelled('Why not:', details.no)}
   ${sentenceBox(sentence) || sentenceWithIpa(want)}${labelled('The verbs:', details.why)}
   ${step.kind === 'order' || step.kind === 'verbs' ? wordSummary(word) : ''}`;

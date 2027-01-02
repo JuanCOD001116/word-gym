@@ -1,5 +1,6 @@
 // The writing desk: he writes a text as in the exam, and Gemini corrects it like a strict examiner.
 import { savePart } from '../exam/full-exam.js';
+import { debriefBox } from '../debrief/debrief-box.js';
 import { reportView, textToSave, wordsUsedWell } from './report.js';
 import { chooseTask, drafts, drawingData } from './tasks.js';
 import { $, app } from '../../lib/dom.js';
@@ -193,7 +194,7 @@ class Desk {
     const levelBefore = currentLevel();
     const usedWords = wordsUsedWell(this.wantedWords, text, correction.errors);
     const round = this.isFullTest ? fullName('') : this.task.round;
-    recordActivity(textToSave({ task: this.task, round, minutes, text, correction, usedWords }));
+    const facts = recordActivity(textToSave({ task: this.task, round, minutes, text, correction, usedWords }));
     finishFlowStep(`Around band ${correction.band}`);
     app.innerHTML = reportView({
       correction,
@@ -217,6 +218,7 @@ class Desk {
     $('#hm').onclick = () => this.goBack();
     if ($('#ag')) $('#ag').onclick = () => openDesk(this.kind, this.task.prompt);
     await saveAndReport($('#sv'));
+    await debriefBox($('#db'), facts);
   }
 }
 

@@ -14,6 +14,7 @@ import { noteSeen } from '../../store/seen.js';
 import { cardsToWarmUp, dueCards, habitDrills } from '../../store/feedback.js';
 import { state } from '../../store/state.js';
 import { currentLevel } from '../../store/streak.js';
+import { showWhole } from '../../ui/dock-space.js';
 import { setStatus } from '../../ui/header.js';
 import { kilo } from '../../ui/kilo.js';
 import { goHome } from '../../ui/navigation.js';
@@ -154,8 +155,7 @@ class SayItBetter {
     box.insertAdjacentHTML('beforeend', answerView(result, explanation, i + 1 === this.questions.length));
     $('#next').onclick = () => this.show(i + 1);
     $('#next').focus({ preventScroll: true });
-    const { bottom } = $('.fb', box).getBoundingClientRect();
-    if (bottom > innerHeight - 130) scrollBy({ top: Math.min(bottom - innerHeight + 140, innerHeight * 0.6) });
+    showWhole($('.fb', box));
   }
 
   async finish() {

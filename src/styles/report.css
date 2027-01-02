@@ -1,0 +1,160 @@
+/* the report of the coach at the end of a practice */
+.report1 {
+  margin-top: 18px;
+  padding: 18px;
+  border-radius: 20px;
+  background: var(--card);
+  border: 1px solid var(--line);
+}
+.report1 header {
+  display: grid;
+  grid-template-columns: 62px 1fr;
+  gap: 12px;
+  align-items: start;
+}
+.report1 header .kilo {
+  width: 62px;
+}
+.report1 header h2 {
+  margin: 0;
+}
+.report1 header p {
+  margin: 4px 0 0;
+}
+.report1 h3 {
+  margin: 22px 0 6px;
+}
+.report1 ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.today1 {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px !important;
+}
+.today1 li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0 12px;
+  align-items: baseline;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--raise);
+}
+.today1 b {
+  font-size: 18px;
+}
+.today1 small {
+  grid-column: 1/-1;
+  color: var(--soft);
+}
+.report1 i {
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 600;
+}
+.report1 i.up,
+.chips1 .up b {
+  color: var(--green);
+}
+.report1 i.down,
+.chips1 .down b {
+  color: var(--bad);
+}
+.report1 i.same {
+  color: var(--soft);
+}
+.chips1 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px !important;
+}
+.chips1 li {
+  padding: 4px 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 14px;
+}
+.chips1 .of1 {
+  width: 100%;
+  padding: 4px 0 0;
+  border: 0;
+  color: var(--soft);
+}
+.costly1 li,
+.worth1 li,
+.aspects1 li,
+.facts1 li {
+  padding: 11px 0;
+  border-top: 1px solid var(--line);
+}
+.report1 ul:not(.today1, .chips1) li:first-child {
+  border-top: 0;
+}
+.costly1 p {
+  margin: 4px 0 0;
+}
+.tag1 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  justify-content: space-between;
+}
+.tag1 em {
+  color: var(--gold);
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 600;
+}
+.worth1 q {
+  display: block;
+  color: var(--green);
+  font-weight: 600;
+}
+.facts1 .good b {
+  color: var(--green);
+}
+.facts1 .bad b {
+  color: var(--bad);
+}
+.remember1 {
+  margin: 20px 0 0;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--mid-bg);
+  font-size: 17px;
+}
+.remember1 b {
+  display: block;
+  color: var(--blue);
+  font-size: 14px;
+}
+.report1 .tutor1 {
+  margin-top: 8px;
+}
+.again1 {
+  margin-top: 16px;
+}
+.again1 ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.again1 li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+}
+.again1 span,
+.older1 summary small {
+  color: var(--soft);
+}
+.older1 summary small {
+  display: block;
+  font-weight: 400;
+}

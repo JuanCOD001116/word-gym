@@ -95,9 +95,10 @@ const sampleDayPlan = () => ({
 
 /** Two weeks of corrections, with what comes out of them. "ago" is the number of days. */
 function sampleFeedback() {
-  const { cards, portrait, drills, model } = structuredClone(feedback);
+  const { cards, reports, portrait, drills, model } = structuredClone(feedback);
   return {
     feedback: cards.map(({ ago, ...card }, i) => ({ ...card, id: `demo-${i}`, date: addDays(today(), -ago) })),
+    reports: reports.map(({ ago, ...report }) => ({ ...report, date: addDays(today(), -ago) })),
     portrait,
     habitDrills: drills.map((drill) => ({ ...drill, id: exerciseId(drill) })),
     learnerModel: model,

@@ -11,6 +11,7 @@ import { minutesSpent } from '../../store/activity.js';
 import { markSound, nextSounds } from '../../store/sounds.js';
 import { state } from '../../store/state.js';
 import { currentLevel } from '../../store/streak.js';
+import { showWhole } from '../../ui/dock-space.js';
 import { drawProgressDots, dropPlates, setStatus } from '../../ui/header.js';
 import { lessonsList } from '../../ui/growth.js';
 import { icon } from '../../ui/icons.js';
@@ -189,8 +190,7 @@ export async function openSoundsRound(kind, only) {
       app.insertAdjacentHTML('beforeend', answerView(question, isRight, given, !questions[i + 1]));
       $('#next').onclick = () => next(i + 1);
       $('#next').focus({ preventScroll: true });
-      const { bottom } = $('.fb').getBoundingClientRect();
-      if (bottom > innerHeight - 130) scrollBy({ top: bottom - innerHeight + 140 });
+      showWhole($('.fb'));
     });
   };
   next(0);

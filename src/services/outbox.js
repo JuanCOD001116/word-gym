@@ -12,6 +12,7 @@ import { activityDay, snapshot } from '../store/activity.js';
 import { applyRound } from '../store/apply-round.js';
 import { takeStars } from '../store/favourites.js';
 import { takeAnswers } from '../store/learner.js';
+import { factsBefore } from '../store/reports.js';
 import { state } from '../store/state.js';
 import { dayCounts } from '../store/streak.js';
 
@@ -104,10 +105,11 @@ export function queueRound(data) {
   localStore.set('unsaved', state.outbox);
 }
 
-/** The stars go together when he leaves the app, so each one is not a job for GitHub. */
-export function sendStars() {
-  if (state.isDemo || !state.connection || !Object.keys(state.starsUnsaved).length) return;
-  queueRound({ date: today(), round: 'favourites', answers: [] });
+/** When he leaves the app: his stars, all together, and the last report. So each one is not a job for GitHub. */
+export function sendTheRest() {
+  if (state.isDemo || !state.connection) return;
+  if (Object.keys(state.starsUnsaved).length) queueRound({ date: today(), round: 'favourites', answers: [] });
+  if (!state.outbox.length) return;
   sendOutbox().catch(() => {}); // it stays on this device and goes later
 }
 
@@ -143,6 +145,10 @@ export function recordRound(data) {
   if (!state.isDemo && dayCounts(data.date)) quietReminders(data.date);
 }
 
-/** An activity that he has done until the end. It is of the day when he started it, and it is enough for that day. */
-export const recordActivity = (data, startedAt) =>
+/** Returns what it means next to everything before it, for his report (or null).
+ * An activity that he has done until the end. It is of the day when he started it, and it is enough for that day. */
+export function recordActivity(data, startedAt) {
+  const facts = factsBefore(data);
   recordRound({ ...data, date: activityDay(startedAt), finished: true });
+  return facts;
+}

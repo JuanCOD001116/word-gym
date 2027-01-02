@@ -18,7 +18,7 @@ import { sentenceTasks } from '../../../store/selection.js';
 import { state } from '../../../store/state.js';
 import { areaOf, needOf } from '../../../store/weak-points.js';
 import { sentenceWithIpa } from '../../../ui/pronunciation.js';
-import { mistakeList } from '../../../ui/word-parts.js';
+import { dictationView } from '../../../ui/dictation-view.js';
 
 const NO_AUDIO = 'no audio'; // in "used": the audios do not load, so no more questions need them
 const MAX_DICTATION = 12;
@@ -74,7 +74,7 @@ function dictationQuestion() {
   const voice = randomVoice(sentence);
   const check = (text) => {
     const errors = closestVersion(text, [sentence], '', true).er.filter((error) => error.wrong !== error.right);
-    return [errors.length < 2, mistakeList(errors) + sentenceWithIpa(sentence)];
+    return [errors.length < 2, dictationView(text, sentence, errors) + sentenceWithIpa(sentence)];
   };
   return {
     sub: ['dictation'],

@@ -25,10 +25,12 @@ import { openSpeaking } from './features/speaking/speaking.js';
 import { openBox } from './features/story/box.js';
 import { openChapter } from './features/story/chapter.js';
 import { openTenQuestions } from './features/ten-questions/ten-questions.js';
+import { connectPickBar } from './features/touch/pick-bar.js';
 import { openWordCard } from './features/words/word-card.js';
 import { openEssayPlan } from './features/writing/essay-plan.js';
 import { openDesk } from './features/writing/writing.js';
 import { drawBar, setStatus } from './ui/header.js';
+import { watchDock } from './ui/dock-space.js';
 import { openHelp } from './ui/help.js';
 import { registerScreens } from './ui/navigation.js';
 import { playOnClick } from './ui/pronunciation.js';
@@ -38,7 +40,7 @@ import { isGeminiResting } from './services/gemini.js';
 import { explainGithubError } from './services/github.js';
 import { loadMemory, onBankLoaded, openCopy, refreshMemory } from './services/memory.js';
 import { takeMessageAnswers } from './services/message-answers.js';
-import { queueRound, savePausedRounds, sendOutbox, sendStars, syncPausedRounds } from './services/outbox.js';
+import { queueRound, savePausedRounds, sendOutbox, sendTheRest, syncPausedRounds } from './services/outbox.js';
 import { checkReminders } from './services/push.js';
 import { canWorkOffline, serviceWorkerReady } from './services/service-worker.js';
 import { canSpeak, startVoices } from './services/speech.js';
@@ -49,6 +51,8 @@ import { localStore } from './lib/local-store.js';
 
 // Everything the page listens to, whatever screen is open.
 function connectPage() {
+  watchDock();
+  connectPickBar();
   app.addEventListener('click', playOnClick);
   app.addEventListener('click', (event) => {
     if (event.target.closest('#how') && state.activity) openHelp(state.activity.steps[state.activity.i]);
@@ -67,7 +71,7 @@ function connectPage() {
   addEventListener('visibilitychange', () => {
     if (!document.hidden || !state.connection) return;
     flushChat();
-    sendStars();
+    sendTheRest();
   });
   // he pressed a reminder and the app was already open
   navigator.serviceWorker?.addEventListener('message', ({ data }) => {
@@ -108,7 +112,7 @@ function afterLoading() {
   state.isUpToDate = true;
   if (document.body.classList.contains('home')) showStreakNews();
   flushChat();
-  sendStars();
+  sendTheRest();
   state.bankReady.then(checkReminders).catch(noteError);
   sendAll();
   syncPausedRounds();

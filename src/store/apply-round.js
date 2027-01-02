@@ -6,6 +6,7 @@ import { findWord } from './answers.js';
 import { addToBank } from './bank.js';
 import { addStars } from './favourites.js';
 import { addFeedback } from './feedback.js';
+import { addReport } from './reports.js';
 import { state } from './state.js';
 
 export const addWritings = (round) => {
@@ -34,7 +35,7 @@ export function addRoundToBank(round) {
 }
 
 /** The pieces of a round that change the material, and not only the numbers. */
-const MATERIAL = ['bank', 'explain', 'attempts', 'diagnoses', 'written', 'feedback', 'trained'];
+const MATERIAL = ['bank', 'explain', 'attempts', 'diagnoses', 'written', 'feedback', 'trained', 'report'];
 
 /** What he has just seen or got, for the bank, the coach and the list of mistakes. */
 function applyMaterial(round) {
@@ -47,6 +48,7 @@ function applyMaterial(round) {
   addAttempts(round);
   addWritings(round);
   addFeedback(round);
+  addReport(round);
 }
 
 const isSameItem = (one, other) => normalize(one) === normalize(other);

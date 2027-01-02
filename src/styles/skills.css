@@ -157,6 +157,33 @@ h4 {
     box-shadow: 0 0 0 16px color-mix(in srgb, var(--bad) 25%, transparent);
   }
 }
+.wave1 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 44px;
+  margin-top: 12px;
+}
+.wave1 i {
+  width: 5px;
+  height: 40px;
+  border-radius: 3px;
+  background: var(--go);
+  transform: scaleY(0.12);
+  transition: transform 0.1s linear;
+}
+.heard1 {
+  margin-top: 18px;
+}
+.heard1 h3 {
+  margin: 0 0 6px;
+}
+.heardtip {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--mid-bg);
+}
 .mine1 {
   font-size: 17px;
   line-height: 1.7;
@@ -287,6 +314,57 @@ h4 {
 .four small {
   color: var(--soft);
   font-size: 13px;
+}
+.four b i,
+.skill1 > b i {
+  margin-left: 8px;
+  font-size: 15px;
+  font-style: normal;
+  font-weight: 600;
+  vertical-align: middle;
+}
+b i.up {
+  color: var(--green);
+}
+b i.down {
+  color: var(--bad);
+}
+.four small em {
+  color: var(--ink);
+  font-style: normal;
+  font-weight: 600;
+}
+.skill1 h2 {
+  margin: 10px 0 0;
+}
+.skill1 > b {
+  display: block;
+  font-size: 56px;
+  line-height: 1.1;
+}
+.skill1 svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 6px 0 14px;
+  fill: none;
+}
+.results1 {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.results1 li {
+  display: grid;
+  grid-template-columns: 64px 72px 1fr;
+  gap: 10px;
+  align-items: baseline;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line);
+}
+.results1 span,
+.results1 small {
+  color: var(--soft);
 }
 .goal1 {
   border-radius: 18px;

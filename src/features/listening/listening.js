@@ -1,4 +1,5 @@
 // A listening as in the exam: the audio plays once, and the corrections come at the end.
+import { debriefBox } from '../debrief/debrief-box.js';
 import { LISTENING_PARTS } from '../../core/areas.js';
 import { marksByPart } from '../../core/ielts-questions.js';
 import { normalizeHeard } from '../../core/listening-answers.js';
@@ -99,6 +100,7 @@ const resultView = ({ right, total, isRepeated, levelBefore }) =>
       </p>
       ${isRepeated ? '' : celebration(levelBefore)}
     </div>
+    <div id="db"></div>
     <div id="cb"></div>`;
 
 const scriptView = (listening, how) =>
@@ -281,7 +283,7 @@ class ListeningTest {
   save(marks, attempts) {
     const right = marks.filter(Boolean).length;
     const note = this.isTraining ? 'with pauses' : '';
-    recordActivity({
+    return recordActivity({
       round: this.roundName,
       minutes: minutesSpent(),
       answers: [],
@@ -302,7 +304,7 @@ class ListeningTest {
     const total = marks.length;
     const attempts = examAttempts(this.listening, given, marks, 'listening');
     const levelBefore = currentLevel();
-    if (!this.isRepeated) this.save(marks, attempts);
+    const facts = this.isRepeated ? null : this.save(marks, attempts);
     finishFlowStep(`${right} of ${total} right`);
     if (this.isFullTest) return savePart();
     setStatus(`${right} of ${total} right`);
@@ -318,6 +320,7 @@ class ListeningTest {
     playEffect('end');
     if (right === total) dropPlates();
     coachBox($('#cb'), attempts);
+    debriefBox($('#db'), facts);
     if (!this.isRepeated) await saveAndReport($('#sv'));
   }
 }

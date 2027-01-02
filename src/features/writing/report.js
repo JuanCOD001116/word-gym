@@ -76,6 +76,7 @@ export function reportView({ correction, text, words, minutes, usedWords, levelB
       <p id="sv" role="status">Saving to your progress…</p>
       ${celebration(levelBefore)}
     </div>
+    <div id="db"></div>
     ${bandsView(bands, reasons)}${adviceView(correction)}${usedWordsLine(usedWords)}
     <h2>Your text (${errors.length} ${errors.length === 1 ? 'mistake' : 'mistakes'})</h2>
     <p class="mine1">${markedText(text, errors)}</p>

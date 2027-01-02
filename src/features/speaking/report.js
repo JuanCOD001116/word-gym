@@ -115,6 +115,7 @@ export function reportView({ correction, usedWords, levelBefore, how }) {
       <p id="sv" role="status">Saving to your progress…</p>
       ${celebration(levelBefore)}
     </div>
+    <div id="db"></div>
     ${bandsView(bands)}
     ${speed ? html`<p class="soft small">${speed} words per minute. Natural speech is between 110 and 160.</p>` : ''}
     ${adviceView(correction)}${usedWordsLine(usedWords)}

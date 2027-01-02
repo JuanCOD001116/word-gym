@@ -12,6 +12,7 @@ import { INBOX, PAUSED_FILE } from './outbox.js';
 import { keepNextPart } from './story.js';
 import { addStars } from '../store/favourites.js';
 import { addFeedback } from '../store/feedback.js';
+import { addReport } from '../store/reports.js';
 import { addAttempts, addRoundToBank, addSavedSession, addWritings, applyRound } from '../store/apply-round.js';
 import { addToBank } from '../store/bank.js';
 import { newRounds } from '../store/new-rounds.js';
@@ -182,6 +183,7 @@ async function readMaterial(read) {
     storyIndex: json('story/index.json'),
     finds: json('story/finds.json'),
     feedback: readMonths('feedback', { json, lines }),
+    reports: readMonths('reports', { json, lines }),
     portrait: json('agent/portrait.json'),
     habitDrills: lines('habit-drills.jsonl'),
     learnerModel: json('learner-model.json'),
@@ -226,11 +228,11 @@ function useCoach({ coachText, contract, config, backup, profile, dayPlan, shelv
 }
 
 /** What the agents have told him, and what comes out of it. */
-function useFeedback({ feedback, portrait, habitDrills, learnerModel }) {
+function useFeedback({ feedback, reports, portrait, habitDrills, learnerModel }) {
   const drills = habitDrills.flatMap(({ habit, ex }) =>
     ex.map((exercise) => ({ ...exercise, habit, id: exerciseId(exercise) })),
   );
-  Object.assign(state, { feedback, portrait, habitDrills: drills, learnerModel });
+  Object.assign(state, { feedback, reports, portrait, habitDrills: drills, learnerModel });
 }
 
 function useMaterial(files) {
@@ -245,6 +247,7 @@ function useMaterial(files) {
     addWritings(round);
     addAttempts(round);
     addFeedback(round);
+    addReport(round);
   }
   state.isMaterialHere = true;
 }

@@ -19,12 +19,13 @@ import { openLesson } from '../practise/lesson.js';
 import { topicSheet } from '../practise/topic-sheet.js';
 import { weakestEvents } from '../practise/weakest.js';
 import { mistakesEvents, mistakesTab } from '../progress/mistakes.js';
+import { skillEvents, skillTab } from '../progress/skill-page.js';
 import { progressTab } from '../progress/progress.js';
 import { readingTab } from '../reading/reading.js';
 import { reminderCardEvents } from '../reminders/reminders.js';
 import { resumeRound } from '../round/lifecycle.js';
 import { soundsTab } from '../sounds/sounds.js';
-import { speakingTab } from '../speaking/speaking.js';
+import { speakingEvents, speakingTab } from '../speaking/speaking.js';
 import { storyEvents, storyTab } from '../story/archive.js';
 import { wordEvents, wordsTab } from '../words/words.js';
 import { writingTab } from '../writing/writing.js';
@@ -79,6 +80,7 @@ const TABS = {
   words: wordsTab,
   progress: progressTab,
   mistakes: mistakesTab,
+  skill: skillTab,
   feedback: feedbackTab,
   plan: planTab,
   story: storyTab,
@@ -89,6 +91,7 @@ const SECTION_OF = {
   weekly: 'exam',
   full: 'exam',
   mistakes: 'progress',
+  skill: 'progress',
   feedback: 'progress',
   plan: 'progress',
   story: 'today',
@@ -212,6 +215,8 @@ function connectButtons() {
   connectBuilder(startSession);
   examEvents();
   mistakesEvents();
+  speakingEvents();
+  skillEvents();
   feedbackEvents();
   storyEvents();
   weakestEvents();

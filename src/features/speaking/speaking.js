@@ -1,8 +1,11 @@
 // A talk: he answers aloud, Gemini listens, and at the end he reads every correction.
+import { showHeard } from './heard.js';
+import { micTestLink, openMicTest } from './mic-test.js';
+import { debriefBox } from '../debrief/debrief-box.js';
 import { savePart } from '../exam/full-exam.js';
 import { listenToYourselfView, notHeardView, notSentView, reportView, talkToSave, wordsUsedWell } from './report.js';
 import { planTalk } from './talks.js';
-import { $, app } from '../../lib/dom.js';
+import { $, app, onClick } from '../../lib/dom.js';
 import { html } from '../../lib/html.js';
 import { escapeHtml } from '../../lib/text.js';
 import { loadSounds } from '../../services/dictionary.js';
@@ -17,10 +20,10 @@ import { finishFlowStep, fullName } from '../../store/flow.js';
 import { hardWords } from '../../store/selection.js';
 import { state } from '../../store/state.js';
 import { currentLevel } from '../../store/streak.js';
-import { minutesAndSeconds } from '../../ui/clock.js';
 import { drawProgressDots, setStatus } from '../../ui/header.js';
 import { lessonsList } from '../../ui/growth.js';
 import { icon } from '../../ui/icons.js';
+import { micView, recordInto } from '../../ui/mic-box.js';
 import { goHome } from '../../ui/navigation.js';
 import { BACK_TO_PRACTISE, confirmLeaving, openPage, RETURN_TABS, thinkingScreen } from '../../ui/page.js';
 import { hearSentence, sentenceWithIpa } from '../../ui/pronunciation.js';
@@ -96,16 +99,7 @@ function timeLimit(seconds) {
 
 const recordView = (question) =>
   html`${questionView(question)}${question.notes ? html`<p class="notes">${escapeHtml(question.notes)}</p>` : ''}
-    <div class="micbox">
-      <button id="mic" aria-label="Record">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <rect x="9" y="3" width="6" height="11" rx="3" />
-          <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
-        </svg>
-      </button>
-      <p id="mt" role="status">Press and talk. Up to ${timeLimit(question.secs)}.</p>
-      <div class="meter"><i id="mm" style="width:0"></i></div>
-    </div>
+    ${micView(`Press and talk. Up to ${timeLimit(question.secs)}.`, { hasTime: true })}
     <div id="af1"></div>`;
 
 // ---------- the talk, question by question ----------
@@ -223,28 +217,20 @@ class Talk {
     button.onclick = () => {
       if (this.#recorder.isRecording) return this.#recorder.stop();
       if (canSpeak) speechSynthesis.cancel();
-      button.classList.add('on');
-      button.setAttribute('aria-label', 'Stop');
       $('#af1').innerHTML = '';
       this.hasAnswers = true;
-      this.#recorder.start({
+      recordInto(this.#recorder, {
         maxSeconds: question.secs,
-        onTick(seconds) {
-          $('#mt').textContent = `${minutesAndSeconds(seconds)}. Press to stop.`;
-          $('#mm').style.width = `${Math.min(100, (seconds / question.secs) * 100)}%`;
-        },
         onDone: (recording) => this.isOpen && this.showRecording(question, i, recording),
       });
     };
   }
 
-  showRecording(question, i, { blob, seconds }) {
+  showRecording(question, i, recording) {
+    const { seconds } = recording;
     if (question.url) URL.revokeObjectURL(question.url);
-    Object.assign(question, { blob, seconds, url: URL.createObjectURL(blob) });
-    const button = $('#mic');
-    button.classList.remove('on');
-    button.setAttribute('aria-label', 'Record again');
-    button.disabled = this.isExam;
+    Object.assign(question, recording, { url: URL.createObjectURL(recording.blob) });
+    $('#mic').disabled = this.isExam;
     const isShort = seconds < question.secs * 0.35;
     $('#mt').textContent =
       `${seconds} seconds. ${isShort ? 'You can say more: add a reason and an example.' : 'Good length.'}`;
@@ -256,10 +242,12 @@ class Talk {
         this.isExam
           ? ''
           : html`<audio controls src="${question.url}" style="width:100%"></audio>
-              <p class="soft small">Press the microphone to record it again.</p>`
+              <p class="soft small">Press the microphone to record it again.</p>
+              <div id="hd"></div>`
       }<button class="go" id="nx">${label}</button
       >${canStop ? '<button id="nf" class="wide1">Finish here and correct me</button>' : ''}`;
     $('#nx').onclick = () => this.ask(i + 1);
+    if (!this.isExam) showHeard($('#hd'), question);
     if (canStop) {
       $('#nf').onclick = () => {
         this.isCutShort = true;
@@ -315,7 +303,7 @@ class Talk {
     const isFullTest = this.how === 'full';
     const usedWords = wordsUsedWell(correction);
     const levelBefore = currentLevel();
-    recordActivity(
+    const facts = recordActivity(
       talkToSave({
         kind: this.kind,
         round: isFullTest ? fullName('') : this.title,
@@ -333,12 +321,13 @@ class Talk {
     $('#hm').onclick = () => this.leave();
     if ($('#ag')) $('#ag').onclick = () => this.repeat();
     await saveAndReport($('#sv'));
+    await debriefBox($('#db'), facts);
   }
 
   /** The same questions again, now that he has read the corrections. */
   async repeat() {
     for (const question of this.questions) {
-      Object.assign(question, { blob: null, url: null, wasSaid: false, isReady: false });
+      Object.assign(question, { blob: null, voice: null, listened: null, url: null, wasSaid: false, isReady: false });
     }
     this.isDone = false;
     this.hasAnswers = false;
@@ -390,5 +379,7 @@ export function speakingTab() {
         )
         .join('')}
     </div>
-    ${lessonsList('talk')}`;
+    ${micTestLink()}${lessonsList('talk')}`;
 }
+
+export const speakingEvents = () => onClick('[data-mictest]', openMicTest);

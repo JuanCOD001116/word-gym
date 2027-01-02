@@ -1,0 +1,126 @@
+[
+  {
+    "name": "a bad day, after better ones",
+    "facts": {
+      "activity": "Ten questions",
+      "goal": 7,
+      "minutes": 19,
+      "results": [
+        { "skill": "writing", "result": "band 4.5", "last_time": "band 5.5", "when": "29 December", "change": -1 },
+        { "skill": "listening", "result": "1 of 2", "last_time": "0 of 1", "when": "29 December" }
+      ],
+      "criteria": [
+        { "skill": "writing", "name": "task", "band": 4.5, "last": 5.5, "change": -1 },
+        { "skill": "writing", "name": "coherence", "band": 4, "last": 6, "change": -2 },
+        { "skill": "writing", "name": "vocabulary", "band": 5, "last": 5.5, "change": -0.5 },
+        { "skill": "writing", "name": "grammar", "band": 4.5, "last": 5, "change": -0.5 }
+      ],
+      "mistakes": [
+        {
+          "kind": "word choice",
+          "name": "The right word",
+          "times": 2,
+          "lowers": "vocabulary",
+          "cost": 9,
+          "examples": [
+            { "said": "on the first hand", "better": "on the one hand", "why": "It is a fixed phrase." },
+            { "said": "renting increased", "better": "rising rents", "why": "A noun phrase is needed." }
+          ],
+          "before": { "days": 2, "last": "29 December", "said": "do an effort" }
+        },
+        {
+          "kind": "spelling",
+          "name": "Spelling",
+          "times": 1,
+          "lowers": "vocabulary",
+          "cost": 2,
+          "examples": [{ "said": "peolple", "better": "people", "why": "The letters are in the wrong order." }]
+        }
+      ],
+      "clean": [{ "name": "Verb tenses", "last": "29 December", "he_said": "I have went" }],
+      "misses": [],
+      "forgotten_words": [],
+      "texts": [
+        {
+          "from": "writing",
+          "ask": "In many countries, the number of old people is growing. What problems does this cause, and how can they be solved?",
+          "said": "on the first hand, it's needed to consider how old peolple growing affects directly and indirectly on the society. the first argument will be how the opportunities are going to disappear over and over for overpopulation, renting increased, Hospitals collapse."
+        }
+      ],
+      "last_advice": {
+        "when": "29 December",
+        "focus": "The right word",
+        "remember": "make an effort",
+        "result": "it happened again"
+      }
+    },
+    "opening": "rough|bad|hard|tough|down|fell|drop|low|worse|not (your|a) (best|good)|slip|struggl|messy|step back",
+    "compared": "29 December|again|last time|before",
+    "aspect": "writing: coherence"
+  },
+  {
+    "name": "a good day, and one thing that he did well",
+    "facts": {
+      "activity": "Speaking part 2",
+      "goal": 7,
+      "minutes": 6,
+      "results": [
+        { "skill": "speaking", "result": "band 7", "last_time": "band 6.5", "when": "yesterday", "change": 0.5 }
+      ],
+      "criteria": [
+        { "skill": "speaking", "name": "fluency", "band": 7, "last": 6.5, "change": 0.5 },
+        { "skill": "speaking", "name": "grammar", "band": 6.5, "last": 6, "change": 0.5 }
+      ],
+      "mistakes": [
+        {
+          "kind": "preposition",
+          "name": "Prepositions",
+          "times": 1,
+          "lowers": "grammar",
+          "cost": 1.5,
+          "examples": [{ "said": "depends of", "better": "depends on", "why": "Depend goes with on." }],
+          "before": { "days": 1, "last": "yesterday", "said": "depends of the day" }
+        }
+      ],
+      "clean": [],
+      "misses": [],
+      "forgotten_words": [],
+      "texts": [
+        {
+          "from": "speaking",
+          "ask": "Describe a place that you would like to visit.",
+          "said": "If I had the chance, I would spend a whole month in Japan, mainly because I am fascinated by its food. To be honest, the plan depends of my savings, but even a short trip would be worth it."
+        }
+      ]
+    },
+    "opening": "good|strong|better|well|nice|solid|great|best|up",
+    "compared": "yesterday",
+    "aspect": "speaking: grammar",
+    "valuable": "If I had the chance|whole month|fascinated by|worth it|To be honest|even a short trip"
+  },
+  {
+    "name": "only questions that he failed, and nothing to compare",
+    "facts": {
+      "activity": "Listening history-of-the-pencil",
+      "goal": 7,
+      "minutes": 9,
+      "results": [{ "skill": "listening", "result": "3 of 6" }],
+      "criteria": [],
+      "mistakes": [],
+      "clean": [],
+      "misses": [
+        {
+          "item": "A short history of the pencil",
+          "exercise": "listening",
+          "question": "It was first used by farmers, to mark their ____",
+          "given": "ship",
+          "want": "sheep"
+        }
+      ],
+      "forgotten_words": [],
+      "texts": []
+    },
+    "opening": "half|3 of 6|three|first",
+    "silent": true
+  }
+]

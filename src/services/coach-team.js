@@ -12,6 +12,7 @@ import { findWord } from '../store/answers.js';
 import { bankEntry, exercisesOf, lastSeen } from '../store/bank.js';
 import { favouritesForTheCoach, feedbackForTheCoach, habitsForTheCoach } from '../store/feedback.js';
 import { countMistakes, sentencesFixed } from '../store/mistakes.js';
+import { lastReportForTheCoach } from '../store/reports.js';
 import { state } from '../store/state.js';
 import { weakMap } from '../store/weak-points.js';
 
@@ -49,6 +50,7 @@ const coachMemory = {
   habits: habitsForTheCoach,
   favourites: favouritesForTheCoach,
   portrait: () => state.portrait,
+  lastReport: lastReportForTheCoach,
   writingRules: () => state.coachBook.profile?.writing_mistakes || [],
   exercisesOf: (word) =>
     exercisesOf(word)

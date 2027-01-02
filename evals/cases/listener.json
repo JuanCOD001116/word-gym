@@ -1,0 +1,23 @@
+[
+  {
+    "name": "verbs in the wrong tense stay wrong",
+    "audio": "past.mp3",
+    "ask": "Is there any food that you hated as a child?",
+    "said": "Last weekend I go to the house of my grandmother, and she make a soup that I never like when I was a child.",
+    "keeps": ["I go to", "she make", "never like"]
+  },
+  {
+    "name": "repetitions and plurals are not repaired",
+    "audio": "repeats.mp3",
+    "ask": "Has technology changed the way we talk to each other?",
+    "said": "I think that, um, people is more connected now, but we don't, we don't talk so much with the persons that we love.",
+    "keeps": ["people is", "we don't,? we don't", "persons"]
+  },
+  {
+    "name": "a very low voice, with noise",
+    "audio": "quiet.mp3",
+    "ask": "Why did you choose your studies?",
+    "said": "My parents told me that I should study another career, but finally I choosed engineering.",
+    "keeps": ["another career", "choosed"]
+  }
+]

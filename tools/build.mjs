@@ -11,7 +11,17 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const source = join(root, 'src');
 const output = join(root, 'index.html');
 
-const STYLES = ['base', 'header', 'screens', 'questions', 'skills', 'coach-session-exam', 'story', 'feedback'];
+const STYLES = [
+  'base',
+  'header',
+  'screens',
+  'questions',
+  'skills',
+  'coach-session-exam',
+  'story',
+  'feedback',
+  'report',
+];
 
 const OPTIONS = {
   bundle: true,

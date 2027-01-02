@@ -49,6 +49,9 @@ export const NATURAL_SCHEMA = listOfObjects({
   why: TEXT,
 });
 
+/** Only what he said, and which of those words were not clear. */
+export const LISTEN_SCHEMA = objectOf({ transcript: TEXT, unclear: TEXTS });
+
 export const SPEAKING_SCHEMA = objectOf({
   answers: listOfObjects({ n: INTEGER, transcript: TEXT, errors: ERROR_SCHEMA, natural: NATURAL_SCHEMA, better: TEXT }),
   sounds: listOfObjects({ word: TEXT, heard: TEXT, tip: TEXT }),
@@ -73,6 +76,12 @@ export const WRITING_SCHEMA = objectOf({
   next: TEXT,
   better: TEXT,
   upgrades: listOfObjects({ simple: TEXT, precise: TEXT }),
+});
+
+/** Several short texts in one question: each one has its own better version, so they can never be mixed. */
+export const SHORT_WRITINGS_SCHEMA = objectOf({
+  ...WRITING_SCHEMA.properties,
+  betters: listOfObjects({ n: INTEGER, better: TEXT }),
 });
 
 export const PLAN_PARTS = [

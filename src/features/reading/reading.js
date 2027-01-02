@@ -1,6 +1,7 @@
 // A text as in the exam: no hints, and the corrections come at the end. He can save words, but he sees them only then.
 import { marksByPart } from '../../core/ielts-questions.js';
 import { coachBox } from '../coach/diagnosis.js';
+import { debriefBox } from '../debrief/debrief-box.js';
 import { savePart } from '../exam/full-exam.js';
 import { offerWords, showSaved } from '../touch/touch-words.js';
 import { $, app } from '../../lib/dom.js';
@@ -134,6 +135,7 @@ const resultView = ({ text, right, total, isRepeated, levelBefore }) =>
       ${isRepeated ? '' : celebration(levelBefore)}
     </div>
     ${text.used?.length ? html`<p><b>Your words in this text:</b> ${text.used.map(escapeHtml).join(', ')}.</p>` : ''}
+    <div id="db"></div>
     <div id="kept"></div>
     <div id="cb"></div>`;
 
@@ -150,8 +152,9 @@ async function report(text, how, given, saved) {
   const total = marks.length;
   const attempts = examAttempts(text, given, marks, 'reading');
   const levelBefore = currentLevel();
+  let facts = null;
   if (!isRepeated) {
-    recordActivity({
+    facts = recordActivity({
       round: roundName(text, how),
       minutes,
       answers: [],
@@ -171,6 +174,7 @@ async function report(text, how, given, saved) {
   );
   showSaved($('#kept'), saved);
   coachBox($('#cb'), attempts);
+  debriefBox($('#db'), facts);
   $('#hm').onclick = () => {
     goHome(null, '', RETURN_TABS[how] || 'ielts');
     scrollTo(0, 0);

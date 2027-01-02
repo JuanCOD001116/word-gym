@@ -1,6 +1,8 @@
 // My feedback: everything that the agents have told him about how to say it better, to read it at any moment.
 import { cardView, dayText, PLACES } from './card-view.js';
 import { habitsView, portraitView } from './habits-view.js';
+import { connectPlan } from '../debrief/debrief-box.js';
+import { reportsView } from './reports-view.js';
 import { changesOf } from '../../core/feedback-card.js';
 import { $, app, onClick } from '../../lib/dom.js';
 import { html } from '../../lib/html.js';
@@ -15,6 +17,7 @@ import {
   learntCards,
   placesWithFeedback,
 } from '../../store/feedback.js';
+import { newestReports } from '../../store/reports.js';
 import { icon } from '../../ui/icons.js';
 import { goHome, openCoach } from '../../ui/navigation.js';
 import { connectStars, starFilter } from '../../ui/star.js';
@@ -109,7 +112,7 @@ const emptyView = () =>
     </div>`;
 
 export function feedbackTab() {
-  if (!Object.keys(placesWithFeedback()).length) return emptyView();
+  if (!Object.keys(placesWithFeedback()).length && !newestReports(1).length) return emptyView();
   const learnt = learntCards().length;
   return html`${BACK}
     <h2 style="margin-top:10px">My feedback</h2>
@@ -117,7 +120,9 @@ export function feedbackTab() {
       What you said, how it sounds better and
       why.${learnt ? ` You already say ${learnt} of these well without help.` : ''}
     </p>
-    ${trainCard()}${portraitView()}
+    ${trainCard()}
+    <h2>Your reports</h2>
+    ${reportsView()}${portraitView()}
     <div id="fh">${habitsView(filter.habit)}</div>
     <h2 id="fl">Every correction</h2>
     <input
@@ -184,6 +189,7 @@ function change(what) {
 export function feedbackEvents() {
   if (!$('#fc')) return;
   drawList();
+  connectPlan(app);
   $('#fs').oninput = (event) => change({ search: event.target.value });
   onClick('[data-place]', ({ place }) => change({ place }));
   onClick('[data-stars]', (_, button) => {

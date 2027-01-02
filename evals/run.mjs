@@ -5,7 +5,9 @@
 import { readFileSync, appendFileSync } from 'node:fs';
 import { GeminiClient } from '../src/agent/gemini.js';
 import { Team } from '../src/agent/coach.js';
-import { instructions, schemaOf } from '../src/agent/prompts.js';
+import { instructions, schemaOf, sections } from '../src/agent/prompts.js';
+import { examineDebrief } from './suites/debrief.mjs';
+import { examineListener } from './suites/listener.mjs';
 
 const PASS = 0.8;
 const { BACKUP } = process.env;
@@ -153,6 +155,7 @@ const memory = {
     },
   ],
   portrait: () => null,
+  lastReport: () => null,
   favourites: () => ({ words: ['to carry out'], sentences: [], corrections: [] }),
   exercisesOf: () => [],
   skill: async (n) => readFileSync(`${vault}/.agents/skills/${n}/SKILL.md`, 'utf8'),
@@ -369,6 +372,13 @@ for (const c of casesOf('text-writer')) {
       `${t.title}: ${t.text[0].slice(0, 200)} · ${t.q.length} questions · used ${t.used.join(', ')}`,
     ];
   });
+}
+
+const tools = { team, run, check, has };
+await examineDebrief({ ...tools, cases: casesOf('debrief'), book: { text, contract } });
+// the backup cannot hear
+if (!BACKUP) {
+  await examineListener({ ...tools, cases: casesOf('listener'), rules: sections(read('teacher-rules.md')).listen });
 }
 
 const share = points / max;

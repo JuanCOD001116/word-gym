@@ -267,15 +267,21 @@
 }
 
 /* any text where he can touch a word or select some */
-.touch p,
-.touch li {
+main p,
+main li,
+main h2,
+main h3 {
   user-select: text;
+}
+/* an option that is already answered: the press goes to the page, and he can keep its words (touch/pick-bar.js) */
+.opts button:disabled {
+  pointer-events: none;
 }
 .pickbar {
   position: fixed;
   z-index: 8;
   left: 50%;
-  bottom: calc(16px + env(safe-area-inset-bottom));
+  bottom: calc(var(--dock, 0px) + 16px + env(safe-area-inset-bottom));
   transform: translateX(-50%);
   display: flex;
   align-items: center;
@@ -289,6 +295,34 @@
 }
 .pickbar[hidden] {
   display: none;
+}
+/* the bar never covers the last button of a page */
+body:has(.pickbar:not([hidden])):not(:has(.dock)) main {
+  padding-bottom: 190px;
+}
+.home .pickbar {
+  bottom: calc(96px + env(safe-area-inset-bottom));
+}
+.chat .pickbar {
+  bottom: calc(110px + env(safe-area-inset-bottom));
+}
+.pickbar [data-close] {
+  flex: none;
+  width: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--soft);
+  font-size: 24px;
+  text-align: center;
+}
+.heard {
+  margin: 0 0 10px;
+}
+.heard small {
+  display: block;
+  color: var(--soft);
 }
 .pickbar span {
   flex: 1;

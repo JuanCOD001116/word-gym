@@ -1,5 +1,5 @@
 // What he has done of the exam: texts, listenings, Sundays and the bands of each week.
-import { bandFromMarks } from '../core/ielts-bands.js';
+import { insideSkill, skillLevel } from '../core/skill-level.js';
 import { mondayOf, today } from '../lib/dates.js';
 import { state } from './state.js';
 
@@ -47,33 +47,10 @@ export function isSundayExamDone() {
   return SUNDAY_PARTS.every(([key]) => parts[key]);
 }
 
-/** One point for each week: the marks of the exam zone, or the band that somebody gave. */
-export function weeklyBands(skill) {
-  const weeks = {};
-  for (const mark of state.sessions) {
-    if (mark.skill !== skill || /Numbers and names|capitals|Ten questions/.test(mark.topic || '')) continue;
-    const sum = (weeks[mondayOf(mark.date)] ??= { r: 0, t: 0, b: [] });
-    if (mark.band) sum.b.push(mark.band);
-    else if (mark.total >= 5) {
-      sum.r += mark.correct;
-      sum.t += mark.total;
-    }
-  }
-  return Object.entries(weeks)
-    .map(([week, marks]) => ({
-      w: week,
-      v: marks.b.length
-        ? marks.b.reduce((a, b) => a + b) / marks.b.length
-        : marks.t
-          ? bandFromMarks(skill, marks.r, marks.t)
-          : null,
-      n: marks.b.length
-        ? `${marks.b.length} ${marks.b.length === 1 ? 'piece' : 'pieces'}`
-        : `${marks.r} of ${marks.t} right`,
-    }))
-    .filter((point) => point.v)
-    .sort((a, b) => (a.w < b.w ? -1 : 1));
-}
+/** His level in a skill, with everything that he has done, also what he did a minute ago. */
+export const levelNow = (skill) => skillLevel(skill, state.sessions);
+
+export const insideNow = (skill) => insideSkill(skill, state.sessions);
 
 export const daysToExam = () =>
   state.goal?.exam ? Math.round((new Date(state.goal.exam) - new Date(today())) / 864e5) : null;

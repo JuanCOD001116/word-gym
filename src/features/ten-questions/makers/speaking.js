@@ -10,72 +10,92 @@ import { canSpeak, speak } from '../../../services/speech.js';
 import { nextUnasked } from '../../../store/prompts.js';
 import { state } from '../../../store/state.js';
 import { areaOf } from '../../../store/weak-points.js';
+import { micView, recordInto } from '../../../ui/mic-box.js';
+import { showHeard } from '../../speaking/heard.js';
 
-const MAX_SECONDS = 40;
+const MAX_SECONDS = 60;
 
-const micView = (ask) =>
+const askView = (ask) =>
   html`<p class="ask">${escapeHtml(ask)}</p>
-    <p class="soft">Answer in two or three sentences: up to ${MAX_SECONDS} seconds.</p>
-    <div class="micbox">
-      <button id="mic" aria-label="Record">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <rect x="9" y="3" width="6" height="11" rx="3" />
-          <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
-        </svg>
-      </button>
-      <p id="mt" role="status">Press and talk. Press again to stop.</p>
-    </div>
+    <p class="soft">Answer in two or three sentences: up to one minute.</p>
+    ${micView('Press and talk. Press again to stop.')}
+    <div id="af1"></div>
     <button class="link" id="wr">I cannot talk now</button>`;
 
-function drawMicrophone(question, box, done) {
-  const page = state.activity;
-  const recorder = new Recorder();
-  question.off = () => recorder.close();
+const recordedView = (url) =>
+  html`<audio controls src="${url}" style="width:100%"></audio>
+    <p class="soft small">Press the microphone to record it again.</p>
+    <div id="hd"></div>
+    <button class="go" id="ok1">Keep this answer</button>`;
 
-  const writeInstead = () => {
-    recorder.close();
-    const intro = html`<p class="ask">${escapeHtml(question.ask)}</p>
+class VoiceAnswer {
+  #recorder = new Recorder();
+  #isOpening = false;
+
+  constructor(question, box, done) {
+    Object.assign(this, { question, box, done, page: state.activity });
+    question.off = () => this.#recorder.close();
+  }
+
+  get isHere() {
+    return state.activity === this.page;
+  }
+
+  draw() {
+    this.box.innerHTML = askView(this.question.ask);
+    if (canSpeak) speak(this.question.ask, 0.98);
+    $('#wr').onclick = () => this.writeInstead();
+    $('#mic').onclick = () => this.press();
+  }
+
+  writeInstead() {
+    this.#recorder.close();
+    const intro = html`<p class="ask">${escapeHtml(this.question.ask)}</p>
       <p class="soft">Write it as you would say it.</p>`;
     const check = (text) => {
-      question.text = text;
+      this.question.text = text;
       return [null, CORRECTED_AT_THE_END];
     };
-    writtenBox({ intro, check, rows: 4 })(box, done);
-  };
+    writtenBox({ intro, check, rows: 4 })(this.box, this.done);
+  }
 
-  box.innerHTML = micView(question.ask);
-  if (canSpeak) speak(question.ask, 0.98);
-  $('#wr').onclick = writeInstead;
-  const button = $('#mic');
-  let isOpening = false;
-  button.onclick = async () => {
-    if (recorder.isRecording) return recorder.stop();
-    if (isOpening) return;
-    isOpening = true;
+  async press() {
+    if (this.#recorder.isRecording) return this.#recorder.stop();
+    if (this.#isOpening) return undefined;
+    this.#isOpening = true;
     if (canSpeak) speechSynthesis.cancel();
     try {
-      await recorder.open();
+      if (!this.#recorder.isOpen) await this.#recorder.open();
     } catch {
-      return writeInstead();
+      return this.writeInstead();
+    } finally {
+      this.#isOpening = false;
     }
-    if (state.activity !== page) return recorder.close();
-    button.classList.add('on');
-    button.setAttribute('aria-label', 'Stop');
+    if (!this.isHere) return this.#recorder.close();
     $('#wr').hidden = true;
-    $('#mt').textContent = 'Talk now. Press to stop.';
-    recorder.start({
+    $('#af1').innerHTML = '';
+    return recordInto(this.#recorder, {
       maxSeconds: MAX_SECONDS,
-      onTick() {},
-      onDone({ blob, seconds }) {
-        recorder.close();
-        if (state.activity !== page) return;
-        button.classList.remove('on');
-        button.disabled = true;
-        Object.assign(question, { blob, seconds });
-        done(null, '<p>Recorded. Your correction comes at the end.</p>');
-      },
+      onDone: (recording) => this.isHere && this.review(recording),
     });
-  };
+  }
+
+  /** He hears himself and reads what was understood, before he goes on. */
+  review(recording) {
+    const { question } = this;
+    if (question.url) URL.revokeObjectURL(question.url);
+    Object.assign(question, recording, { url: URL.createObjectURL(recording.blob) });
+    $('#mt').textContent = `${recording.seconds} seconds.`;
+    const after = $('#af1');
+    after.innerHTML = recordedView(question.url);
+    showHeard($('#hd'), question);
+    $('#ok1').onclick = () => {
+      this.#recorder.close();
+      $('#mic').disabled = true;
+      $('#ok1').remove();
+      this.done(null, CORRECTED_AT_THE_END);
+    };
+  }
 }
 
 export function makeSpeaking() {
@@ -86,7 +106,7 @@ export function makeSpeaking() {
     tag: 'Speaking',
     sub: [isPart3 ? 'part 3' : 'part 1'],
     ask: pickOne(isPart3 ? nextUnasked('cards', cards).part3 : nextUnasked('part1', part1).q),
-    draw: (box, done) => drawMicrophone(question, box, done),
+    draw: (box, done) => new VoiceAnswer(question, box, done).draw(),
   };
   return question;
 }

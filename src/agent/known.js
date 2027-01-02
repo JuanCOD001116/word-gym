@@ -1,5 +1,7 @@
 // What the code can explain alone, without asking anybody. It is the first detective, and it costs nothing.
 
+import { changesOnlyItsEnd, isMisspelt } from '../lib/spelling.js';
+
 const KINDS = {
   'capital letter': {
     cause: 'slip',
@@ -71,22 +73,6 @@ function ofTheExam({ kind, given, want }, say) {
   return null;
 }
 
-/** Two answers that only change in one or two letters. */
-function nearly(one, other) {
-  one = one.toLowerCase();
-  other = other.toLowerCase();
-  if (Math.abs(one.length - other.length) > 2) return false;
-  let row = Array.from({ length: other.length + 1 }, (_, j) => j);
-  for (let i = 1; i <= one.length; i++) {
-    const next = [i];
-    for (let j = 1; j <= other.length; j++) {
-      next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (one[i - 1] !== other[j - 1]));
-    }
-    row = next;
-  }
-  return row[other.length] <= (other.length > 7 ? 2 : 1);
-}
-
 /** He wrote nothing: it is new for him, or it did not come in time. */
 function notLearntYet({ given, item, meaning, fails }, say) {
   if (!EMPTY.test((given || '').trim())) return null;
@@ -140,9 +126,21 @@ function mixedUp({ kind, item, mixed }, say) {
 const explainedOption = ({ given, reason }, say) =>
   reason ? say('rule', `You chose "${given}", but ${reason.replace(/\.$/, '')}.`, { confidence: 'medium' }) : null;
 
+/** He knew the word. What fails is one sound at the end, and in the exam it is a wrong answer. */
+const theLastS = (kind, given, want, say) =>
+  say(kind.startsWith('listen') ? 'ear' : 'form', `You had the word. You wrote "${given}", and it is "${want}".`, {
+    rule_name: 'singular and plural',
+    rule: 'Before you write a noun, decide if it is one or more than one: the -s decides if the answer is right.',
+    trick: kind.startsWith('listen')
+      ? 'Listen to the small word before it (a, one, some, these) and to the last sound of the noun.'
+      : 'Look at the word before the gap: a and one want a singular, some and these want a plural.',
+  });
+
 function almostRight({ kind, given, want }, say) {
   const isOneWord = ['gap', 'recall', 'listen', 'listening'].includes(kind) && !/\s/.test(given.trim());
-  if (!isOneWord || !nearly(given, want || '')) return null;
+  const [typed, right] = [given, want || ''].map((text) => text.toLowerCase().trim());
+  if (isOneWord && changesOnlyItsEnd(typed, right)) return theLastS(kind, given, want, say);
+  if (!isOneWord || !isMisspelt(typed, right)) return null;
   return say('spelling', `You had the word. You wrote "${given}", and it is "${want}".`, {
     rule_name: 'spelling',
     trick: KINDS.spelling.trick,

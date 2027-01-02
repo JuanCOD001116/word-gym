@@ -187,7 +187,7 @@ const PROMPTS = {
   ],
 };
 const RULES =
-  '# x\n\n---\n\n## explain\n\nEXPLAIN\n\n## explain-check\n\nCHECK\n\n## speaking\n\nSPEAKING\n\n## writing\n\nWRITING\n\n## plan\n\nPLAN\n';
+  '# x\n\n---\n\n## explain\n\nEXPLAIN\n\n## explain-check\n\nCHECK\n\n## listen\n\nLISTEN\n\n## speaking\n\nSPEAKING\n\n## writing\n\nWRITING\n\n## plan\n\nPLAN\n';
 const CONTRACT = {
   causes: {
     spanish: 'Spanish got in the way',
@@ -206,6 +206,7 @@ const CONTRACT = {
   correction: { type: 'OBJECT', properties: {} },
   reader: { type: 'OBJECT', properties: {} },
   finder: { type: 'OBJECT', properties: {} },
+  debrief: { type: 'OBJECT', properties: {} },
 };
 const CONFIG = {
   models: { fast: ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.8-flash'] },
@@ -341,7 +342,7 @@ export const newVault = () => ({
     },
   ]),
   '00-System/agent/coach.md':
-    '# x\n\n## identity\nWHO\n\n## diagnose\nDIAGNOSE\n\n## chat\nCHAT\n\n## correct\nCORRECTOR\n\n## talk\nTALKER\n\n## reader\nREADER\n\n## finder\nFINDER\n',
+    '# x\n\n## identity\nWHO\n\n## diagnose\nDIAGNOSE\n\n## chat\nCHAT\n\n## correct\nCORRECTOR\n\n## talk\nTALKER\n\n## reader\nREADER\n\n## finder\nFINDER\n\n## debrief\nDEBRIEFER\n',
   '00-System/agent/contract.json': JSON.stringify(CONTRACT),
   '00-System/agent/config.json': JSON.stringify(CONFIG),
   '00-System/shelves.json': JSON.stringify(SHELVES),

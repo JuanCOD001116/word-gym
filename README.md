@@ -14,6 +14,8 @@ A web app to learn English for the IELTS: spaced repetition, listening, speaking
 
 - **The code decides, the AI explains.** What to practise next comes from [a small statistical model](src/agent/mastery.js), with tests. No number on the screen is written by a language model.
 - **The coach remembers how he sounds.** Every correction is kept with his words, the better way and the reason. His sentences come back to be practised, and [a portrait of his English](docs/decisions/0009-one-memory-of-feedback.md) is only believed if it quotes him.
+- **A report that cannot invent.** At the end of each practice the code compares today with the other days, and the coach explains it. [A sentence with a number that nobody calculated is thrown away](docs/decisions/0011-a-report-that-remembers.md).
+- **He decides what he said.** The app writes down his voice before correcting it, he can repair it, and [a doubtful word is never a mistake](docs/decisions/0012-he-decides-what-he-said.md).
 - **A model that has to earn its place.** [A logistic regression written from scratch](src/agent/learner.js) learns from each answer, and it only chooses exercises when it guesses better than the plain rule on answers that it has not seen. [Why](docs/decisions/0010-a-model-that-earns-its-place.md).
 - **Agents with limits.** Before asking Gemini, [the code explains what it can](src/agent/known.js). Each agent has one job, a daily limit and a fallback model, and a second reader checks what the first one writes.
 - **Works on several devices without a database.** Each round is a new file in an inbox, so two devices never write the same file.

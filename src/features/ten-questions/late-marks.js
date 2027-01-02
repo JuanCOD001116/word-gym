@@ -1,6 +1,7 @@
 // What he said and wrote in the ten questions, corrected together at the end:
 // at most one question to Gemini for each skill. If it fails, the rest is saved the same.
 import { cardsOfPractice } from '../../core/feedback-card.js';
+import { SHORT_WRITINGS_SCHEMA } from '../../core/schemas.js';
 import { correctedText } from '../../core/sentence-check.js';
 import { html } from '../../lib/html.js';
 import { escapeHtml, tidy } from '../../lib/text.js';
@@ -58,12 +59,12 @@ function writingRequest({ ask, data, text }, i) {
 
 async function markWriting(questions) {
   const whole = questions.map((question) => question.text).join('\n\n');
-  const request = `THESE ARE VERY SHORT ANSWERS, of one to three sentences each. Judge each band by the quality of the sentences and not by their length.\n${questions.map(writingRequest).join('\n\n')}`;
-  const correction = await correctWriting(request, whole, WAIT);
+  const request = `THESE ARE VERY SHORT ANSWERS, of one to three sentences each. Judge each band by the quality of the sentences and not by their length. "better" is "", and "betters" has one object for each text: its number, and that same text, and no other, as a band 8 student would write it with his own ideas.\n${questions.map(writingRequest).join('\n\n')}`;
+  const correction = await correctWriting(request, whole, { ...WAIT, schema: SHORT_WRITINGS_SCHEMA });
   const answers = questions.map(({ ask, data, text }, i) => ({
     ask: data ? 'The overview of a chart' : ask,
     text,
-    better: i === questions.length - 1 ? correction.better : '',
+    better: correction.betters.find((one) => one.n === i + 1)?.better || '',
     errors: correction.errors.filter((error) => tidy(text).includes(error.wrong)),
     natural: correction.natural.filter((one) => tidy(text).includes(one.said)),
   }));

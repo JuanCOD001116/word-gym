@@ -5,7 +5,7 @@ import { pickOne } from '../../lib/random.js';
 import { tidy } from '../../lib/text.js';
 import { noteError } from '../../services/error-log.js';
 import { askGemini } from '../../services/coach-team.js';
-import { audioPart } from '../../services/examiner.js';
+import { audioPart } from '../../services/listener.js';
 import { state } from '../../store/state.js';
 
 const TOPICS = [
@@ -35,11 +35,12 @@ async function conversationSoFar(questions) {
   const last = questions.at(-1);
   const before = questions
     .slice(0, -1)
-    .map((question) => `YOU: ${question.ask}\nHE: ${question.heard || '(audio)'}`)
+    .map((question) => `YOU: ${question.ask}\nHE: ${question.listened?.text || question.heard || '(audio)'}`)
     .join('\n');
-  const answer = last.text ? JSON.stringify(last.text) : '(listen to the audio)';
+  const written = last.text || last.listened?.text;
+  const answer = written ? JSON.stringify(written) : '(listen to the audio)';
   const text = `${before}\nYOU: ${last.ask}\nHE: ${answer}\n\nTurn ${questions.length} of ${TURNS}.`;
-  return last.blob ? [{ text }, await audioPart(last.blob)] : [{ text }];
+  return written ? [{ text }] : [{ text }, await audioPart(last)];
 }
 
 async function askNextQuestion(questions) {
