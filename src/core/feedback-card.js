@@ -2,7 +2,7 @@
 // Every agent that corrects him makes the same card, so his screen, the coach and the exercises read only one memory.
 import { validErrors } from './sentence-check.js';
 import { newId } from '../lib/ids.js';
-import { bareText, tidy } from '../lib/text.js';
+import { bareText, countWords, tidy } from '../lib/text.js';
 
 /** Right English that a native speaker would not say like that. The names are the same in the vault (domain/feedback.py). */
 export const NATURAL_KINDS = [
@@ -31,9 +31,15 @@ const LONGEST = { ask: 300, text: 1600, better: 2000, piece: 200, why: 300, advi
 
 const cut = (text, most) => tidy(String(text ?? '')).slice(0, most);
 
+/** Half of its words, or more, are already in his mistakes. The same rule is in the vault. */
+function isExplained(piece, errors) {
+  const inside = errors.filter((error) => piece.includes(error.wrong));
+  const count = inside.reduce((sum, error) => sum + countWords(error.wrong), 0);
+  return count * 2 >= countWords(piece) || errors.some((error) => error.wrong.includes(piece));
+}
+
 /** Only what he really said, when the other way is really different and no mistake explains it already. */
 export function validNatural(list, text, errors = []) {
-  const taken = new Set(errors.map((error) => bareText(error.wrong)));
   return (list || [])
     .map((one) => ({
       said: cut(one?.said, LONGEST.piece),
@@ -43,7 +49,7 @@ export function validNatural(list, text, errors = []) {
     }))
     .filter(({ said, better, why }, i, all) => {
       const isReal = said && better && why && text.includes(said) && bareText(said) !== bareText(better);
-      return isReal && !taken.has(bareText(said)) && all.findIndex((other) => other.said === said) === i;
+      return isReal && !isExplained(said, errors) && all.findIndex((other) => other.said === said) === i;
     })
     .slice(0, MOST_NATURAL);
 }

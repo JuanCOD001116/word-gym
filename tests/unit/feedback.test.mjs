@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { habitsOf, paceOf } from '../../src/agent/habits.js';
 import { afterReview, isDue } from '../../src/core/card-review.js';
-import { cardsOfPractice, feedbackCard, piecesOf } from '../../src/core/feedback-card.js';
+import { cardsOfPractice, feedbackCard, piecesOf, validNatural } from '../../src/core/feedback-card.js';
 import { checkRewrite } from '../../src/core/rewrite-check.js';
 
 const DAY = '2027-01-10';
@@ -39,6 +39,22 @@ test('a card only has what he really said, and the same words are never explaine
   );
   assert.equal(feedbackCard({ ...ANSWER, text: '  ' }), null);
   assert.equal(feedbackCard({ ...ANSWER, better: SAID }).better, undefined); // the same sentence teaches nothing
+});
+
+test('a strange piece that the mistakes explain already is not told again', () => {
+  // the same examples are in the tests of the vault
+  const said = 'It is great fully when you paid, and that you visited will help to contribute.';
+  const errors = ['great fully', 'paid', 'visited'].map((wrong) => fix(wrong, 'x', 'word choice'));
+  const pieces = ['great fully when you paid', 'that you visited will help to contribute'];
+  const kept = validNatural(
+    pieces.map((piece) => natural(piece, 'another way')),
+    said,
+    errors,
+  );
+  assert.deepEqual(
+    kept.map((one) => one.said),
+    ['that you visited will help to contribute'],
+  );
 });
 
 test('the advice about a practice goes only with its first answer', () => {
