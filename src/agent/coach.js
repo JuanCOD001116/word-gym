@@ -136,7 +136,11 @@ export class Team {
   /** How he sounds: what the coach concluded in the morning, and his habits as they are now. */
   #now() {
     const portrait = this.memory.portrait();
-    return { habits: this.memory.habits().slice(0, 5), ...(portrait && { how_he_sounds: portrait }) };
+    return {
+      habits: this.memory.habits().slice(0, 5),
+      his_favourites: this.memory.favourites(),
+      ...(portrait && { how_he_sounds: portrait }),
+    };
   }
 
   /** One turn of the conversation. "history" is [{role: 'user' | 'model', text}], and its last message is his. */

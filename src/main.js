@@ -38,7 +38,7 @@ import { isGeminiResting } from './services/gemini.js';
 import { explainGithubError } from './services/github.js';
 import { loadMemory, onBankLoaded, openCopy, refreshMemory } from './services/memory.js';
 import { takeMessageAnswers } from './services/message-answers.js';
-import { queueRound, savePausedRounds, sendOutbox, syncPausedRounds } from './services/outbox.js';
+import { queueRound, savePausedRounds, sendOutbox, sendStars, syncPausedRounds } from './services/outbox.js';
 import { checkReminders } from './services/push.js';
 import { canWorkOffline, serviceWorkerReady } from './services/service-worker.js';
 import { canSpeak, startVoices } from './services/speech.js';
@@ -65,7 +65,9 @@ function connectPage() {
     }
   });
   addEventListener('visibilitychange', () => {
-    if (document.hidden && state.connection) flushChat();
+    if (!document.hidden || !state.connection) return;
+    flushChat();
+    sendStars();
   });
   // he pressed a reminder and the app was already open
   navigator.serviceWorker?.addEventListener('message', ({ data }) => {
@@ -106,6 +108,7 @@ function afterLoading() {
   state.isUpToDate = true;
   if (document.body.classList.contains('home')) showStreakNews();
   flushChat();
+  sendStars();
   state.bankReady.then(checkReminders).catch(noteError);
   sendAll();
   syncPausedRounds();

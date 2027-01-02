@@ -11,9 +11,11 @@ import { badAnswer } from '../../services/examiner.js';
 import { explainGeminiError } from '../../services/gemini.js';
 import { sendOutbox } from '../../services/outbox.js';
 import { findWord } from '../../store/answers.js';
+import { starOf } from '../../store/favourites.js';
 import { state } from '../../store/state.js';
 import { openWordCard } from '../../ui/navigation.js';
 import { hearSentence, sentenceWithIpa } from '../../ui/pronunciation.js';
+import { connectStars, starButton } from '../../ui/star.js';
 
 const pieceButton = (word) =>
   html`<button data-w="${escapeHtml(word.item)}">
@@ -30,7 +32,8 @@ function piecesView(items = []) {
 }
 
 const sentenceView = ({ text, idea, tone, when, skeleton, fixed, pieces }) =>
-  html`<p class="kind" style="margin:0">sentence</p>
+  html`${starButton(starOf.sentence({ text }), text)}
+    <p class="kind" style="margin:0">sentence</p>
     <p class="word long" style="margin-top:6px">${escapeHtml(text)}</p>
     <div id="srd">${sentenceWithIpa(text)}</div>
     ${hearSentence(text)}
@@ -46,6 +49,7 @@ export function openSentence(sentence) {
     if (isStillThis()) $('#srd').innerHTML = sentenceWithIpa(sentence.text);
   });
   dialog.innerHTML = sentenceView(sentence);
+  connectStars(dialog);
   onClick('#wx', () => dialog.close(), dialog);
   onClick('[data-w]', ({ w: item }) => openWordCard(findWord(item)), dialog);
   if (!dialog.open) dialog.showModal();

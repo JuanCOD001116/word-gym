@@ -6,9 +6,11 @@ import { editDistance, escapeHtml, lower, normalize, tidy } from '../../lib/text
 import { saveAndReport } from '../../services/outbox.js';
 import { addToList } from '../../services/saved-list.js';
 import { findWord } from '../../store/answers.js';
+import { isFavourite, starOf } from '../../store/favourites.js';
 import { state } from '../../store/state.js';
 import { openLessons, openSentence, openWordCard } from '../../ui/navigation.js';
 import { copyForTutor } from '../../ui/page.js';
+import { connectStars, starButton, starFilter } from '../../ui/star.js';
 
 const FILTERS = {
   all: 'All',
@@ -25,6 +27,7 @@ const MAX_SIMILAR = 4;
 // they stay while the app is open, so he comes back to the same search
 let lookUp = '';
 let filter = 'all';
+let onlyStars = false;
 
 // ---------- what he sees ----------
 
@@ -41,6 +44,7 @@ function savedBox() {
 }
 
 const filtersView = () =>
+  starFilter(onlyStars) +
   Object.entries(FILTERS)
     .map(([name, label]) => html`<button data-only="${name}" aria-pressed="${name === filter}">${label}</button>`)
     .join('');
@@ -76,17 +80,24 @@ export const wordsTab = () =>
     <div class="list" id="wl"></div>`;
 
 const wordRow = (word) =>
-  html`<button data-w="${escapeHtml(word.item)}">
-    <i class="${STATE_LABELS[stateOf(word)][0]}"></i><b>${escapeHtml(word.item)}</b
-    ><small>${escapeHtml(word.meaning)}</small>
-  </button>`;
+  html`<div class="starred">
+    <button data-w="${escapeHtml(word.item)}">
+      <i class="${STATE_LABELS[stateOf(word)][0]}"></i><b>${escapeHtml(word.item)}</b
+      ><small>${escapeHtml(word.meaning)}</small></button
+    >${starButton(starOf.word(word), word.item)}
+  </div>`;
 
 const sentenceRow = ({ text, idea }) =>
-  html`<button data-s="${escapeHtml(text)}">
-    <i class="s-sent"></i><b>${escapeHtml(text)}</b><small>${escapeHtml(idea)}</small>
-  </button>`;
+  html`<div class="starred">
+    <button data-s="${escapeHtml(text)}">
+      <i class="s-sent"></i><b>${escapeHtml(text)}</b><small>${escapeHtml(idea)}</small></button
+    >${starButton(starOf.sentence({ text }), text)}
+  </div>`;
 
 function emptyText(query) {
+  if (onlyStars) {
+    return query ? 'No favourite with that.' : 'No favourites here yet. Press the star of a word to keep it close.';
+  }
   if (query) return `"${escapeHtml(lookUp.trim())}" is not in your words yet.`;
   return filter === 'sentences' ? 'The sentences that you save and learn appear here.' : 'Nothing here yet.';
 }
@@ -98,7 +109,7 @@ const newWordButtons = () =>
   </div>`;
 
 function resultsView({ query, words, sentences, similar, isExact }) {
-  const isNew = query && !isExact;
+  const isNew = query && !isExact && !onlyStars;
   return [
     sentences.slice(0, MAX_SENTENCES).map(sentenceRow).join(''),
     words.slice(0, MAX_WORDS).map(wordRow).join(''),
@@ -130,6 +141,7 @@ function distanceTo(query, word) {
 }
 
 function passesFilter(word) {
+  if (onlyStars && !isFavourite(starOf.word(word))) return false;
   const name = stateOf(word);
   if (filter === 'hard') return ['not clear', 'struggling'].includes(name);
   return filter === 'all' || filter === name;
@@ -151,8 +163,9 @@ function similarWords(all, query) {
 }
 
 function findSentences(query) {
-  if (filter !== 'sentences' && !(filter === 'all' && query)) return [];
-  return state.sentences.toReversed().filter(({ text, idea }) => lower(`${text} ${idea}`).includes(query));
+  if (filter !== 'sentences' && !(filter === 'all' && (query || onlyStars))) return [];
+  const all = state.sentences.toReversed().filter((one) => !onlyStars || isFavourite(starOf.sentence(one)));
+  return all.filter(({ text, idea }) => lower(`${text} ${idea}`).includes(query));
 }
 
 function search() {
@@ -193,6 +206,7 @@ async function saveWord(text) {
 function drawResults() {
   const list = $('#wl');
   list.innerHTML = resultsView(search());
+  connectStars(list);
   onClick('[data-w]', ({ w: item }) => openWordCard(findWord(item)), list);
   onClick('[data-s]', ({ s: text }) => openSentence(state.sentences.find((one) => one.text === text)), list);
   onClick('#x1', () => openLessons([lookUp.trim()]), list);
@@ -241,6 +255,11 @@ export function wordEvents() {
     lookUp = event.target.value;
     drawResults();
   };
+  onClick('[data-stars]', (_, button) => {
+    onlyStars = !onlyStars;
+    button.setAttribute('aria-pressed', onlyStars);
+    drawResults();
+  });
   onClick('[data-only]', ({ only }) => {
     filter = only;
     for (const button of document.querySelectorAll('[data-only]')) {

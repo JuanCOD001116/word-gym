@@ -17,10 +17,11 @@ import {
 } from '../../store/feedback.js';
 import { icon } from '../../ui/icons.js';
 import { goHome, openCoach } from '../../ui/navigation.js';
+import { connectStars, starFilter } from '../../ui/star.js';
 
 const PAGE = 12; // cards at once
 
-const filter = { place: '', habit: '', search: '' };
+const filter = { place: '', habit: '', search: '', stars: false };
 let shown = PAGE;
 
 const BACK = html`<button data-go="progress" class="back1">
@@ -72,14 +73,19 @@ function placesView() {
       ${label} <small>${count}</small>
     </button>`;
   return html`<div class="pills">
-    ${pill('', 'All exercises', all)}${names.map((place) => pill(place, PLACES[place][0], counts[place])).join('')}${chat ? pill('chat', PLACES.chat[0], chat) : ''}
+    ${starFilter(filter.stars)}${pill('', 'All exercises', all)}${names.map((place) => pill(place, PLACES[place][0], counts[place])).join('')}${chat ? pill('chat', PLACES.chat[0], chat) : ''}
   </div>`;
 }
 
 /** The cards, by day. */
 function listView() {
   const cards = findFeedback(filter);
-  if (!cards.length) return html`<p class="soft">Nothing with that. Try other words.</p>`;
+  if (!cards.length) {
+    const isNew = filter.stars && !filter.search;
+    return html`<p class="soft">
+      ${isNew ? 'No favourites here yet. Press the star of a correction to keep it close.' : 'Nothing with that. Try other words.'}
+    </p>`;
+  }
   let day = '';
   const rows = cards.slice(0, shown).map((card) => {
     const title = card.date === day ? '' : html`<h3 class="day1">${dayText(card.date)}</h3>`;
@@ -151,6 +157,7 @@ function drawList() {
   const list = $('#fc');
   list.innerHTML = listView();
   onClick('[data-learn]', ({ learn: target }, button) => learn(target, button), list);
+  connectStars(list);
   onClick('[data-askcard]', ({ askcard }) => askAbout(askcard), list);
   onClick(
     '#fm',
@@ -179,6 +186,10 @@ export function feedbackEvents() {
   drawList();
   $('#fs').oninput = (event) => change({ search: event.target.value });
   onClick('[data-place]', ({ place }) => change({ place }));
+  onClick('[data-stars]', (_, button) => {
+    change({ stars: !filter.stars });
+    button.setAttribute('aria-pressed', filter.stars);
+  });
   onClick('[data-habit]', ({ habit }) => {
     const isSame = filter.habit === habit;
     change({ habit: isSame ? '' : habit, place: '' });
@@ -188,7 +199,7 @@ export function feedbackEvents() {
 
 /** From another screen: the section, with only the cards of one place or of one habit. */
 export function openFeedback(what = {}) {
-  Object.assign(filter, { place: '', habit: '', search: '' }, what);
+  Object.assign(filter, { place: '', habit: '', search: '', stars: false }, what);
   shown = PAGE;
   goHome(null, '', 'feedback');
 }

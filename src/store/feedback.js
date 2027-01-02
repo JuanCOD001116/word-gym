@@ -4,6 +4,7 @@ import { afterReview, canPractise, isDue, isLearnt, reviewOf } from '../core/car
 import { changesOf } from '../core/feedback-card.js';
 import { addDays, today } from '../lib/dates.js';
 import { lower } from '../lib/text.js';
+import { favouritesOf, isFavourite, starOf } from './favourites.js';
 import { state } from './state.js';
 
 const OPEN_STATES = ['open', 'new'];
@@ -65,9 +66,10 @@ const textOf = (card) =>
 const hasHabit = (card, habit) => changesOf(card).some((change) => change.kind === habit);
 
 /** place: one of CARD_PLACES, "answers" or nothing for every exercise. The chat only appears if he asks for it. */
-export function findFeedback({ place = '', habit = '', search = '' } = {}) {
+export function findFeedback({ place = '', habit = '', search = '', stars = false } = {}) {
   const words = lower(search).split(/\s+/).filter(Boolean);
   return [...state.feedback, ...explainedAnswers()]
+    .filter((card) => !stars || isFavourite(starOf.card(card)))
     .filter((card) => (place ? card.from === place : habit || card.from !== 'chat'))
     .filter((card) => !habit || hasHabit(card, habit))
     .filter((card) => !words.length || words.every((word) => textOf(card).includes(word)))
@@ -85,7 +87,9 @@ export function placesWithFeedback() {
 
 const isExercise = (card) => card.from !== 'chat';
 
-/** The ones that come back today, the habits that are still open first. */
+const hasStar = (card) => isFavourite(starOf.card(card));
+
+/** The ones that come back today: first what matters to him, and then the habits that are still open. */
 export function dueCards() {
   const open = new Set(
     habits()
@@ -95,7 +99,10 @@ export function dueCards() {
   const isOpen = (card) => changesOf(card).some((change) => open.has(change.kind));
   return state.feedback
     .filter((card) => isExercise(card) && isDue(card, today()))
-    .sort((a, b) => isOpen(b) - isOpen(a) || reviewOf(a).level - reviewOf(b).level || newestFirst(a, b));
+    .sort(
+      (a, b) =>
+        hasStar(b) - hasStar(a) || isOpen(b) - isOpen(a) || reviewOf(a).level - reviewOf(b).level || newestFirst(a, b),
+    );
 }
 
 /** If nothing comes back today, the ones that he knows less. */
@@ -117,6 +124,7 @@ export function habitDrills() {
 // ---------- for the coach ----------
 
 const shortCard = (card) => ({
+  ...(isFavourite(starOf.card(card)) && { favourite: true }),
   date: card.date,
   where: card.from,
   question: card.ask?.slice(0, 120),
@@ -142,3 +150,18 @@ export const habitsForTheCoach = () =>
       ...{ habit, name, state: how, texts_with_it: times, clean_texts_since: clean, last_time: last },
       his_words: examples.map(({ said, better }) => `"${said}" > "${better}"`),
     }));
+
+/** What he marked with a star: it matters to him, and that is not the same as being weak at it. */
+export function favouritesForTheCoach() {
+  const swaps = ({ said, better }) => `"${said}" > "${better}"`;
+  const starred = favouritesOf('card')
+    .map((id) => state.feedback.find((card) => card.id === id))
+    .filter(Boolean);
+  return {
+    words: favouritesOf('word').slice(0, 15),
+    sentences: favouritesOf('sentence').slice(0, 5),
+    corrections: starred
+      .slice(0, 6)
+      .map((card) => changesOf(card).slice(0, 2).map(swaps).join('; ') || card.said.slice(0, 120)),
+  };
+}

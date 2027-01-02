@@ -60,6 +60,7 @@ export const memory = (over = {}) => ({
   feedback: () => [],
   habits: () => [],
   portrait: () => null,
+  favourites: () => ({}),
   exercisesOf: () => [],
   skill: async (n) => `# ${n}`,
   topics: () => ['nature'],

@@ -17,6 +17,7 @@ He asked for a section to read his feedback at any moment, and for a coach that 
 - **A portrait with proof.** When there are new cards, Gemini writes how he sounds. The code throws away every sentence that does not quote him letter by letter, and a habit needs two quotes.
 - **His sentences come back.** After 1, 3, 7, 16 and 35 days. First he recognises the better one, then he writes it, and in the end he answers the whole question again alone. New sentences about the same habits are mixed in, so he learns the idea and not the sentence.
 - **The chat trains the coach, but it is not an exercise.** It has its own filter in the section.
+- **A star is a priority, not a weakness.** He can mark a word, a sentence or a correction. The agents know it as something that matters to him, it comes back a little earlier, and it never changes the numbers of what he knows.
 - **One file for each month,** so no file grows for ever.
 
 ## Consequences

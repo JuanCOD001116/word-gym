@@ -217,6 +217,8 @@ flowchart TD
 - **Lo que suena raro va aparte:** una frase puede estar bien y sonar traducida. No cuenta como error.
 - **"Entrenar" al Coach** aquí es darle memoria. El modelo de Gemini no cambia por dentro: lee tus tarjetas, tus hábitos y tu retrato antes de responder.
 
+- **La estrella es una prioridad, no una debilidad.** Lo que marcas como favorito vuelve un poco antes y el Coach sabe que te importa, pero no cambia tus números. Está en [`favourites.js`](../src/store/favourites.js).
+
 [Por qué es así](decisions/0009-one-memory-of-feedback.md).
 
 ### Dónde ver cada pieza

@@ -153,6 +153,7 @@ const memory = {
     },
   ],
   portrait: () => null,
+  favourites: () => ({ words: ['to carry out'], sentences: [], corrections: [] }),
   exercisesOf: () => [],
   skill: async (n) => readFileSync(`${vault}/.agents/skills/${n}/SKILL.md`, 'utf8'),
   topics: () => ['connectors', 'conditionals and wishes'],

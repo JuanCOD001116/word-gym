@@ -4,8 +4,10 @@ import { isLearnt, reviewOf } from '../../core/card-review.js';
 import { whenText } from '../../lib/dates.js';
 import { html } from '../../lib/html.js';
 import { escapeHtml } from '../../lib/text.js';
+import { starOf } from '../../store/favourites.js';
 import { icon } from '../../ui/icons.js';
 import { hearSentence, sentenceWithIpa } from '../../ui/pronunciation.js';
+import { starButton } from '../../ui/star.js';
 
 /** Also the wrong answers that the coach explained: they are not sentences of his. */
 export const PLACES = { ...CARD_PLACES, answers: ['Reading, listening and grammar', 'ear'] };
@@ -113,17 +115,20 @@ const explainedAnswer = (card) =>
     ${line('Why it happened:', card.why)}${line('The rule:', card.rule)}${line('Next time:', card.trick)}`;
 
 export const cardView = (card) =>
-  html`<details class="card1" data-card="${card.id}">
-    <summary>
-      ${icon(PLACES[card.from]?.[1] || 'star')}
-      <span
-        ><b>${titleOf(card)}</b
-        ><small>${escapeHtml(shorten(card.ask || card.item || PLACES[card.from]?.[0] || '', 90))}</small></span
-      >
-    </summary>
-    <div>
-      ${card.ask ? html`<p class="soft">${escapeHtml(card.ask)}</p>` : ''}
-      ${card.from === 'answers' ? explainedAnswer(card) : ownEnglish(card)}
-      <button class="wide1" data-askcard="${card.id}">Ask the coach about this</button>
-    </div>
-  </details>`;
+  html`<div class="card1">
+    ${starButton(starOf.card(card), changesOf(card)[0]?.said || card.said)}
+    <details data-card="${card.id}">
+      <summary>
+        ${icon(PLACES[card.from]?.[1] || 'star')}
+        <span
+          ><b>${titleOf(card)}</b
+          ><small>${escapeHtml(shorten(card.ask || card.item || PLACES[card.from]?.[0] || '', 90))}</small></span
+        >
+      </summary>
+      <div>
+        ${card.ask ? html`<p class="soft">${escapeHtml(card.ask)}</p>` : ''}
+        ${card.from === 'answers' ? explainedAnswer(card) : ownEnglish(card)}
+        <button class="wide1" data-askcard="${card.id}">Ask the coach about this</button>
+      </div>
+    </details>
+  </div>`;

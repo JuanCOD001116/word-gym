@@ -26,6 +26,8 @@ export const state = {
   feedback: [], // cards of what he says and writes, with how it sounds better: store/feedback.js
   portrait: null, // what the coach has concluded about how he sounds, always with his own words as proof
   habitDrills: [], // new sentences about what he repeats
+  favourites: {}, // what has a star: store/favourites.js
+  starsUnsaved: localStore.get('starsOut', {}),
   workByDay: {},
   doneByDay: {},
   lastDay: '', // of the last thing that he recorded

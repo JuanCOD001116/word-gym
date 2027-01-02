@@ -313,6 +313,10 @@ const jsonl = (l) => `${l.map((x) => JSON.stringify(x)).join('\n')}\n`;
 export const newVault = () => ({
   ...FEEDBACK,
   '00-System/feedback/index.json': JSON.stringify({ months: [...new Set(CARDS.map(monthOf))].sort() }),
+  '00-System/favourites.json': JSON.stringify({
+    'word:scarce': [`${day(-1)}T10:00`, 1],
+    'card:c1': [`${day(-1)}T10:00`, 0],
+  }),
   '00-System/agent/portrait.json': JSON.stringify(PORTRAIT),
   '00-System/habit-drills.jsonl': jsonl([DRILL]),
   '00-System/progress.jsonl': jsonl(PROGRESS),

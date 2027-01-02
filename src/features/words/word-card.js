@@ -9,9 +9,11 @@ import { loadSounds } from '../../services/dictionary.js';
 import { canSpeak } from '../../services/speech.js';
 import { isOnHold } from '../../store/answers.js';
 import { bankEntry } from '../../store/bank.js';
+import { starOf } from '../../store/favourites.js';
 import { icon } from '../../ui/icons.js';
 import { beginRound, deepenWord } from '../../ui/navigation.js';
 import { hearSentence, inlineSound, ipaGuide, sentenceWithIpa, soundLine } from '../../ui/pronunciation.js';
+import { connectStars, starButton } from '../../ui/star.js';
 import { cefrBadge, otherWays, typicalMistakes, usageBox, wordExtras } from '../../ui/word-parts.js';
 
 const MAX_EXAMPLES = 8;
@@ -57,7 +59,8 @@ function cardView(word) {
   const { ex: exercises = [], near = [], slips = [] } = bankEntry(word);
   const [, stateName] = STATE_LABELS[stateOf(word)];
   const canDeepen = !slips.length && word.type !== 'concept';
-  return html`<p class="kind" style="margin:0">${escapeHtml(word.type)}${cefrBadge(word.cefr)}</p>
+  return html`${starButton(starOf.word(word), word.item)}
+    <p class="kind" style="margin:0">${escapeHtml(word.type)}${cefrBadge(word.cefr)}</p>
     <p class="word" style="margin-top:6px">${escapeHtml(word.item)}</p>
     ${soundLine(word.item, spokenForm(word))}
     <p class="ask">${escapeHtml(word.meaning)}</p>
@@ -90,6 +93,7 @@ export function openWordCard(word) {
   dialog.innerHTML = cardView(word);
   const others = [...(bankEntry(word).near || []), ...(word.also || [])].map((other) => other.answer);
   loadSounds([word.item, word.example, ...others]).catch(() => {}); // without its symbols, the card is still useful
+  connectStars(dialog);
   onClick('#wd1', (_, button) => deepenWord(word, button), dialog);
   onClick('#wx', () => dialog.close(), dialog);
   onClick(

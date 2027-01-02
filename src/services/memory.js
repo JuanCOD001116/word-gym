@@ -10,6 +10,7 @@ import { freshFile } from './github.js';
 import { keepRoundsOfInbox, readCopy } from './offline-copy.js';
 import { INBOX, PAUSED_FILE } from './outbox.js';
 import { keepNextPart } from './story.js';
+import { addStars } from '../store/favourites.js';
 import { addFeedback } from '../store/feedback.js';
 import { addAttempts, addRoundToBank, addSavedSession, addWritings, applyRound } from '../store/apply-round.js';
 import { addToBank } from '../store/bank.js';
@@ -68,7 +69,7 @@ async function readInbox(read) {
 /** Everything that the first screen needs, or null if his words are not there: without them there is no app. */
 async function readFirst(read) {
   const file = readerOf(read);
-  const [progress, queue, saved, paused, goal, sessions, pending, decided, checkRules, sentences, inbox] =
+  const [progress, queue, saved, paused, goal, sessions, pending, decided, checkRules, sentences, stars, inbox] =
     await Promise.all([
       read(`${FOLDER}progress.jsonl`),
       read(`${FOLDER}queue.jsonl`),
@@ -80,6 +81,7 @@ async function readFirst(read) {
       file.lines('decided.jsonl'),
       file.text('instant-check.md'),
       file.lines('sentences.jsonl'),
+      file.json('favourites.json'),
       readInbox(read),
     ]);
   if (progress === null || queue === null) return null;
@@ -93,7 +95,7 @@ async function readFirst(read) {
       .map((line) => line.slice(2)),
     paused: JSON.parse(paused || 'null'),
     checkRules: instructionsOf(checkRules),
-    ...{ goal, sessions, pending, decided, sentences, inbox },
+    ...{ goal, sessions, pending, decided, sentences, stars, inbox },
   };
 }
 
@@ -106,7 +108,7 @@ function usePausedRounds(remote) {
 }
 
 function useFirst(files) {
-  const { words, waitingWords, savedWords, goal, sessions, pending, decided, checkRules, sentences } = files;
+  const { words, waitingWords, savedWords, goal, sessions, pending, decided, checkRules, sentences, stars } = files;
   const rounds = newRounds(files);
   Object.assign(state, {
     ...{ words, waitingWords, savedWords, checkRules, sentences },
@@ -117,7 +119,9 @@ function useFirst(files) {
     doneByDay: {},
     sessions: [],
     recentRounds: [],
+    favourites: stars || {},
   });
+  addStars(state.starsUnsaved);
   usePausedRounds(files.paused);
   for (const session of sessions) addSavedSession(session);
   for (const { data } of rounds) {

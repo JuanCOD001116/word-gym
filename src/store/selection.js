@@ -10,6 +10,7 @@ import { countWords, normalize } from '../lib/text.js';
 import { abilities } from './abilities.js';
 import { isOnHold } from './answers.js';
 import { exercisesOf, knownWords, lastSeen } from './bank.js';
+import { isFavourite, starOf } from './favourites.js';
 import { chanceOfRight } from './learner.js';
 import { state } from './state.js';
 import { needOf, topicNeed } from './weak-points.js';
@@ -247,7 +248,11 @@ const hardestTenseNeed = (word) =>
   );
 
 const urgencyOf = (word) =>
-  URGENCY[stateOf(word)] * 3 + daysLate(word) * 0.2 + (isInFocus(word) ? 1.2 : 0) + topicNeed(word) * 1.5;
+  URGENCY[stateOf(word)] * 3 +
+  daysLate(word) * 0.2 +
+  (isInFocus(word) ? 1.2 : 0) +
+  (isFavourite(starOf.word(word)) ? 0.8 : 0) +
+  topicNeed(word) * 1.5;
 
 export const byUrgency = (words) => [...words].sort((one, other) => urgencyOf(other) - urgencyOf(one));
 
@@ -269,7 +274,10 @@ export function newWords(count, test = () => true) {
   const near = (words) =>
     words
       .map((word) => [
-        Math.abs((CEFR.indexOf(word.cefr) + 1 || 4) - target) - topicNeed(word) + Math.random() * 1.6,
+        Math.abs((CEFR.indexOf(word.cefr) + 1 || 4) - target) -
+          topicNeed(word) -
+          (isFavourite(starOf.word(word)) ? 2 : 0) +
+          Math.random() * 1.6,
         word,
       ])
       .sort((a, b) => a[0] - b[0])

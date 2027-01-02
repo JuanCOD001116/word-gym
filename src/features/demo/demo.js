@@ -132,6 +132,7 @@ export function loadDemo() {
     writings: sampleWritings(),
     attempts: [],
     ...sampleFeedback(),
+    favourites: { 'card:demo-5': ['', 1], 'word:although': ['', 1] },
     ...sampleDays(),
     story: {
       index: { ...structuredClone(story.index), from: addDays(today(), -30) },

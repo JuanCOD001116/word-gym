@@ -4,6 +4,7 @@ import { addDays } from '../lib/dates.js';
 import { lower, normalize, tidy } from '../lib/text.js';
 import { findWord } from './answers.js';
 import { addToBank } from './bank.js';
+import { addStars } from './favourites.js';
 import { addFeedback } from './feedback.js';
 import { state } from './state.js';
 
@@ -133,6 +134,7 @@ function applySessions(round) {
 
 /** What a round changes, before GitHub adds it: only to show the right thing in the meantime. */
 export function applyRound(round) {
+  addStars(round.stars);
   applyMaterial(round);
   applyWords(round);
   applyLists(round);

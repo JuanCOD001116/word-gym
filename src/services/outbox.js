@@ -1,4 +1,5 @@
 // What leaves this device: one new file for each round, so two devices never write on each other.
+import { today } from '../lib/dates.js';
 import { localStore } from '../lib/local-store.js';
 import { toBase64 } from '../lib/text.js';
 import { quietReminders } from './day-done.js';
@@ -9,6 +10,7 @@ import { addSentRound } from './offline-copy.js';
 import { usageOfToday } from './usage.js';
 import { activityDay, snapshot } from '../store/activity.js';
 import { applyRound } from '../store/apply-round.js';
+import { takeStars } from '../store/favourites.js';
 import { takeAnswers } from '../store/learner.js';
 import { state } from '../store/state.js';
 import { dayCounts } from '../store/streak.js';
@@ -93,11 +95,20 @@ export function queueRound(data) {
     state.seenUnsaved = {};
     localStore.del('seenOut');
   }
+  const stars = takeStars();
+  if (stars) data.stars = stars;
   const answers = takeAnswers();
   if (answers.length) data.answer_diary = answers;
   const name = `${new Date().toISOString().replace(/\D/g, '').slice(0, 17)}-${Math.random().toString(36).slice(2, 6)}`;
   state.outbox.push({ name: `${name}.json`, data });
   localStore.set('unsaved', state.outbox);
+}
+
+/** The stars go together when he leaves the app, so each one is not a job for GitHub. */
+export function sendStars() {
+  if (state.isDemo || !state.connection || !Object.keys(state.starsUnsaved).length) return;
+  queueRound({ date: today(), round: 'favourites', answers: [] });
+  sendOutbox().catch(() => {}); // it stays on this device and goes later
 }
 
 // Only on this device, in case he closes the page.
