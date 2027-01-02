@@ -1,6 +1,7 @@
 // Every button that starts something arrives here, with the name of what it starts.
 import { freshRound } from './fresh-round.js';
 import { planRound, stepsOf } from './rounds.js';
+import { openSayItBetter } from '../feedback/train.js';
 import { openStory } from '../story/story.js';
 import { $, app, element } from '../../lib/dom.js';
 import { pickOne } from '../../lib/random.js';
@@ -36,6 +37,7 @@ const MAIN_SCREENS = [
   'full',
   'sounds',
   'mistakes',
+  'feedback',
   'plan',
 ];
 
@@ -102,6 +104,7 @@ export async function startActivity(mode, topic, push = 0) {
     return goHome(null, '', mode);
   }
   if (mode === 'ten') return openTenQuestions();
+  if (mode === 'better') return openSayItBetter();
   if (mode === 'story') return openStory();
   if (mode === 'box') return openBox();
   if (mode === 'learn') return openLessons(state.savedWords, 'words');

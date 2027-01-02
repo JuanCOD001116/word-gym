@@ -1,8 +1,10 @@
 // The conversation of today. It lives on this device while he talks, and one conversation is saved as one file.
+import { feedbackCard } from '../../core/feedback-card.js';
 import { correctedText } from '../../core/sentence-check.js';
 import { today } from '../../lib/dates.js';
 import { localStore } from '../../lib/local-store.js';
 import { queueRound, sendOutbox } from '../../services/outbox.js';
+import { addFeedback } from '../../store/feedback.js';
 import { addWritings, applyRound } from '../../store/apply-round.js';
 import { placeOfSaved } from '../../services/saved-list.js';
 import { state } from '../../store/state.js';
@@ -29,7 +31,7 @@ export function flushChat() {
   if (state.isDemo) return;
   const chat = localStore.get('chat', null);
   if (!chat?.out) return;
-  const { date, secs, answers, wanted, written, notes } = chat.out;
+  const { date, secs, answers, wanted, written, notes, cards = [] } = chat.out;
   chat.out = null;
   localStore.set('chat', chat);
   queueRound({
@@ -38,7 +40,7 @@ export function flushChat() {
     chat: true,
     minutes: Math.max(1, Math.min(60, Math.round(secs / 60))),
     answers,
-    ...withContent({ wanted, written, coach_notes: notes }),
+    ...withContent({ wanted, written, coach_notes: notes, feedback: cards }),
   });
   sendOutbox().catch(() => {}); // it stays on this device and goes with the next round
 }
@@ -57,10 +59,13 @@ const EFFECTS = {
     now.push(answer);
     return `${item}: ${result === 'right' ? 'goes up' : 'comes back soon'}`;
   },
-  writing({ text, errors }, out) {
+  writing({ text, errors, better, natural }, out) {
     const written = correctedText(text, 'app coach', errors);
     out.written.push(written);
     addWritings({ date: today(), written: [written] });
+    const card = feedbackCard({ from: 'chat', text, errors, better, natural });
+    out.cards = [...(out.cards || []), card];
+    addFeedback({ date: today(), feedback: [card] });
     return '';
   },
   note({ text }, out) {

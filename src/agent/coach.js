@@ -37,7 +37,7 @@ export function readCorrection(data, text, kinds) {
   );
   const better = tidy(data?.better);
   const same = better === whole || (!errors.length && all.some(onlyStyle));
-  return { english: data?.english !== false, errors, better: same ? '' : better };
+  return { english: data?.english !== false, errors, natural: data?.natural || [], better: same ? '' : better };
 }
 
 export class Team {
@@ -133,11 +133,17 @@ export class Team {
   }
 
   // ---------- the coach ----------
+  /** How he sounds: what the coach concluded in the morning, and his habits as they are now. */
+  #now() {
+    const portrait = this.memory.portrait();
+    return { habits: this.memory.habits().slice(0, 5), ...(portrait && { how_he_sounds: portrait }) };
+  }
+
   /** One turn of the conversation. "history" is [{role: 'user' | 'model', text}], and its last message is his. */
   async chat(history) {
     const book = this.#needBook();
     const tools = createTools({ memory: this.memory, contract: book.contract, skills: book.config.skills || [] });
-    const system = `${instructions(book.text, 'chat')}\n\nToday is ${this.memory.today()}.\nSTUDENT:\n${JSON.stringify(student(book.profile, this.memory.attempts().slice(-6)))}`;
+    const system = `${instructions(book.text, 'chat')}\n\nToday is ${this.memory.today()}.\nSTUDENT:\n${JSON.stringify(student(book.profile, this.memory.attempts().slice(-6), this.#now()))}`;
     let recent = history.slice(-MEMORY_OF_THE_CHAT);
     while (recent.length > 1 && recent[0].role !== 'user') recent = recent.slice(1);
     return runTurn({

@@ -1,0 +1,187 @@
+/* my feedback: his sentence with each change in its place */
+del,
+ins {
+  border-radius: 5px;
+  padding: 0 3px;
+}
+del {
+  color: var(--bad);
+  text-decoration-thickness: 2px;
+}
+del.strange {
+  color: var(--gold);
+  text-decoration: underline dotted;
+  text-underline-offset: 4px;
+}
+ins {
+  background: var(--ok-bg);
+  color: #b8f5d6;
+  font-weight: 600;
+  text-decoration: none;
+}
+.rewritten {
+  font-size: 17px;
+  line-height: 1.75;
+}
+q {
+  color: var(--soft);
+  font-style: italic;
+}
+.best {
+  background: var(--ok-bg);
+  border-radius: 14px;
+  padding: 6px 14px 12px;
+}
+.swaps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.swaps li {
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.swaps li:first-child {
+  border-top: 0;
+}
+.swaps p {
+  margin: 4px 0 0;
+}
+.better1 span {
+  color: var(--soft);
+}
+.train1 {
+  border-color: var(--go);
+}
+/* how he sounds */
+.portrait1 {
+  margin-top: 22px;
+  padding: 4px 0 4px 18px;
+  border-left: 4px solid var(--talk);
+}
+.portrait1 h2 {
+  margin: 0 0 6px;
+}
+.portrait1 h3 {
+  font-size: 16px;
+  margin: 14px 0 2px;
+}
+/* the habits */
+.habits1 {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.habits1 button {
+  width: 100%;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+  padding: 13px 4px;
+  display: grid;
+  gap: 5px;
+}
+.habits1 [aria-pressed='true'] {
+  background: var(--raise);
+  box-shadow: inset 4px 0 0 var(--go);
+  padding-left: 14px;
+}
+.habits1 .top1 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.habits1 em {
+  flex: none;
+  font-style: normal;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--bad);
+}
+.habits1 em.new {
+  color: var(--soft);
+}
+.habits1 em.improving {
+  color: var(--gold);
+}
+.habits1 em.closed {
+  color: var(--go);
+}
+.habits1 small {
+  color: var(--soft);
+  font-size: 13px;
+}
+.habits1 .ex1 {
+  overflow-wrap: anywhere;
+}
+.dots1 {
+  display: flex;
+  gap: 4px;
+  flex: none;
+}
+.dots1 i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+}
+.dots1 i.on {
+  background: var(--bad);
+  border-color: var(--bad);
+}
+/* the cards */
+.day1 {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--soft);
+  margin: 24px 0 8px;
+}
+.card1 {
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  margin-bottom: 10px;
+}
+.card1[open] {
+  border-color: var(--soft);
+}
+.card1 > summary {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 13px 14px;
+  list-style: none;
+  cursor: pointer;
+}
+.card1 > summary::-webkit-details-marker {
+  display: none;
+}
+.card1 > summary svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin-top: 2px;
+  color: var(--talk);
+}
+.card1 > summary b {
+  display: block;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.card1 > summary small {
+  display: block;
+  color: var(--soft);
+  font-size: 13px;
+  margin-top: 3px;
+}
+.card1 > div {
+  padding: 0 14px 14px;
+}
+.card1 h4 {
+  margin: 18px 0 4px;
+}
+.model1 {
+  margin-top: 28px;
+}

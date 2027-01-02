@@ -1,10 +1,11 @@
 // Ten questions, weakest first: a bit of every skill, dealt by what he needs, and two new things.
 import * as Agent from '../../agent/index.js';
 import { AREAS_UI, DEALT_QUESTIONS, reasonText } from '../../core/areas.js';
+import { coachBox } from '../coach/diagnosis.js';
 import { areasToAsk } from '../home/day-path.js';
 import { correctLateAnswers } from './late-marks.js';
 import { makeQuestion } from './makers/index.js';
-import { reportView, tenToSave, totalOf } from './report.js';
+import { logsOf, reportView, tenToSave, totalOf } from './report.js';
 import { $, app } from '../../lib/dom.js';
 import { html } from '../../lib/html.js';
 import { escapeHtml } from '../../lib/text.js';
@@ -13,7 +14,9 @@ import { recordActivity, saveAndReport } from '../../services/outbox.js';
 import { playEffect } from '../../services/sound-effects.js';
 import { canSpeak } from '../../services/speech.js';
 import { minutesSpent } from '../../store/activity.js';
+import { attemptOfTen } from '../../store/attempts.js';
 import { markSeen } from '../../store/bank.js';
+import { noteAnswer } from '../../store/learner.js';
 import { state } from '../../store/state.js';
 import { currentLevel } from '../../store/streak.js';
 import { weakMap } from '../../store/weak-points.js';
@@ -134,17 +137,22 @@ class TenQuestions {
       </p>
       <div id="tq"></div>`;
     const box = $('#tq');
-    const ask = () => question.draw(box, (isRight, explanation) => this.answer(question, box, isRight, explanation));
+    this.shownAt = Date.now();
+    const ask = () =>
+      question.draw(box, (isRight, explanation, given) => this.answer(question, box, { isRight, explanation, given }));
     if (!question.card) return ask();
     box.innerHTML = html`${question.card}<button class="go" id="kn">Now a question about it</button>`;
     $('#kn').onclick = () => {
+      this.shownAt = Date.now();
       scrollTo(0, 0);
       ask();
     };
   }
 
-  answer(question, box, isRight, explanation) {
+  answer(question, box, { isRight, explanation, given }) {
     question.isRight = isRight;
+    if (isRight === false) question.log = attemptOfTen(question, given);
+    this.noteForTheModel(question);
     question.off?.();
     if (isRight !== null) {
       question.whenAnswered?.(isRight);
@@ -157,6 +165,13 @@ class TenQuestions {
     $('#next').focus({ preventScroll: true });
     const { bottom } = $('.fb', box).getBoundingClientRect();
     if (bottom > innerHeight - 130) scrollBy({ top: bottom - innerHeight + 140 });
+  }
+
+  /** The model learns from the questions about his words. */
+  noteForTheModel({ r: word, kind, ex, x, mode, isRight }) {
+    if (!word || mode === 'taught' || isRight === null) return;
+    const seconds = (Date.now() - this.shownAt) / 1000;
+    noteAnswer(word, { kind, level: ex?.l, exercise: x, result: isRight ? 'right' : 'wrong', seconds });
   }
 
   /** What he said and wrote goes to Gemini now, all together. */
@@ -182,6 +197,7 @@ class TenQuestions {
     app.innerHTML = reportView({ questions, corrections, levelBefore, weakest: weakMap()[0] });
     const { right, total } = totalOf(questions);
     this.connectReport(right, total);
+    coachBox($('#cb'), logsOf(questions));
     playEffect('end');
     if (total && right === total) dropPlates();
     await saveAndReport($('#sv'));

@@ -1,8 +1,10 @@
 // The tab Progress: level, streak, what to train next, skills and words.
 import { formatKilos, GEAR, kilosForLevel } from '../../core/leveling.js';
 import { DAYS_FOR_A_SHIELD, MOST_SHIELDS } from '../../core/shields.js';
+import { feedbackLink } from '../feedback/feedback.js';
 import { weakestList } from '../practise/weakest.js';
 import { thenAndNow } from '../story/then-and-now.js';
+import { modelCard } from './model-card.js';
 import { goalView, skillsView } from './skills-graph.js';
 import { addDays, today } from '../../lib/dates.js';
 import { html } from '../../lib/html.js';
@@ -70,7 +72,7 @@ export function progressTab({ mastered, improving, weak, streak, kilos, level })
     ${goalView()}
     <h2>What to train next</h2>
     <p class="soft small">The most urgent is first.</p>
-    ${weakestList()}
+    ${weakestList()} ${feedbackLink()}
     <h2>Your four skills</h2>
     ${skillsView()}
     <button class="tutor1" data-go="mistakes">
@@ -79,7 +81,7 @@ export function progressTab({ mastered, improving, weak, streak, kilos, level })
         ><small>${mistakes ? `${mistakes} in the last 7 days. See each kind` : 'None in the last 7 days'}</small></span
       >
     </button>
-    ${thenAndNow()}
+    ${modelCard()}${thenAndNow()}
     <h2>Your words</h2>
     <div class="nums">
       <div><b>${mastered}</b>mastered</div>

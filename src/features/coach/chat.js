@@ -23,6 +23,10 @@ import { mistakeList } from '../../ui/word-parts.js';
 const QUICK_QUESTIONS = [
   ['Why do I fail?', 'What do I fail most, and why?'],
   ['Ask me something', 'Ask me three questions about my hard words, one at a time.'],
+  [
+    'How do I sound?',
+    'How do I sound when I speak and write? Use my feedback, and tell me the one change that helps me most.',
+  ],
   ['Plan my day', 'What should I do today, and why?'],
   ['Correct my English', 'I want to write you something, and you correct it.'],
   ['Explain a word', 'Explain the difference between two words that I mix up.'],
@@ -208,9 +212,7 @@ class CoachChat {
   receive({ text, effects }, correction) {
     const seconds = Math.min(MAX_TURN_SECONDS, Math.round((Date.now() - this.#lastTurnAt) / 1000));
     this.#lastTurnAt = Date.now();
-    const all = correction
-      ? [...effects, { type: 'writing', text: correction.text, errors: correction.errors }]
-      : effects;
+    const all = correction ? [...effects, { ...correction, type: 'writing' }] : effects;
     const said = applyEffects(all, this.chat, seconds);
     if (correction) this.chat.list.at(-1).fix = { errors: correction.errors, better: correction.better };
     const activity = effects.find((effect) => effect.type === 'activity');

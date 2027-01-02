@@ -1,4 +1,5 @@
 // The correction of a talk: what is saved and what he reads.
+import { cardsOfPractice } from '../../core/feedback-card.js';
 import { correctedText } from '../../core/sentence-check.js';
 import { stemOfItem } from '../../core/word-state.js';
 import { html } from '../../lib/html.js';
@@ -7,7 +8,15 @@ import { findWord } from '../../store/answers.js';
 import { kilo } from '../../ui/kilo.js';
 import { celebration, RETURN_LABELS } from '../../ui/page.js';
 import { hearSentence, inlineSound, sentenceWithIpa } from '../../ui/pronunciation.js';
-import { adviceView, bandsView, errorList, markedText, usedWordsLine } from '../../ui/word-parts.js';
+import {
+  adviceView,
+  bandsView,
+  errorList,
+  KEPT_IN_FEEDBACK,
+  markedText,
+  naturalList,
+  usedWordsLine,
+} from '../../ui/word-parts.js';
 
 const PART_OF = { p1: 'part 1', p2: 'part 2', p3: 'part 3', live: 'conversation' };
 
@@ -29,6 +38,16 @@ function wordsPerMinute(answers) {
   return seconds > 15 ? Math.round((words / seconds) * 60) : 0;
 }
 
+/** What he read aloud is not his own English, so it has no card. */
+const cardsOf = (correction) =>
+  cardsOfPractice(
+    'speaking',
+    correction.answers
+      .filter(({ question }) => !question.aloud)
+      .map(({ question, text, errors, natural, better }) => ({ ask: question.ask, text, errors, natural, better })),
+    correction,
+  );
+
 export const talkToSave = ({ kind, round, title, minutes, correction, usedWords }) => ({
   round,
   minutes,
@@ -36,6 +55,7 @@ export const talkToSave = ({ kind, round, title, minutes, correction, usedWords 
   written: correction.answers
     .filter((answer) => answer.errors.length)
     .map((answer) => correctedText(answer.text, 'app speaking', answer.errors)),
+  feedback: cardsOf(correction),
   exam: { skill: 'speaking', band: correction.band, note: correction.next },
   skills: { speaking: { ...correction.bands, ...(PART_OF[kind] && { [PART_OF[kind]]: correction.band }) } },
   work: {
@@ -56,12 +76,12 @@ export const talkToSave = ({ kind, round, title, minutes, correction, usedWords 
 
 const recording = ({ url }) => (url ? html`<audio controls src="${url}" style="width:100%"></audio>` : '');
 
-const answerView = ({ question, text, errors, better }) =>
+const answerView = ({ question, text, errors, natural, better }) =>
   html`<section class="rev">
     <h3>${escapeHtml(question.ask)}</h3>
     ${recording(question)}
     <p class="mine1">${text ? markedText(text, errors) : 'No clear voice here.'}</p>
-    ${errorList(errors)}${
+    ${errorList(errors)}${naturalList(natural)}${
       better && !question.aloud
         ? html`<h4>At band 8</h4>
             ${sentenceWithIpa(better)}${hearSentence(better)}`
@@ -99,7 +119,7 @@ export function reportView({ correction, usedWords, levelBefore, how }) {
     ${speed ? html`<p class="soft small">${speed} words per minute. Natural speech is between 110 and 160.</p>` : ''}
     ${adviceView(correction)}${usedWordsLine(usedWords)}
     <h2>What you said (${mistakes} ${mistakes === 1 ? 'mistake' : 'mistakes'})</h2>
-    ${answers.map(answerView).join('')}${soundsView(sounds)}
+    ${answers.map(answerView).join('')}${soundsView(sounds)} ${KEPT_IN_FEEDBACK}
     ${how ? '' : '<button class="go" id="ag">Say it again, better</button>'}<button
       id="hm"
       ${how ? 'class="go"' : ''}

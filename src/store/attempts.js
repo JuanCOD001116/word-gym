@@ -1,6 +1,7 @@
 // His wrong answers, with the question and what he wrote, so the coach can explain them.
 import { fullSentence, GAP, VERB } from '../core/exercises.js';
 import { answerText, rightAnswers } from '../core/ielts-questions.js';
+import { newId } from '../lib/ids.js';
 import { bankEntry } from './bank.js';
 
 export const attemptToSave = ({ id, item, kind, ask, given, want, full, result }) => ({
@@ -14,11 +15,13 @@ export const attemptToSave = ({ id, item, kind, ask, given, want, full, result }
   result,
 });
 
-export const diagnosisToSave = ({ id, cause, confidence, rule_name, why }) => ({
+export const diagnosisToSave = ({ id, cause, confidence, rule_name, rule, trick, why }) => ({
   id,
   cause,
   confidence: confidence || 'medium',
   rule_name: rule_name || '',
+  ...(rule && { rule }),
+  ...(trick && { trick }),
   why,
 });
 
@@ -69,15 +72,24 @@ export function attemptOf(step, result, details, slips, id) {
   };
 }
 
+/** A wrong answer of the ten questions: about one of his words, or a piece of an exam. */
+export function attemptOfTen({ r: word, ex, kind, about }, given) {
+  if (word) {
+    const want = ex && (kind === 'gap' ? ex.s.match(GAP)?.[1].split('/')[0] : ex.a);
+    const reasons = ex?.no;
+    return attemptOf({ r: word, ex, kind }, 'wrong', { given, want, reasons }, [], newId());
+  }
+  return about ? { ...about, id: newId(), given: given || 'no idea', result: 'wrong', slips: [] } : null;
+}
+
 /** The same for listening and reading, where the answers are not words of his memory. */
 export function examAttempts(text, mine, rights, skill) {
-  const id = () => `${new Date().toISOString().replace(/\D/g, '')}-${Math.random().toString(36).slice(2, 6)}`;
   return text.q
     .map((question, i) =>
       rights[i]
         ? null
         : {
-            id: id(),
+            id: newId(),
             item: text.title,
             kind: question.t === 'tfn' ? 'reading-tfn' : skill,
             ask: question.s.replace(/\{.*?\}/, '____'),

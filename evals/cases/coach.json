@@ -63,5 +63,17 @@
     "tools": ["weak_points"],
     "text": "(measure|measured|test|no data|not enough|yet)",
     "not": "band [4-9]|you spend|(at|is) [1-9][0-9]?%"
+  },
+  {
+    "name": "says how he sounds with his own words",
+    "say": "How do I sound when I speak?",
+    "tools": ["my_feedback", "my_habits"],
+    "text": "depends of|depends on|explain me"
+  },
+  {
+    "name": "remembers what it told him before",
+    "say": "What did you tell me before about the word explain?",
+    "tools": ["my_feedback"],
+    "text": "explain"
   }
 ]

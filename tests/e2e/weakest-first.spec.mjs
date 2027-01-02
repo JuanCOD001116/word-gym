@@ -26,11 +26,13 @@ test('ten questions: every kind can be answered, and the round says how each par
   }
   await expect(page.locator('.end h2')).toContainText(' of ');
   await saved(page);
-  const d = (await inbox(request)).at(-1);
-  expect(d.round).toBe('Ten questions');
+  const d = (await inbox(request)).find((round) => round.round === 'Ten questions');
   expect(Object.keys(d.skills).length).toBeGreaterThan(1);
   expect(d.exam.every((x) => x.total > 0 || x.band > 0)).toBe(true);
   await expect(page.locator('.weak1')).toContainText('Next,');
+  // the coach knows what he failed, and how his own sentences sound better
+  if (d.attempts) for (const attempt of d.attempts) expect(attempt.given && attempt.want).toBeTruthy();
+  expect(d.feedback.every((card) => card.said && ['speaking', 'writing'].includes(card.from))).toBe(true);
 });
 
 test('the day changes with the time that he has, and it does not move while he trains', async ({ page }) => {

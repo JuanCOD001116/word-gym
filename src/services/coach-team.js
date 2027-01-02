@@ -10,6 +10,7 @@ import { gemini, isGeminiResting } from './gemini.js';
 import { githubFile } from './github.js';
 import { findWord } from '../store/answers.js';
 import { bankEntry, exercisesOf, lastSeen } from '../store/bank.js';
+import { feedbackForTheCoach, habitsForTheCoach } from '../store/feedback.js';
 import { countMistakes, sentencesFixed } from '../store/mistakes.js';
 import { state } from '../store/state.js';
 import { weakMap } from '../store/weak-points.js';
@@ -44,6 +45,9 @@ const coachMemory = {
         .slice(0, 8)
         .map((part) => ({ part: part.sub, ready: Math.round(part.ready * 100), answers: part.asked })),
     })),
+  feedback: feedbackForTheCoach,
+  habits: habitsForTheCoach,
+  portrait: () => state.portrait,
   writingRules: () => state.coachBook.profile?.writing_mistakes || [],
   exercisesOf: (word) =>
     exercisesOf(word)

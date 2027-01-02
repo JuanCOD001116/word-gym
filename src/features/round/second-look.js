@@ -1,7 +1,7 @@
 // After a test he can disagree with a correction: Gemini reads it now, or it waits for a decision.
-import { newId } from './result/outcome.js';
 import { today } from '../../lib/dates.js';
 import { element } from '../../lib/dom.js';
+import { newId } from '../../lib/ids.js';
 import { html } from '../../lib/html.js';
 import { escapeHtml, tidy } from '../../lib/text.js';
 import { judgeSentence } from '../../services/answer-judge.js';

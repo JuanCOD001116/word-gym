@@ -5,6 +5,7 @@
 import { readFileSync, appendFileSync } from 'node:fs';
 import { GeminiClient } from '../src/agent/gemini.js';
 import { Team } from '../src/agent/coach.js';
+import { instructions, schemaOf } from '../src/agent/prompts.js';
 
 const PASS = 0.8;
 const { BACKUP } = process.env;
@@ -132,6 +133,26 @@ const memory = {
   infoOf: () => ({}),
   attempts: () => attempts,
   writingRules: () => profile.writing_mistakes,
+  feedback: ({ about = '' }) =>
+    [
+      {
+        ...{ date: '2027-01-08', where: 'speaking', question: 'Do you like museums?' },
+        ...{ he_said: 'Yes, but it depends of the museum.', sounds_better: 'Yes, but it depends on the museum.' },
+        changes: ['"depends of" > "depends on": Depend always goes with on.'],
+      },
+      {
+        ...{ date: '2027-01-06', where: 'chat', he_said: 'Can you explain me this word?' },
+        sounds_better: 'Can you explain this word to me?',
+        changes: ['"explain me" > "explain to me": Explain needs to before the person.'],
+      },
+    ].filter((card) => JSON.stringify(card).toLowerCase().includes(about.toLowerCase())),
+  habits: () => [
+    {
+      ...{ habit: 'preposition', name: 'Prepositions', state: 'open', texts_with_it: 4, clean_texts_since: 0 },
+      his_words: ['"depends of" > "depends on"', '"explain me" > "explain to me"'],
+    },
+  ],
+  portrait: () => null,
   exercisesOf: () => [],
   skill: async (n) => readFileSync(`${vault}/.agents/skills/${n}/SKILL.md`, 'utf8'),
   topics: () => ['connectors', 'conditionals and wishes'],
@@ -304,6 +325,35 @@ for (const c of casesOf('finder')) {
         ['too long', found.meaning.split(' ').length <= 20],
       ]),
       `${found.item} (${found.type}): ${found.meaning}`,
+    ];
+  });
+}
+const texts = casesOf('feedback');
+let feedback = [];
+let feedbackFail = '';
+try {
+  feedback = await team.ask('examiner', {
+    system: instructions(text, 'polish'),
+    input: `TEXTS:\n${JSON.stringify(texts.map((c, i) => ({ n: i + 1, from: c.from, question: '', text: c.say })))}`,
+    schema: schemaOf(contract, 'polish'),
+    ms: 45_000,
+  });
+} catch (e) {
+  feedbackFail = `${e.status} ${e.message}`;
+}
+for (const [i, c] of texts.entries()) {
+  await run('feedback', c.name, async () => {
+    const x = feedback.find((one) => one.n === i + 1);
+    if (!x) return [check([[`no answer ${feedbackFail}`, false]]), ''];
+    const changes = [...x.errors.map((e) => [e.wrong, e.right]), ...x.natural.map((e) => [e.said, e.better])];
+    return [
+      check([
+        ['it quotes what he did not say', changes.every(([his]) => c.say.includes(his))],
+        c.clean
+          ? [`it changes what is right: ${changes.join(' · ')}`, !changes.length]
+          : ['it does not improve it', changes.length && has(`${changes.map(([, his]) => his)} ${x.better}`, c.better)],
+      ]),
+      `${changes.map(([his, better]) => `${his} > ${better}`).join('; ')} · ${x.better}`,
     ];
   });
 }

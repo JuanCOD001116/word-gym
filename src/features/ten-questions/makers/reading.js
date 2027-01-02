@@ -63,6 +63,13 @@ export function makeReading(used) {
     return [answers.some((answer) => lettersOnly(answer) === lettersOnly(given)), answerLine(answers[0]) + reason];
   };
   return {
+    about: {
+      item: text.title,
+      kind: question.t === 'tfn' ? 'reading-tfn' : 'reading',
+      ask: question.s.replace(/\{.*?\}/, '____'),
+      want: rightAnswers(question)[0],
+      full: question.why || '',
+    },
     sub: [QUESTION_NAMES[questionGroup(question)]],
     tag: tagOf(question),
     draw:

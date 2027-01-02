@@ -254,9 +254,67 @@ const STORY_INDEX = {
   from: day(0),
   parts: [...STORY.index.parts, { ...STORY.index.parts[0], part: 2, title: 'Two', chapters: [LAST] }],
 };
+/** Two days of feedback, in two months: one card comes back today, and the chat is only for the coach. */
+const fixed = (wrong, right, kind) => ({ wrong, right, kind, rule: 'a rule', why: `Because of ${right}.` });
+const CARDS = [
+  {
+    ...{ id: 'c1', date: day(-40), from: 'writing', ask: 'Should museums be free?' },
+    ...{
+      said: 'The culture depends of the people.',
+      better: 'Culture depends on people.',
+      next: 'Look at every "the".',
+    },
+    fixes: [fixed('The culture', 'Culture', 'article'), fixed('depends of', 'depends on', 'preposition')],
+    review: { level: 1, next: day(0), history: [[day(-3), 'right', 'x']] },
+  },
+  {
+    ...{ id: 'c2', date: day(0), from: 'speaking', ask: 'What do you do at weekends?' },
+    ...{ said: 'It depends of the weather, I think.', better: 'It depends on the weather, I think.' },
+    fixes: [fixed('depends of', 'depends on', 'preposition')],
+  },
+  {
+    ...{ id: 'c3', date: day(0), from: 'chat', said: 'Can you explain me this word please?' },
+    better: 'Can you explain it?',
+  },
+];
+const monthOf = (card) => card.date.slice(0, 7);
+const PORTRAIT = {
+  ...{ date: day(0), cards: 5, voice: 'You are clear <b>always</b>.', next: 'Look at the preposition.' },
+  strengths: [{ text: 'You answer first.', quote: 'It depends' }],
+  habits: [{ name: 'of for on', what: 'You translate.', instead: 'Think on.', quotes: ['depends of'] }],
+};
+const DRILL = {
+  habit: 'preposition',
+  ex: [
+    {
+      k: 'c',
+      l: 2,
+      s: 'The price depends {} the day.',
+      a: 'on',
+      no: [
+        ['of', 'It is Spanish'],
+        ['in', 'No'],
+        ['at', 'No'],
+      ],
+    },
+  ],
+};
+const FEEDBACK = Object.fromEntries(
+  [...new Set(CARDS.map(monthOf))].map((month) => [
+    `00-System/feedback/${month}.jsonl`,
+    `${CARDS.filter((card) => monthOf(card) === month)
+      .map((card) => JSON.stringify(card))
+      .join('\n')}\n`,
+  ]),
+);
+
 const jsonl = (l) => `${l.map((x) => JSON.stringify(x)).join('\n')}\n`;
 /** The files of the vault as they are before each test: { path: text } */
 export const newVault = () => ({
+  ...FEEDBACK,
+  '00-System/feedback/index.json': JSON.stringify({ months: [...new Set(CARDS.map(monthOf))].sort() }),
+  '00-System/agent/portrait.json': JSON.stringify(PORTRAIT),
+  '00-System/habit-drills.jsonl': jsonl([DRILL]),
   '00-System/progress.jsonl': jsonl(PROGRESS),
   '00-System/queue.jsonl': jsonl(QUEUE),
   '00-System/bank.jsonl': jsonl(BANK),

@@ -34,6 +34,7 @@ export function showQuestion() {
   if (!step) return finishRound();
   chooseExercise(step); // it can change the kind of the question
   state.activity.answered = false;
+  state.activity.shownAt = Date.now();
   drawProgress();
   scrollTo(0, 0);
   (QUESTIONS[step.kind] || askGap)(step);

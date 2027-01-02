@@ -4,6 +4,7 @@ import { STATE_LABELS, stateOf } from '../../core/word-state.js';
 import { countdownView } from './countdown.js';
 import { dayOptionsView, dayPath } from './day-path.js';
 import { pathView } from './path-view.js';
+import { trainCard } from '../feedback/feedback.js';
 import { planCard } from '../plan/plan.js';
 import { reminderCard } from '../reminders/reminders.js';
 import { addDays, hourInColombia, today, weekday } from '../../lib/dates.js';
@@ -12,6 +13,7 @@ import { localStore } from '../../lib/local-store.js';
 import { capitalize, escapeHtml } from '../../lib/text.js';
 import { queueRound, sendOutbox } from '../../services/outbox.js';
 import { currentSession } from '../../store/flow.js';
+import { dueCards } from '../../store/feedback.js';
 import { byUrgency, dueWords, unreadDecisions } from '../../store/selection.js';
 import { state } from '../../store/state.js';
 import { icon } from '../../ui/icons.js';
@@ -132,7 +134,7 @@ export function todayTab({ streak }) {
         : ''
     }
     <h2>Your three missions</h2>
-    ${dayOptionsView()}${pathView(steps)}${coachCard()}${reminderCard()}
+    ${dayOptionsView()}${pathView(steps)}${dueCards().length ? trainCard() : ''}${coachCard()}${reminderCard()}
     ${todayWords()}${
       state.isDemo
         ? ''

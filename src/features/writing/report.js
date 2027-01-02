@@ -1,4 +1,5 @@
 // The correction of a text: what is saved and what he reads.
+import { cardsOfPractice } from '../../core/feedback-card.js';
 import { correctedText } from '../../core/sentence-check.js';
 import { stemOfItem } from '../../core/word-state.js';
 import { html } from '../../lib/html.js';
@@ -6,7 +7,15 @@ import { escapeHtml, lower, tidy } from '../../lib/text.js';
 import { kilo } from '../../ui/kilo.js';
 import { celebration, RETURN_LABELS } from '../../ui/page.js';
 import { sentenceWithIpa } from '../../ui/pronunciation.js';
-import { adviceView, bandsView, errorList, markedText, usedWordsLine } from '../../ui/word-parts.js';
+import {
+  adviceView,
+  bandsView,
+  errorList,
+  KEPT_IN_FEEDBACK,
+  markedText,
+  naturalList,
+  usedWordsLine,
+} from '../../ui/word-parts.js';
 
 /** The words that he had to use, if they are in the text and without a mistake. */
 export function wordsUsedWell(words, text, errors) {
@@ -18,11 +27,14 @@ export function wordsUsedWell(words, text, errors) {
   });
 }
 
+const pick = ({ errors, natural, better }) => ({ errors, natural, better });
+
 export const textToSave = ({ task, round, minutes, text, correction, usedWords }) => ({
   round,
   minutes,
   answers: usedWords.map((word) => ({ item: word.item, result: 'right', mode: 'use' })),
   written: [correctedText(text, 'app writing', correction.errors)],
+  feedback: cardsOfPractice('writing', [{ ask: task.question, text, ...pick(correction) }], correction),
   exam: { skill: 'writing', band: correction.band, note: correction.next },
   skills: { writing: { ...correction.bands, [task.part]: correction.band } },
   work: {
@@ -53,7 +65,7 @@ const upgradesView = (upgrades) =>
     : '';
 
 export function reportView({ correction, text, words, minutes, usedWords, levelBefore, how }) {
-  const { band, bands, reasons, errors, upgrades, better } = correction;
+  const { band, bands, reasons, errors, natural, upgrades, better } = correction;
   return html`<div class="end">
       ${kilo(band >= 6.5 ? 'cheer' : 'happy')}
       <h2>Around band ${band}</h2>
@@ -67,13 +79,13 @@ export function reportView({ correction, text, words, minutes, usedWords, levelB
     ${bandsView(bands, reasons)}${adviceView(correction)}${usedWordsLine(usedWords)}
     <h2>Your text (${errors.length} ${errors.length === 1 ? 'mistake' : 'mistakes'})</h2>
     <p class="mine1">${markedText(text, errors)}</p>
-    ${errorList(errors)}${upgradesView(upgrades)}${
+    ${errorList(errors)}${naturalList(natural)}${upgradesView(upgrades)}${
       better
         ? html`<h2>Your weakest paragraph, at band 8</h2>
             <div class="fb">${sentenceWithIpa(better)}</div>`
         : ''
     }
-    ${how ? '' : '<button class="go" id="ag">Write it again, better</button>'}<button
+    ${KEPT_IN_FEEDBACK} ${how ? '' : '<button class="go" id="ag">Write it again, better</button>'}<button
       id="hm"
       ${how ? 'class="go"' : ''}
       style="width:100%;text-align:center;margin-top:10px"

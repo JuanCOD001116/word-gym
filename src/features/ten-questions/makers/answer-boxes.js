@@ -1,5 +1,5 @@
 // The two ways of answering: choosing an option or writing. Each one gives draw(box, done).
-// done(isRight, explanation): isRight is null when the answer is corrected later.
+// done(isRight, explanation, given): isRight is null when the answer is corrected later.
 import { $, element } from '../../../lib/dom.js';
 import { html } from '../../../lib/html.js';
 import { escapeHtml, tidy } from '../../../lib/text.js';
@@ -18,7 +18,7 @@ export const choiceBox =
         for (const other of buttons) other.disabled = true;
         buttons[options.indexOf(answer)].classList.add('ok');
         if (!isRight) button.classList.add('no');
-        done(isRight, explain(isRight, options[i]));
+        done(isRight, explain(isRight, options[i]), options[i]);
       };
     });
   };
@@ -54,7 +54,8 @@ export const writtenBox =
       if (!text || input.disabled) return;
       input.disabled = true;
       $('#f .go').hidden = true;
-      done(...check(text));
+      const [isRight, explanation] = check(text);
+      done(isRight, explanation, text);
     };
   };
 

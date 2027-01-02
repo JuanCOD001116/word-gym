@@ -9,6 +9,7 @@ import { addSentRound } from './offline-copy.js';
 import { usageOfToday } from './usage.js';
 import { activityDay, snapshot } from '../store/activity.js';
 import { applyRound } from '../store/apply-round.js';
+import { takeAnswers } from '../store/learner.js';
 import { state } from '../store/state.js';
 import { dayCounts } from '../store/streak.js';
 
@@ -92,6 +93,8 @@ export function queueRound(data) {
     state.seenUnsaved = {};
     localStore.del('seenOut');
   }
+  const answers = takeAnswers();
+  if (answers.length) data.answer_diary = answers;
   const name = `${new Date().toISOString().replace(/\D/g, '').slice(0, 17)}-${Math.random().toString(36).slice(2, 6)}`;
   state.outbox.push({ name: `${name}.json`, data });
   localStore.set('unsaved', state.outbox);

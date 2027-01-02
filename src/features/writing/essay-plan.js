@@ -1,5 +1,6 @@
 // Five minutes to plan an essay: the part that decides the band.
 import { PLAN_PARTS, PLAN_SCHEMA } from '../../core/schemas.js';
+import { cardsOfPractice } from '../../core/feedback-card.js';
 import { correctedText, validErrors } from '../../core/sentence-check.js';
 import { SAMPLE_PLAN } from '../../demo/samples.js';
 import { $, app } from '../../lib/dom.js';
@@ -84,6 +85,19 @@ const askExaminer = (task, plan) =>
         { temperature: 0.3, ms: 45000 },
       );
 
+/** Each part that can be better is a card, with the comment about it as the reason. */
+function cardsOfPlan(plan, { comments = [], better = [] }, errors) {
+  const improved = PLAN_PARTS.filter(([part]) => plan[part] && better.some((one) => one.part === part));
+  const answers = improved.map(([part, label]) => ({
+    ask: label,
+    text: plan[part],
+    better: better.find((one) => one.part === part).text,
+    errors: errors.filter((error) => plan[part].includes(error.wrong)),
+    next: comments.find((one) => one.part === part)?.note,
+  }));
+  return cardsOfPractice('plan', answers);
+}
+
 export function openEssayPlan(keepTask) {
   const task = keepTask || nextUnasked('plan', state.prompts.task2);
   const page = openPage('Plan an essay', () => goHome(null, '', 'writing'));
@@ -113,6 +127,7 @@ export function openEssayPlan(keepTask) {
       chat: true,
       minutes: minutesSpent(),
       answers: [],
+      feedback: cardsOfPlan(plan, opinion, errors),
       ...(errors.length && { written: [correctedText(text.slice(0, 900), '', errors)] }),
     });
     scrollTo(0, 0);

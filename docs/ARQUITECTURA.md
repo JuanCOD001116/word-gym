@@ -108,32 +108,34 @@ Lo que trabaja con la app cerrada está en Python, en el repositorio privado, y 
 
 ### Dónde está cada función
 
-| En la app                                         | Archivo                                                                                                                                                                     |
-| :------------------------------------------------ | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Leer tu memoria y guardar cada ronda              | [`memory.js`](../src/services/memory.js), [`outbox.js`](../src/services/outbox.js), [`github.js`](../src/services/github.js)                                                |
-| Racha                                             | [`streak.js`](../src/store/streak.js)                                                                                                                                       |
-| IPA y voces                                       | [`dictionary.js`](../src/services/dictionary.js), [`speech.js`](../src/services/speech.js), [`pronunciation.js`](../src/ui/pronunciation.js)                                |
-| Qué ejercicio toca y su dificultad                | [`selection.js`](../src/store/selection.js)                                                                                                                                 |
-| Una ronda, pregunta por pregunta                  | [`features/round/`](../src/features/round)                                                                                                                                  |
-| Cada tipo de pregunta                             | [`round/questions/`](../src/features/round/questions)                                                                                                                       |
-| Corregir una oración y reconocer el tiempo verbal | [`sentence-check.js`](../src/core/sentence-check.js), [`verb-tenses.js`](../src/core/verb-tenses.js)                                                                        |
-| Aprender lo que guardaste                         | [`features/lessons/`](../src/features/lessons)                                                                                                                              |
-| Listening, números y reading                      | [`listening.js`](../src/features/listening/listening.js), [`numbers.js`](../src/features/listening/numbers.js), [`reading.js`](../src/features/reading/reading.js)          |
-| Speaking, writing y pronunciación                 | [`speaking.js`](../src/features/speaking/speaking.js), [`writing.js`](../src/features/writing/writing.js), [`sounds.js`](../src/features/sounds/sounds.js)                  |
-| Exámenes                                          | [`sunday-exam.js`](../src/features/exam/sunday-exam.js), [`full-exam.js`](../src/features/exam/full-exam.js)                                                                |
-| Coach                                             | [`features/coach/`](../src/features/coach)                                                                                                                                  |
-| Armar una sesión                                  | [`session-plan.js`](../src/features/practise/session-plan.js), [`session-builder.js`](../src/features/practise/session-builder.js)                                          |
-| **Lo más débil**                                  | [`weak-points.js`](../src/store/weak-points.js), [`weakest.js`](../src/features/practise/weakest.js)                                                                        |
-| **El camino del día**                             | [`day-path.js`](../src/features/home/day-path.js)                                                                                                                           |
-| **Plan por semanas**                              | [`week-plan.js`](../src/core/week-plan.js) (el cálculo), [`exam-plan.js`](../src/store/exam-plan.js) (tus datos), [`plan.js`](../src/features/plan/plan.js) (la pantalla)   |
-| **Misiones, historia, candados y cofres**         | [`missions.js`](../src/features/home/missions.js), [`features/story/`](../src/features/story), [`rewards.js`](../src/store/rewards.js), [`locks.js`](../src/store/locks.js) |
-| Escudos de la racha, y qué día cuenta             | [`shields.js`](../src/core/shields.js), [`study-day.js`](../src/core/study-day.js), [`streak.js`](../src/store/streak.js)                                                   |
-| Tú contra tú                                      | [`then-and-now.js`](../src/store/then-and-now.js)                                                                                                                           |
-| Trabajar sin conexión                             | [`offline-copy.js`](../src/services/offline-copy.js), [`sw.js`](../sw.js)                                                                                                   |
-| Registro de errores                               | [`error-log.js`](../src/services/error-log.js), [`error-text.js`](../src/core/error-text.js)                                                                                |
-| **Tocar palabras en cualquier texto**             | [`features/touch/`](../src/features/touch), [`expressions.js`](../src/core/expressions.js), [`picked-words.js`](../src/services/picked-words.js)                            |
-| **Ronda de 10**                                   | [`features/ten-questions/`](../src/features/ten-questions)                                                                                                                  |
-| Notificaciones                                    | [`push.js`](../src/services/push.js), [`sw.js`](../sw.js)                                                                                                                   |
+| En la app                                         | Archivo                                                                                                                                                                                |
+| :------------------------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Leer tu memoria y guardar cada ronda              | [`memory.js`](../src/services/memory.js), [`outbox.js`](../src/services/outbox.js), [`github.js`](../src/services/github.js)                                                           |
+| Racha                                             | [`streak.js`](../src/store/streak.js)                                                                                                                                                  |
+| IPA y voces                                       | [`dictionary.js`](../src/services/dictionary.js), [`speech.js`](../src/services/speech.js), [`pronunciation.js`](../src/ui/pronunciation.js)                                           |
+| Qué ejercicio toca y su dificultad                | [`selection.js`](../src/store/selection.js)                                                                                                                                            |
+| Una ronda, pregunta por pregunta                  | [`features/round/`](../src/features/round)                                                                                                                                             |
+| Cada tipo de pregunta                             | [`round/questions/`](../src/features/round/questions)                                                                                                                                  |
+| Corregir una oración y reconocer el tiempo verbal | [`sentence-check.js`](../src/core/sentence-check.js), [`verb-tenses.js`](../src/core/verb-tenses.js)                                                                                   |
+| Aprender lo que guardaste                         | [`features/lessons/`](../src/features/lessons)                                                                                                                                         |
+| Listening, números y reading                      | [`listening.js`](../src/features/listening/listening.js), [`numbers.js`](../src/features/listening/numbers.js), [`reading.js`](../src/features/reading/reading.js)                     |
+| Speaking, writing y pronunciación                 | [`speaking.js`](../src/features/speaking/speaking.js), [`writing.js`](../src/features/writing/writing.js), [`sounds.js`](../src/features/sounds/sounds.js)                             |
+| Exámenes                                          | [`sunday-exam.js`](../src/features/exam/sunday-exam.js), [`full-exam.js`](../src/features/exam/full-exam.js)                                                                           |
+| **My feedback** y _Say it better_                 | [`features/feedback/`](../src/features/feedback), [`feedback-card.js`](../src/core/feedback-card.js), [`habits.js`](../src/agent/habits.js), [`feedback.js`](../src/store/feedback.js) |
+| **El modelo que aprende de tus respuestas**       | [`learner.js`](../src/agent/learner.js) (el modelo), [`learner.js`](../src/store/learner.js) (el diario de respuestas)                                                                 |
+| Coach                                             | [`features/coach/`](../src/features/coach)                                                                                                                                             |
+| Armar una sesión                                  | [`session-plan.js`](../src/features/practise/session-plan.js), [`session-builder.js`](../src/features/practise/session-builder.js)                                                     |
+| **Lo más débil**                                  | [`weak-points.js`](../src/store/weak-points.js), [`weakest.js`](../src/features/practise/weakest.js)                                                                                   |
+| **El camino del día**                             | [`day-path.js`](../src/features/home/day-path.js)                                                                                                                                      |
+| **Plan por semanas**                              | [`week-plan.js`](../src/core/week-plan.js) (el cálculo), [`exam-plan.js`](../src/store/exam-plan.js) (tus datos), [`plan.js`](../src/features/plan/plan.js) (la pantalla)              |
+| **Misiones, historia, candados y cofres**         | [`missions.js`](../src/features/home/missions.js), [`features/story/`](../src/features/story), [`rewards.js`](../src/store/rewards.js), [`locks.js`](../src/store/locks.js)            |
+| Escudos de la racha, y qué día cuenta             | [`shields.js`](../src/core/shields.js), [`study-day.js`](../src/core/study-day.js), [`streak.js`](../src/store/streak.js)                                                              |
+| Tú contra tú                                      | [`then-and-now.js`](../src/store/then-and-now.js)                                                                                                                                      |
+| Trabajar sin conexión                             | [`offline-copy.js`](../src/services/offline-copy.js), [`sw.js`](../sw.js)                                                                                                              |
+| Registro de errores                               | [`error-log.js`](../src/services/error-log.js), [`error-text.js`](../src/core/error-text.js)                                                                                           |
+| **Tocar palabras en cualquier texto**             | [`features/touch/`](../src/features/touch), [`expressions.js`](../src/core/expressions.js), [`picked-words.js`](../src/services/picked-words.js)                                       |
+| **Ronda de 10**                                   | [`features/ten-questions/`](../src/features/ten-questions)                                                                                                                             |
+| Notificaciones                                    | [`push.js`](../src/services/push.js), [`sw.js`](../sw.js)                                                                                                                              |
 
 ## 4. Los agentes
 
@@ -185,10 +187,37 @@ La IA propone y el código comprueba ([`finder.js`](../src/agent/finder.js)): un
 
 El Coach no recibe toda tu memoria. La consulta con herramientas:
 
-- **Leer:** `find_words`, `word_details`, `recent_mistakes`, `count_mistakes`, `weak_points`, `new_exercises`, `read_skill`
+- **Leer:** `find_words`, `word_details`, `recent_mistakes`, `count_mistakes`, `weak_points`, `my_feedback`, `my_habits`, `new_exercises`, `read_skill`
 - **Proponer un cambio:** `save_word`, `record_answer`, `remember`, `suggest_activity`
 
 Las que cambian algo solo lo anotan. La app lo guarda cuando la conversación terminó bien, así que un fallo a mitad de camino no deja datos a medias.
+
+### La memoria de feedback
+
+Todo lo que un agente te dice sobre cómo hablar o escribir mejor termina en una **tarjeta**: tu frase, cómo suena mejor, cada cambio con su razón y el consejo.
+
+```mermaid
+flowchart TD
+  E[Ejercicios: speaking, writing, tus oraciones, planes de ensayo] --> T[Tarjeta]
+  C[Chat del Coach y mensajes al tutor] --> T
+  T --> S[My feedback: solo los ejercicios]
+  T --> H[Hábitos: qué repites, contado sin IA]
+  T --> P[Retrato: cómo suenas]
+  P --> V{¿Cita tus palabras exactas?}
+  V -->|No| X[Se descarta]
+  V -->|Sí| K[Lo leen el Coach, el detective y el plan de la mañana]
+  H --> K
+  H --> N[Frases nuevas sobre lo que repites]
+  S --> B[Say it better]
+  N --> B
+  B -->|vuelve a 1, 3, 7, 16 y 35 días| T
+```
+
+- **Un hábito se cierra con hechos:** ocho textos limpios en tres días distintos. El tiempo solo no cierra nada.
+- **Lo que suena raro va aparte:** una frase puede estar bien y sonar traducida. No cuenta como error.
+- **"Entrenar" al Coach** aquí es darle memoria. El modelo de Gemini no cambia por dentro: lee tus tarjetas, tus hábitos y tu retrato antes de responder.
+
+[Por qué es así](decisions/0009-one-memory-of-feedback.md).
 
 ### Dónde ver cada pieza
 
@@ -262,6 +291,17 @@ GitHub usa el mismo código por medio de [`tools/weak-points.mjs`](../tools/weak
 
 `tune()` recorre tus respuestas en orden y trata de predecir las de cada día solo con lo que se sabía antes. Prueba 20 combinaciones de memoria y confianza, y se queda con la que menos se equivoca. Solo actúa con 200 respuestas comparables y si mejora de verdad. Es aprendizaje automático sencillo: ajusta dos parámetros con tus datos.
 
+### El modelo que se tiene que ganar el puesto
+
+[`learner.js`](../src/agent/learner.js) es una regresión logística escrita desde cero, que calcula la probabilidad de que aciertes una pregunta **antes** de que la respondas. Mira 11 señales: cuántas veces acertaste esa palabra, hace cuántos días, su nivel, la dificultad, si hay opciones o la tienes que recordar, y cómo vas en ese tema.
+
+1. Cada respuesta se guarda con lo que se sabía un segundo antes, en `00-System/answers/`.
+2. GitHub entrena el modelo con las respuestas viejas y lo examina con las nuevas, que no ha visto.
+3. **Solo trabaja si pasa:** 300 respuestas o más, y un error al menos 2 % menor que el de la regla simple. Si un día deja de ganar, se apaga solo.
+4. Cuando trabaja, busca preguntas que tengas un 80 % de probabilidad de acertar.
+
+En _Progress_ se ve cuántas respuestas lleva y si ya gana. [Por qué es así](decisions/0010-a-model-that-earns-its-place.md).
+
 ### El plan por semanas
 
 - **Cuántas prácticas.** Se decide con lo que se sabía el lunes, así que no cambia mientras entrenas. Reparte tus minutos según lo que más necesitas.
@@ -316,20 +356,20 @@ En modelos ya entrenados por otros: Gemini, que entiende y escribe, y Kokoro, qu
 
 ## 6. Lo que trabaja con la app cerrada
 
-| Tarea de GitHub           | Cuándo                                         | Qué hace                                                                    |
-| :------------------------ | :--------------------------------------------- | :-------------------------------------------------------------------------- |
-| Save app rounds           | Al terminar una ronda                          | Suma la ronda, recalcula los pesos y los mensajes                           |
-| Daily words               | 8:30 a. m.                                     | Palabras del día, plan del Coach y los mensajes de tres días                |
-| Messages of the day       | Si cambian los textos, o estudias con el tutor | Vuelve a preparar los mensajes                                              |
-| New exercises             | 9:10 a. m.                                     | Ejercicios para las palabras que tienen pocos, y lo que falte de las tandas |
-| New batch for a section   | Al llegar al 80 % de una lección               | Escribe su tanda nueva                                                      |
-| Voices for the new audios | Cuando hay un audio nuevo                      | Le pone voz con Kokoro                                                      |
-| Listening audio           | Dos veces al día                               | Cambia unas voces por las de Gemini                                         |
-| Second reader             | 4:17 a. m.                                     | Responde lo nuevo sin ver las respuestas y retira lo dudoso                 |
-| Pronunciation             | Cuando hay palabras nuevas                     | Escribe su IPA con diccionarios                                             |
-| Weekly check              | Domingo por la tarde                           | Resumen y tres metas                                                        |
-| Exam of the agent         | Lunes, o si cambian sus instrucciones          | Examina al Coach con casos de respuesta conocida                            |
-| Tests                     | Al cambiar los scripts o los datos             | Comprueba que nada se rompió                                                |
+| Tarea de GitHub           | Cuándo                                         | Qué hace                                                                                              |
+| :------------------------ | :--------------------------------------------- | :---------------------------------------------------------------------------------------------------- |
+| Save app rounds           | Al terminar una ronda                          | Suma la ronda, recalcula los pesos y los mensajes                                                     |
+| Daily words               | 8:30 a. m.                                     | Palabras del día, hábitos, retrato, plan del Coach y los mensajes de tres días                        |
+| Messages of the day       | Si cambian los textos, o estudias con el tutor | Vuelve a preparar los mensajes                                                                        |
+| New exercises             | 9:10 a. m.                                     | Frases sobre tus hábitos, ejercicios para las palabras que tienen pocos, y lo que falte de las tandas |
+| New batch for a section   | Al llegar al 80 % de una lección               | Escribe su tanda nueva                                                                                |
+| Voices for the new audios | Cuando hay un audio nuevo                      | Le pone voz con Kokoro                                                                                |
+| Listening audio           | Dos veces al día                               | Cambia unas voces por las de Gemini                                                                   |
+| Second reader             | 4:17 a. m.                                     | Responde lo nuevo sin ver las respuestas y retira lo dudoso                                           |
+| Pronunciation             | Cuando hay palabras nuevas                     | Escribe su IPA con diccionarios                                                                       |
+| Weekly check              | Domingo por la tarde                           | Resumen y tres metas                                                                                  |
+| Exam of the agent         | Lunes, o si cambian sus instrucciones          | Examina al Coach con casos de respuesta conocida                                                      |
+| Tests                     | Al cambiar los scripts o los datos             | Comprueba que nada se rompió                                                                          |
 
 GitHub puede empezar una tarea programada con horas de retraso. Por eso las que tienen hora fija las arranca un [reloj en Cloudflare](../clock/README.md), que despierta cada diez minutos. El horario de GitHub queda de reserva.
 
@@ -364,6 +404,11 @@ Responde un [respaldo en Cloudflare](../backup/README.md) con modelos abiertos: 
 | `story/`                             | La historia, por partes, y lo que sale en los cofres                      |
 | `app-errors.jsonl`                   | Lo que falló en la app, agrupado y sin tus textos. Aparece con el primero |
 | `weak-points.json`                   | El resultado del cálculo de pesos                                         |
+| `feedback/`                          | Tus tarjetas de feedback, un archivo por mes                              |
+| `habits.json`                        | Lo que repites, contado                                                   |
+| `habit-drills.jsonl`                 | Frases nuevas sobre tus hábitos                                           |
+| `answers/`                           | El diario de respuestas del modelo, un archivo por mes                    |
+| `learner-model.json`                 | El modelo, con su examen                                                  |
 | `agent/`                             | Instrucciones, límites y formatos de los agentes                          |
 
 `.jsonl` es un archivo de texto con un dato por línea. Se puede leer, comparar y recuperar cualquier versión anterior.

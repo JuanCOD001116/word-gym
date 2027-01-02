@@ -10,6 +10,7 @@ import { countWords, normalize } from '../lib/text.js';
 import { abilities } from './abilities.js';
 import { isOnHold } from './answers.js';
 import { exercisesOf, knownWords, lastSeen } from './bank.js';
+import { chanceOfRight } from './learner.js';
 import { state } from './state.js';
 import { needOf, topicNeed } from './weak-points.js';
 
@@ -158,11 +159,19 @@ function repetition({ kind, x: exercise }, avoided) {
   return points;
 }
 
+const BEST_CHANCE = 0.8; // he learns most when he gets four of five right: harder is frustrating, and easier teaches nothing
+
+/** How far the question is from his level: with the model if it works, and if not with the plain rule. */
+function distanceFromHisLevel({ kind, l: hardness }, level, word) {
+  const chance = state.activity.exam || !word ? null : chanceOfRight(word, { kind, level: hardness });
+  return chance === null ? Math.abs(hardness - level) * 1.1 : Math.abs(chance - BEST_CHANCE) * 5;
+}
+
 /** The lower, the better: near his level, not seen lately, different from the last ones, and with the tenses that he fails. */
-function scoreOf(option, level, avoided) {
+function scoreOf(option, level, { not: avoided, r: word }) {
   const { kind, l: hardness, x: exercise } = option;
   const last = state.activity.kinds;
-  let score = Math.abs(hardness - level) * 1.1 + repetition(option, avoided) + Math.random() * 0.9;
+  let score = distanceFromHisLevel(option, level, word) + repetition(option, avoided) + Math.random() * 0.9;
   if (hardness > level + 1) score += 2;
   if (last.at(-1) === kind) score += 0.8;
   if (last.at(-2) === kind) score += 0.4;
@@ -177,7 +186,7 @@ export function chooseExercise(step) {
   if (step.kind === 'card') return;
   if (!step.kind || !restoreExercise(step)) {
     const level = levelFor(step);
-    const { kind, x: exercise } = sortByScore(possibleOptions(step), (option) => scoreOf(option, level, step.not))[0];
+    const { kind, x: exercise } = sortByScore(possibleOptions(step), (option) => scoreOf(option, level, step))[0];
     Object.assign(step, { kind, l: level, x: exercise?.id, ex: exercise || null });
     if (!exercise) delete step.x;
   }

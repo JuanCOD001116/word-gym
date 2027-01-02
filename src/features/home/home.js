@@ -5,6 +5,7 @@ import { beginSuggested } from '../coach/diagnosis.js';
 import { examEvents, examTab, fullTab } from '../exam/full-exam.js';
 import { sundayPart, sundayTab } from '../exam/sunday-exam.js';
 import { startCountdown } from './countdown.js';
+import { feedbackEvents, feedbackTab } from '../feedback/feedback.js';
 import { offlineNote } from './offline-note.js';
 import { showStreakNews } from './streak-news.js';
 import { todayTab } from './today.js';
@@ -78,12 +79,20 @@ const TABS = {
   words: wordsTab,
   progress: progressTab,
   mistakes: mistakesTab,
+  feedback: feedbackTab,
   plan: planTab,
   story: storyTab,
 };
 
 /** The section that is lit when he is in a screen that is not one of the five. */
-const SECTION_OF = { weekly: 'exam', full: 'exam', mistakes: 'progress', plan: 'progress', story: 'today' };
+const SECTION_OF = {
+  weekly: 'exam',
+  full: 'exam',
+  mistakes: 'progress',
+  feedback: 'progress',
+  plan: 'progress',
+  story: 'today',
+};
 
 const isSection = (tab) => SECTIONS.some(([name]) => name === tab);
 
@@ -203,6 +212,7 @@ function connectButtons() {
   connectBuilder(startSession);
   examEvents();
   mistakesEvents();
+  feedbackEvents();
   storyEvents();
   weakestEvents();
   reminderCardEvents();

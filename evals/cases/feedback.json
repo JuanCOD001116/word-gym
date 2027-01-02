@@ -1,0 +1,26 @@
+[
+  {
+    "name": "a literal translation that is not a mistake",
+    "from": "speaking",
+    "say": "In my free time I like to pass time with my friends and eat something rich.",
+    "better": "spend|hang out|delicious|tasty|nice"
+  },
+  {
+    "name": "two words that do not go together",
+    "from": "writing",
+    "say": "Governments should do an effort to reduce pollution in big cities.",
+    "better": "make (an|a real|every|more)|effort"
+  },
+  {
+    "name": "what is already natural stays as it is",
+    "from": "speaking",
+    "say": "Honestly, I'd rather stay in and watch a film than go out when it's raining.",
+    "clean": true
+  },
+  {
+    "name": "too many words for a short idea",
+    "from": "writing",
+    "say": "The quantity of people that use the bicycle is every time bigger in the cities.",
+    "better": "more and more|number of|growing|increas|cyclists"
+  }
+]

@@ -1,0 +1,264 @@
+{
+  "cards": [
+    {
+      "ago": 12,
+      "from": "speaking",
+      "ask": "Do you prefer to travel alone or with friends?",
+      "said": "I prefer travel with friends because alone I feel boring, and it depends of the place.",
+      "better": "I prefer travelling with friends, because I get bored on my own. But it depends on the place.",
+      "fixes": [
+        {
+          "wrong": "prefer travel",
+          "right": "prefer travelling",
+          "rule": "prefer + -ing",
+          "kind": "verb form",
+          "why": "After \"prefer\" the verb takes -ing."
+        },
+        {
+          "wrong": "I feel boring",
+          "right": "I get bored",
+          "rule": "-ed and -ing adjectives",
+          "kind": "word choice",
+          "why": "\"Boring\" is the thing. What you feel is \"bored\"."
+        },
+        {
+          "wrong": "depends of",
+          "right": "depends on",
+          "rule": "depend on",
+          "kind": "preposition",
+          "why": "\"Depend\" always goes with \"on\"."
+        }
+      ],
+      "good": "You gave a reason at once.",
+      "next": "Before you say \"of\" after a verb, stop and ask yourself which preposition it takes.",
+      "band": 6
+    },
+    {
+      "ago": 10,
+      "from": "writing",
+      "ask": "Some people think that museums should be free. Do you agree?",
+      "said": "In my opinion the museums have to be free for all the people, because the culture is an important thing in the society.",
+      "better": "I believe museums should be free for everyone, since culture plays a vital role in society.",
+      "fixes": [
+        {
+          "wrong": "the museums",
+          "right": "museums",
+          "rule": "no article in general",
+          "kind": "article",
+          "why": "You speak about museums in general, so there is no \"the\"."
+        },
+        {
+          "wrong": "the culture",
+          "right": "culture",
+          "rule": "no article in general",
+          "kind": "article",
+          "why": "Abstract ideas in general go without \"the\"."
+        },
+        {
+          "wrong": "the society",
+          "right": "society",
+          "rule": "no article in general",
+          "kind": "article",
+          "why": "\"Society\" in general has no article."
+        }
+      ],
+      "natural": [
+        {
+          "said": "all the people",
+          "better": "everyone",
+          "kind": "from Spanish",
+          "why": "\"Toda la gente\" is one word in English: everyone."
+        },
+        {
+          "said": "is an important thing in",
+          "better": "plays a vital role in",
+          "kind": "vague words",
+          "why": "\"Thing\" says very little. This is how essays say that something matters."
+        }
+      ],
+      "good": "Your opinion is clear in the first sentence.",
+      "next": "Look at every \"the\": if you mean all of them in general, take it away.",
+      "band": 6
+    },
+    {
+      "ago": 8,
+      "from": "sentence",
+      "ask": "A sentence with \"to run out of\"",
+      "said": "Yesterday we ran out of milk and my mother sended me to buy it.",
+      "better": "We ran out of milk yesterday, so my mum sent me out to get some.",
+      "fixes": [
+        {
+          "wrong": "sended",
+          "right": "sent",
+          "rule": "irregular past",
+          "kind": "verb form",
+          "why": "The past of \"send\" is \"sent\"."
+        }
+      ],
+      "natural": [
+        {
+          "said": "to buy it",
+          "better": "to get some",
+          "kind": "word partners",
+          "why": "For a quick errand, people say \"get some\"."
+        }
+      ]
+    },
+    {
+      "ago": 6,
+      "from": "speaking",
+      "ask": "What do you usually do at weekends?",
+      "said": "I like to go to the gym and after that I make a party with my friends in the house of one of them.",
+      "better": "I like going to the gym, and then we usually have a party at a friend's place.",
+      "fixes": [
+        {
+          "wrong": "make a party",
+          "right": "have a party",
+          "rule": "have a party",
+          "kind": "word choice",
+          "why": "In English you \"have\" a party."
+        }
+      ],
+      "natural": [
+        {
+          "said": "in the house of one of them",
+          "better": "at a friend's place",
+          "kind": "too long",
+          "why": "Three words do the work of seven."
+        }
+      ],
+      "good": "You joined two ideas with \"after that\".",
+      "next": "Learn the verb with its noun: have a party, take a photo, make a mistake.",
+      "band": 6.5
+    },
+    {
+      "ago": 5,
+      "from": "chat",
+      "said": "Can you explain me the difference between however and although?",
+      "better": "Can you explain the difference between \"however\" and \"although\" to me?",
+      "fixes": [
+        {
+          "wrong": "explain me",
+          "right": "explain to me",
+          "rule": "explain something to somebody",
+          "kind": "preposition",
+          "why": "\"Explain\" needs \"to\" before the person."
+        }
+      ]
+    },
+    {
+      "ago": 3,
+      "from": "writing",
+      "ask": "Write the overview of this chart: water used by two sectors",
+      "said": "Overall, the water for farming went down a little, while the water that is used in the homes was growing a lot.",
+      "better": "Overall, water use in farming fell slightly, whereas domestic use rose sharply.",
+      "natural": [
+        {
+          "said": "went down a little",
+          "better": "fell slightly",
+          "kind": "too simple",
+          "why": "In Task 1, a verb and an adverb show more precision."
+        },
+        {
+          "said": "was growing a lot",
+          "better": "rose sharply",
+          "kind": "too simple",
+          "why": "\"A lot\" is for conversation. \"Sharply\" says how it grew."
+        }
+      ],
+      "good": "You compared the two sectors in one sentence.",
+      "next": "Keep a short list of verbs and adverbs for charts, and use two of them in every overview.",
+      "band": 6.5
+    },
+    {
+      "ago": 1,
+      "from": "speaking",
+      "ask": "Is it important to learn about history?",
+      "said": "Yes, because if we know the history we can avoid to repeat the same mistakes. It depends on the teacher too.",
+      "better": "Yes, because if we know our history, we can avoid repeating the same mistakes. It also depends on the teacher.",
+      "fixes": [
+        {
+          "wrong": "avoid to repeat",
+          "right": "avoid repeating",
+          "rule": "avoid + -ing",
+          "kind": "verb form",
+          "why": "After \"avoid\" the verb takes -ing."
+        }
+      ],
+      "good": "This time you said \"depends on\", and that was an old mistake of yours.",
+      "next": "Make one sentence a day with avoid, suggest and enjoy, always with -ing.",
+      "band": 6.5
+    }
+  ],
+  "portrait": {
+    "voice": "You are clear and you always give a reason, so people follow you easily. What gives you away is the grammar that you bring from Spanish: an extra \"the\" and the infinitive after some verbs.",
+    "strengths": [
+      {
+        "text": "You answer first and explain later.",
+        "quote": "I prefer travel with friends because"
+      }
+    ],
+    "habits": [
+      {
+        "name": "the infinitive after some verbs",
+        "what": "You put \"to\" or nothing after verbs that want -ing.",
+        "instead": "When the first verb is about liking, avoiding or suggesting, think -ing.",
+        "quotes": ["avoid to repeat", "prefer travel"]
+      },
+      {
+        "name": "an extra the",
+        "what": "You use \"the\" for things in general, as Spanish does.",
+        "instead": "If you mean all of them, take \"the\" away.",
+        "quotes": ["the museums", "the society"]
+      }
+    ],
+    "next": "The -ing after avoid, prefer and suggest. It appears in almost every answer, and an examiner hears it at once."
+  },
+  "drills": [
+    {
+      "habit": "verb form",
+      "k": "c",
+      "l": 2,
+      "s": "She suggested {} earlier to miss the traffic.",
+      "a": "leaving",
+      "no": [
+        ["to leave", "\"Suggest\" is never followed by \"to\""],
+        ["leave her", "It needs the -ing form of the verb"],
+        ["to leaving", "There is no \"to\" after \"suggest\""]
+      ]
+    },
+    {
+      "habit": "article",
+      "k": "c",
+      "l": 2,
+      "s": "{} is the main topic of this course.",
+      "a": "Modern art",
+      "no": [
+        ["The modern art", "It is modern art in general, so no \"the\""],
+        ["A modern art", "It cannot be counted"],
+        ["Modern arts", "It is one idea, in the singular"]
+      ]
+    },
+    {
+      "habit": "preposition",
+      "k": "c",
+      "l": 3,
+      "s": "The price depends {} how early you book.",
+      "a": "on",
+      "no": [
+        ["of", "This is the Spanish \"de\""],
+        ["in", "\"Depend\" never goes with \"in\""],
+        ["from", "\"Depend\" goes with \"on\""]
+      ]
+    }
+  ],
+  "model": {
+    "answers": 187,
+    "needed": 300,
+    "tested": 52,
+    "error": 0.52,
+    "plain": 0.55,
+    "live": false,
+    "weights": null
+  }
+}

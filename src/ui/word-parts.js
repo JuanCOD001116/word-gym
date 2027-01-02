@@ -114,6 +114,17 @@ export const errorList = (list) =>
       </ul>`
     : '<p>No mistakes here.</p>';
 
+/** What is right, but sounds strange: what he said, and what a native speaker would say there. */
+export const naturalList = (list = []) =>
+  list.length
+    ? html`<h4>Right, but it can sound better</h4>
+        <ul class="alts why better1">
+          ${list.map(({ said, better, why }) => html`<li><span>${escapeHtml(said)}</span> <b>${escapeHtml(better)}</b><br />${escapeHtml(why)}</li>`).join('')}
+        </ul>`
+    : '';
+
+export const KEPT_IN_FEEDBACK = '<p class="soft small">All of this is kept in Progress, My feedback.</p>';
+
 export const bandsView = (bands, why1 = []) =>
   html`<div class="bands">
     ${Object.entries(bands)

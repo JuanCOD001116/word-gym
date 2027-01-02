@@ -26,6 +26,7 @@ const TABS = [
   'progress',
   'plan',
   'mistakes',
+  'feedback',
   'session',
   'story',
 ];
@@ -54,6 +55,12 @@ const ACTIVITIES = {
   writing: (page) => look(page, "openDesk('para')"),
   'a chart': (page) => look(page, "openDesk('chart')"),
   speaking: (page) => look(page, "startActivity('talk-p2')"),
+  'say it better': async (page) => {
+    await look(page, "startActivity('better'),0");
+    await page.click('#g1');
+    await page.fill('#a', 'x');
+    await page.click('#f .go');
+  },
   coach: (page) => look(page, 'openCoach()'),
   'an exercise': (page) => openExercise(page, 'scarce', 'recall'),
   'a chapter of the story': (page) =>

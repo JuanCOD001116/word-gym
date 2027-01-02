@@ -4,6 +4,7 @@ import { addDays } from '../lib/dates.js';
 import { lower, normalize, tidy } from '../lib/text.js';
 import { findWord } from './answers.js';
 import { addToBank } from './bank.js';
+import { addFeedback } from './feedback.js';
 import { state } from './state.js';
 
 export const addWritings = (round) => {
@@ -31,16 +32,20 @@ export function addRoundToBank(round) {
   }
 }
 
+/** The pieces of a round that change the material, and not only the numbers. */
+const MATERIAL = ['bank', 'explain', 'attempts', 'diagnoses', 'written', 'feedback', 'trained'];
+
 /** What he has just seen or got, for the bank, the coach and the list of mistakes. */
 function applyMaterial(round) {
   for (const [exercise, result] of Object.entries(round.seen || {})) {
     state.seenExercises[exercise] = [round.date, result[0]];
   }
-  if (!round.bank && !round.explain && !round.attempts && !round.diagnoses && !round.written) return;
+  if (!MATERIAL.some((field) => round[field])) return;
   state.recentRounds.push(round);
   addRoundToBank(round);
   addAttempts(round);
   addWritings(round);
+  addFeedback(round);
 }
 
 const isSameItem = (one, other) => normalize(one) === normalize(other);
@@ -98,7 +103,7 @@ const countRight = (answers) => answers.filter((answer) => answer.result === 'ri
 
 /** The lines that GitHub will write in sessions.jsonl. */
 function applySessions(round) {
-  const { date, sentences, answers = [], skills } = round;
+  const { date, sentences, answers = [], skills, trained = [] } = round;
   const topic = `app: ${round.round}`;
   const sessions = [];
   if (sentences?.total) {
@@ -116,6 +121,9 @@ function applySessions(round) {
   if (answers.length) {
     sessions.push({ date, skill: 'vocabulary', correct: countRight(answers), total: answers.length, topic });
   }
+  if (trained.length) {
+    sessions.push({ date, skill: 'use of English', correct: countRight(trained), total: trained.length, topic });
+  }
   if (round.reward && !sessions.length) sessions.push({ date, skill: '', topic }); // a chapter or a box
   // how each part of a skill went: with the first line, so nothing is counted twice
   if (skills && !sessions.length) sessions.push({ date, skill: '', topic });
@@ -131,8 +139,9 @@ export function applyRound(round) {
   applySessions(round);
   for (const answer of round.answers || []) applyAnswer(answer, round.date);
   addWork(round);
-  const { answers, sentences, pending, exam, explain, chat, reward } = round;
-  const countsAsDone = answers?.length || sentences || pending?.length || exam || explain?.length || chat || reward;
+  const { answers, sentences, pending, exam, explain, chat, reward, trained } = round;
+  const countsAsDone =
+    answers?.length || trained?.length || sentences || pending?.length || exam || explain?.length || chat || reward;
   if (round.round && countsAsDone) markDone(round.date, round.round);
 }
 
@@ -174,12 +183,23 @@ function addToDay(date, { answers, minutes = 0, kilos, finished }) {
 }
 
 function addWork(round) {
-  const { date, answers = [], pending = [], sentences, explain, chat, reward, finished, minutes = 0 } = round;
+  const {
+    date,
+    answers = [],
+    pending = [],
+    trained = [],
+    sentences,
+    explain,
+    chat,
+    reward,
+    finished,
+    minutes = 0,
+  } = round;
   const exams = examsOf(round);
   const sum = (field) => exams.reduce((total, exam) => total + (exam[field] || 0), 0);
-  const asked = answers.length + pending.length + (sentences?.total || 0) + sum('total');
+  const asked = answers.length + pending.length + trained.length + (sentences?.total || 0) + sum('total');
   if (!asked && !exams.length && !explain && !chat && !reward) return;
-  const right = countRight(answers) + (sentences?.right || 0) + sum('right');
+  const right = countRight(answers) + countRight(trained) + (sentences?.right || 0) + sum('right');
   const countsMinutes = exams.some((exam) => !exam.total) || chat || reward || (explain && !asked);
   const kilos = kilosFor(right, asked - right) + (countsMinutes ? minutes * KILOS_A_MINUTE : 0);
   addToDay(date, { answers: asked, minutes, kilos, finished });

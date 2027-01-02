@@ -3,6 +3,7 @@ import { AREAS_UI, partName, reasonText, weakestPart } from '../../core/areas.js
 import { tally } from '../../core/ielts-questions.js';
 import { html } from '../../lib/html.js';
 import { escapeHtml } from '../../lib/text.js';
+import { attemptToSave } from '../../store/attempts.js';
 import { icon } from '../../ui/icons.js';
 import { kilo } from '../../ui/kilo.js';
 import { celebration } from '../../ui/page.js';
@@ -24,6 +25,9 @@ function measureParts(questions) {
   return skills;
 }
 
+/** His wrong answers, so the coach can say why they happened. */
+export const logsOf = (questions) => questions.map((question) => question.log).filter(Boolean);
+
 /** corrections: the marks of what Gemini corrected, by skill. */
 export function tenToSave({ questions, corrections, minutes }) {
   const marked = questions.filter(isMarked);
@@ -44,6 +48,8 @@ export function tenToSave({ questions, corrections, minutes }) {
     ...sentences.map((question) => question.form).filter((form) => form?.errors.length),
     ...corrected.flatMap(([, correction]) => correction.written),
   ];
+  const feedback = corrected.flatMap(([, correction]) => correction.feedback);
+  const logs = logsOf(questions);
   return {
     round: 'Ten questions',
     minutes,
@@ -54,6 +60,8 @@ export function tenToSave({ questions, corrections, minutes }) {
     ...(sentences.length && { sentences: score(sentences) }),
     ...(Object.keys(skills).length && { skills }),
     ...(written.length && { written }),
+    ...(feedback.length && { feedback }),
+    ...(logs.length && { attempts: logs.map(attemptToSave) }),
   };
 }
 
@@ -102,6 +110,7 @@ export function reportView({ questions, corrections, weakest, levelBefore }) {
             ${correction.html}`,
       )
       .join('')}
+    <div id="cb"></div>
     ${whatIsNext(weakest)}
     <button class="go" id="n1">Ten more</button>
     <button id="n2" class="wide1">Ask the coach to plan my lesson</button>

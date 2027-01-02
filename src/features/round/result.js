@@ -15,6 +15,7 @@ import { autosave } from '../../services/outbox.js';
 import { playEffect } from '../../services/sound-effects.js';
 import { canSpeak, speak } from '../../services/speech.js';
 import { stepsToRepeat } from '../../store/activity.js';
+import { noteAnswer } from '../../store/learner.js';
 import { state } from '../../store/state.js';
 import { showQuestion } from '../../ui/navigation.js';
 
@@ -62,8 +63,21 @@ function sayIt(outcome) {
   );
 }
 
+/** The model learns from the first try of each question, with how long it took. */
+function noteForTheModel({ step, word, result, isWaiting, isOtherValid, isPractice }) {
+  if (step.again || step.goal || isWaiting || isPractice) return;
+  noteAnswer(word, {
+    kind: step.kind,
+    level: step.l,
+    exercise: step.x,
+    result: isOtherValid ? 'right' : result,
+    seconds: (Date.now() - state.activity.shownAt) / 1000,
+  });
+}
+
 export function showResult(step, result, details = {}) {
   const outcome = readOutcome(step, result, details);
+  noteForTheModel(outcome);
   state.activity.answered = true;
   if (state.activity.exam) {
     recordExamAnswer(outcome);

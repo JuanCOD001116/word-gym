@@ -6,7 +6,7 @@ export function openLink() {
   const link = location.hash.slice(1);
   if (link === 'shared') return openShared();
   if (
-    /^(today|ten|new|weak|listen|check|write|lab|test|ielts|fresh|coach|exam|practise|words|progress|session|full|sounds|mistakes|plan|story|learn|numbers|hear|desk|listening|speaking|writing|weekly|talk-[a-z0-9]+)$/.test(
+    /^(today|ten|new|weak|listen|check|write|lab|test|ielts|fresh|coach|exam|practise|words|progress|session|full|sounds|mistakes|feedback|better|plan|story|learn|numbers|hear|desk|listening|speaking|writing|weekly|talk-[a-z0-9]+)$/.test(
       link,
     )
   ) {

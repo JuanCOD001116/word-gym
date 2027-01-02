@@ -1,4 +1,5 @@
 // The form of each answer of Gemini. What does not fit in it does not enter the app.
+import { NATURAL_KINDS } from './feedback-card.js';
 import { MISTAKE_KINDS } from './sentence-check.js';
 import { CEFR } from './word-state.js';
 import { BOOLEAN, INTEGER, listOfObjects, NUMBER, objectOf, TEXT, TEXTS } from '../lib/gemini-schema.js';
@@ -40,8 +41,16 @@ const ERROR_SCHEMA = listOfObjects({
   why: TEXT,
 });
 
+/** What is right, but a native speaker would not say like that. */
+export const NATURAL_SCHEMA = listOfObjects({
+  said: TEXT,
+  better: TEXT,
+  kind: { type: 'STRING', enum: NATURAL_KINDS },
+  why: TEXT,
+});
+
 export const SPEAKING_SCHEMA = objectOf({
-  answers: listOfObjects({ n: INTEGER, transcript: TEXT, errors: ERROR_SCHEMA, better: TEXT }),
+  answers: listOfObjects({ n: INTEGER, transcript: TEXT, errors: ERROR_SCHEMA, natural: NATURAL_SCHEMA, better: TEXT }),
   sounds: listOfObjects({ word: TEXT, heard: TEXT, tip: TEXT }),
   used: TEXTS,
   fluency: NUMBER,
@@ -54,6 +63,7 @@ export const SPEAKING_SCHEMA = objectOf({
 
 export const WRITING_SCHEMA = objectOf({
   errors: ERROR_SCHEMA,
+  natural: NATURAL_SCHEMA,
   task: NUMBER,
   coherence: NUMBER,
   vocabulary: NUMBER,

@@ -2,10 +2,9 @@
 import { EXERCISE_NAMES, fullSentence, isSentenceTask, VERB } from '../../../core/exercises.js';
 import { tenseOf } from '../../../core/verb-tenses.js';
 import { CEFR } from '../../../core/word-state.js';
+import { newId } from '../../../lib/ids.js';
 import { attemptOf } from '../../../store/attempts.js';
 import { state } from '../../../store/state.js';
-
-export const newId = () => `${new Date().toISOString().replace(/\D/g, '')}-${Math.random().toString(36).slice(2, 6)}`;
 
 /** How many levels the first word is above the second one. null if one of them has no level. */
 const levelsAbove = (his, wanted) =>

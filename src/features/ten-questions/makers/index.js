@@ -2,6 +2,7 @@
 //   { tag, sub, draw(box, done) }  its name on the screen, the parts of the skill that it measures and how it is drawn
 //   r, mode                        if it is about one of his words
 //   late, ask, text or blob        if Gemini corrects it at the end
+//   about                          what the coach needs to explain a wrong answer: store/attempts.js
 //   off()                          what has to stop when he leaves
 // used remembers what has already appeared, so nothing is repeated in the same round.
 import { isStructure } from '../../../core/word-state.js';

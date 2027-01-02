@@ -12,3 +12,5 @@ One page for each choice that shapes the project: what the problem was, what was
 | 6   | [Rewards that follow learning, not time in the app](0006-rewards-that-follow-learning.md)        |
 | 7   | [A backup that speaks the language of Gemini](0007-a-backup-that-speaks-gemini.md)               |
 | 8   | [Lessons that grow when he has done 80% of them](0008-lessons-that-grow-at-80.md)                |
+| 9   | [One memory for everything that he is told](0009-one-memory-of-feedback.md)                      |
+| 10  | [A model that has to earn its place](0010-a-model-that-earns-its-place.md)                       |

@@ -1,6 +1,7 @@
 // His memory: the files of his private repository, and where each one goes in the state.
 // The app opens with the copy of this device, at once, and GitHub brings the news behind. Reading and using are apart:
 // first everything arrives, all at the same time, and then it changes the state in one go, never in the middle of an activity.
+import { exerciseId } from '../core/exercises.js';
 import { localStore } from '../lib/local-store.js';
 import { parseJsonLines } from '../lib/text.js';
 import { noteError } from './error-log.js';
@@ -9,6 +10,7 @@ import { freshFile } from './github.js';
 import { keepRoundsOfInbox, readCopy } from './offline-copy.js';
 import { INBOX, PAUSED_FILE } from './outbox.js';
 import { keepNextPart } from './story.js';
+import { addFeedback } from '../store/feedback.js';
 import { addAttempts, addRoundToBank, addSavedSession, addWritings, applyRound } from '../store/apply-round.js';
 import { addToBank } from '../store/bank.js';
 import { newRounds } from '../store/new-rounds.js';
@@ -138,6 +140,14 @@ function useFreshFirst(files) {
 
 // ---------- the material: the exercises, the exams, the agents and the story ----------
 
+const MONTHS = 6; // the older ones stay in the vault
+
+/** A folder with one file for each month, so no file grows for ever: [row, row] */
+async function readMonths(folder, { json, lines }) {
+  const { months = [] } = (await json(`${folder}/index.json`)) || {};
+  return (await Promise.all(months.slice(-MONTHS).map((month) => lines(`${folder}/${month}.jsonl`)))).flat();
+}
+
 async function readMaterial(read) {
   const { text, json, lines } = readerOf(read);
   const wanted = {
@@ -167,6 +177,10 @@ async function readMaterial(read) {
     growth: json('growth.json'),
     storyIndex: json('story/index.json'),
     finds: json('story/finds.json'),
+    feedback: readMonths('feedback', { json, lines }),
+    portrait: json('agent/portrait.json'),
+    habitDrills: lines('habit-drills.jsonl'),
+    learnerModel: json('learner-model.json'),
   };
   const values = await Promise.all(Object.values(wanted));
   return Object.fromEntries(Object.keys(wanted).map((name, i) => [name, values[i]]));
@@ -207,16 +221,26 @@ function useCoach({ coachText, contract, config, backup, profile, dayPlan, shelv
   if (config?.models) gemini.models = [...new Set(Object.values(config.models).flat())];
 }
 
+/** What the agents have told him, and what comes out of it. */
+function useFeedback({ feedback, portrait, habitDrills, learnerModel }) {
+  const drills = habitDrills.flatMap(({ habit, ex }) =>
+    ex.map((exercise) => ({ ...exercise, habit, id: exerciseId(exercise) })),
+  );
+  Object.assign(state, { feedback, portrait, habitDrills: drills, learnerModel });
+}
+
 function useMaterial(files) {
   useBank(files);
   useExamMaterial(files);
   useCoach(files);
+  useFeedback(files);
   state.growth = files.growth?.sections || {};
   if (files.storyIndex) Object.assign(state.story, { index: files.storyIndex, finds: files.finds || [] });
   for (const round of state.recentRounds) {
     addRoundToBank(round);
     addWritings(round);
     addAttempts(round);
+    addFeedback(round);
   }
   state.isMaterialHere = true;
 }

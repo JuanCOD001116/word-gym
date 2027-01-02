@@ -40,11 +40,15 @@ export function schemaOf(contract, name) {
   return fill(contract[name]);
 }
 
-/** What the coach needs to know about him in one question: the profile of GitHub, plus what he has done since then on this device. */
-export function student(profile, fresh = []) {
+/**
+ * What the coach needs to know about him in one question: the profile of GitHub, plus what he has done since then on this
+ * device. now: what is counted here, which is newer than the profile.
+ */
+export function student(profile, fresh = [], now = {}) {
   const { last_attempts: old = [], ...rest } = profile || {};
   return {
     ...rest,
+    ...now,
     last_attempts: [
       ...old,
       ...fresh.map(({ item, kind, given, want, cause }) => ({ item, kind, given, want, ...(cause ? { cause } : {}) })),

@@ -31,7 +31,7 @@ export function packRound(date, round, minutes, answers) {
       attempts: logs.map(attemptToSave),
       diagnoses: logs.filter((log) => log.cause).map(diagnosisToSave),
     }),
-    ...onlyFull({ then: all('then'), learned: all('learned'), also: all('also') }),
+    ...onlyFull({ then: all('then'), learned: all('learned'), also: all('also'), feedback: all('card') }),
     ...(Object.keys(skills).length && { skills }),
     ...(sentences.length && {
       sentences: { right: sentences.filter((answer) => answer.result === 'right').length, total: sentences.length },

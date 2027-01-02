@@ -48,6 +48,13 @@ function numberQuestion() {
     ];
   };
   return {
+    about: {
+      item: NUMBER_NAMES[question.kind],
+      kind: 'listening',
+      ask: question.q,
+      want: question.a[0],
+      full: question.say,
+    },
     sub: ['numbers', NUMBER_NAMES[question.kind]],
     tag: 'Numbers and names',
     whenAnswered: question.mark,
@@ -111,6 +118,13 @@ async function examQuestion(part, used) {
     return [isRight, answerLine(answers[0]) + (isRight ? '' : heWrote(text)) + line];
   };
   return {
+    about: {
+      item: listening.title,
+      kind: 'listening',
+      ask: question.s.replace(/\{.*?\}/, '____'),
+      want: rightAnswers(question)[0],
+      full: listening.lines[question.line][1],
+    },
     sub: [`part ${listening.part}`, QUESTION_NAMES[question.t]],
     tag: `Listening, part ${listening.part}`,
     off: () => audio.stop(),

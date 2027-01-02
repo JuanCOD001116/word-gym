@@ -1,5 +1,6 @@
 // "Try the demo": the whole app with invented material, without a key and without saving anything.
 import bank from '../../demo/data/bank.json';
+import feedback from '../../demo/data/feedback.json';
 import listenings from '../../demo/data/listenings.json';
 import prompts from '../../demo/data/prompts.json';
 import pronunciations from '../../demo/data/pronunciations.json';
@@ -8,6 +9,7 @@ import shelves from '../../demo/data/shelves.json';
 import soundsLab from '../../demo/data/sounds-lab.json';
 import story from '../../demo/data/story.json';
 import words from '../../demo/data/words.json';
+import { exerciseId } from '../../core/exercises.js';
 import { SAMPLE_CONTRACT } from '../../demo/samples.js';
 import { addDays, today } from '../../lib/dates.js';
 import { addToBank } from '../../store/bank.js';
@@ -91,6 +93,17 @@ const sampleDayPlan = () => ({
   pick: { activity: 'lab', topic: '', why: 'It has three exercises about exactly that.' },
 });
 
+/** Two weeks of corrections, with what comes out of them. "ago" is the number of days. */
+function sampleFeedback() {
+  const { cards, portrait, drills, model } = structuredClone(feedback);
+  return {
+    feedback: cards.map(({ ago, ...card }, i) => ({ ...card, id: `demo-${i}`, date: addDays(today(), -ago) })),
+    portrait,
+    habitDrills: drills.map((drill) => ({ ...drill, id: exerciseId(drill) })),
+    learnerModel: model,
+  };
+}
+
 /** The last four days counted, so there is a streak and some chapters are open. */
 function sampleDays() {
   const names = {
@@ -118,6 +131,7 @@ export function loadDemo() {
     sessions: sampleSessions(),
     writings: sampleWritings(),
     attempts: [],
+    ...sampleFeedback(),
     ...sampleDays(),
     story: {
       index: { ...structuredClone(story.index), from: addDays(today(), -30) },

@@ -98,6 +98,7 @@ function correct(text) {
   const his = JSON.parse(text.replace('HIS MESSAGE: ', ''));
   return {
     english: true,
+    natural: [],
     better: '',
     errors: his.includes('I am agree')
       ? [
@@ -163,6 +164,10 @@ function speaking(text, parts) {
           { wrong: 'I go', right: 'I went', rule: 'past simple', kind: 'verb tense', why: 'It is finished.' },
           { wrong: 'he never said this', right: 'x', rule: 'r', kind: 'article', why: 'y' },
         ],
+        natural: [
+          { said: 'water was scarce', better: 'there was hardly any water', kind: 'too formal', why: 'It is a story.' },
+          { said: 'not in his answer', better: 'x', kind: 'too long', why: 'y' },
+        ],
         better: 'Yesterday I went there.',
       })),
     sounds: [],
@@ -187,6 +192,7 @@ function writing() {
         why: 'Already plural.',
       },
     ],
+    natural: [],
     task: 6,
     coherence: 6,
     vocabulary: 6,

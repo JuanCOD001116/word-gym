@@ -1,7 +1,8 @@
 // What each answer changes in the round: what is saved, what comes back later and how hard the next ones are.
 import { ANSWER_MODE, RETRY_KINDS } from '../../../core/exercises.js';
-import { newId } from './outcome.js';
+import { feedbackCard } from '../../../core/feedback-card.js';
 import { app } from '../../../lib/dom.js';
+import { newId } from '../../../lib/ids.js';
 import { findWord } from '../../../store/answers.js';
 import { markSeen } from '../../../store/bank.js';
 import { adjustRepairLevel } from '../../../store/selection.js';
@@ -147,7 +148,22 @@ function answerToSave(outcome, result) {
     full: sentence,
     why: details.why,
     ...(measured && { det: measured }),
+    ...(details.own && { card: cardOfSentence(outcome) }),
   };
+}
+
+/** His own sentence, corrected by Gemini, for his memory of feedback. */
+function cardOfSentence({ word, given, errors, details: { use } }) {
+  const { better, natural, note } = use;
+  return feedbackCard({
+    from: 'sentence',
+    ask: `A sentence with "${word.item}"`,
+    text: given,
+    errors,
+    better,
+    natural,
+    next: note,
+  });
 }
 
 /** After a mistake, the word comes back before the end. */

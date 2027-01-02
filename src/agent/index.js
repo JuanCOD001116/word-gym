@@ -3,3 +3,5 @@ export { GeminiClient, GeminiError, dayInCalifornia, nextFreeDay } from './gemin
 export { Team, readCorrection } from './coach.js';
 export { instructions, sections } from './prompts.js';
 export * from './mastery.js';
+export { HABITS, habitsOf, paceOf } from './habits.js';
+export * from './learner.js';

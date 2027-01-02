@@ -1,4 +1,5 @@
 // What he reads after an answer: the headline, the reason, the sentence and the word.
+import { validNatural } from '../../../core/feedback-card.js';
 import { isGrammar, spokenForm } from '../../../core/word-state.js';
 import { NO_IDEA } from '../questions/shared.js';
 import { html } from '../../../lib/html.js';
@@ -8,7 +9,15 @@ import { team } from '../../../services/coach-team.js';
 import { isGeminiResting } from '../../../services/gemini.js';
 import { findWord } from '../../../store/answers.js';
 import { hearSentence, ipaGuide, sentenceWithIpa, soundLine } from '../../../ui/pronunciation.js';
-import { cefrBadge, mistakeList, otherWays, usageBox, wordExtras, wordSummary } from '../../../ui/word-parts.js';
+import {
+  cefrBadge,
+  mistakeList,
+  naturalList,
+  otherWays,
+  usageBox,
+  wordExtras,
+  wordSummary,
+} from '../../../ui/word-parts.js';
 
 const sentenceBox = (sentence) => (sentence ? sentenceWithIpa(sentence) + hearSentence(sentence) : '');
 const paragraph = (text) => (text ? html`<p>${escapeHtml(text)}</p>` : '');
@@ -113,7 +122,7 @@ const waitingView = (outcome) =>
 function ownSentenceView({ word, result, details, given, errors }) {
   const better = tidy(details.use.better);
   return html`<p>You wrote: ${escapeHtml(given)}</p>
-    ${mistakeList(errors)}
+    ${mistakeList(errors)}${naturalList(validNatural(details.use.natural, given, errors))}
     <p>${escapeHtml(tidy(details.use.note))}</p>
     ${
       better && better !== given

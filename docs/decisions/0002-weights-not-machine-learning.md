@@ -1,6 +1,6 @@
 # 2. Weights calculated with statistics, not a trained model
 
-**Status:** accepted, December 2026.
+**Status:** accepted, December 2026. [Decision 10](0010-a-model-that-earns-its-place.md) adds a trained model that waits until it guesses better.
 
 ## Problem
 

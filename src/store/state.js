@@ -23,6 +23,9 @@ export const state = {
   sessions: [],
   writings: [],
   attempts: [],
+  feedback: [], // cards of what he says and writes, with how it sounds better: store/feedback.js
+  portrait: null, // what the coach has concluded about how he sounds, always with his own words as proof
+  habitDrills: [], // new sentences about what he repeats
   workByDay: {},
   doneByDay: {},
   lastDay: '', // of the last thing that he recorded
@@ -59,6 +62,8 @@ export const state = {
   shelves: [],
   pushInfo: null,
   tunedModel: null,
+  learnerModel: null, // the model that guesses his next answer: agent/learner.js
+  answersUnsaved: localStore.get('logOut', []), // what it learns from, before it goes to GitHub
   weakMapCache: {},
 
   // What has not reached GitHub yet

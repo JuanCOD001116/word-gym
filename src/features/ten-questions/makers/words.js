@@ -48,7 +48,7 @@ const meaningQuestion = (word) => ({
   }),
 });
 
-const choiceQuestion = (exercise, explanation) => ({
+export const choiceQuestion = (exercise, explanation) => ({
   kind: 'pick',
   x: exercise.id,
   draw: choiceBox({
@@ -126,6 +126,7 @@ export function makeWord(area, used, isNew = false) {
   return {
     ...question,
     r: word,
+    ex: exercise,
     mode: isFirstTime ? 'taught' : ANSWER_MODE[question.kind],
     sub: [],
     tag: isFirstTime ? `New ${word.type}` : area === 'grammar' ? 'Grammar' : 'Words',

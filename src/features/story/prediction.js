@@ -1,5 +1,6 @@
 // After the chapter, if he wants: he writes what will happen and why, and an agent corrects his English.
 // His mistakes go to his list, and the locks of the story are made with that list.
+import { feedbackCard } from '../../core/feedback-card.js';
 import { correctedText } from '../../core/sentence-check.js';
 import { today } from '../../lib/dates.js';
 import { $ } from '../../lib/dom.js';
@@ -56,7 +57,10 @@ async function correct(event) {
     if (!correction?.english) throw new Error('not English');
     form.outerHTML = correctionView(text, correction);
     const written = [correctedText(text, 'app writing', correction.errors)];
-    recordRound({ date: today(), round: 'Prediction', minutes: MINUTES, answers: [], reward: true, written });
+    const feedback = [
+      feedbackCard({ from: 'writing', ask: 'What will happen next in the story?', text, ...correction }),
+    ];
+    recordRound({ date: today(), round: 'Prediction', minutes: MINUTES, answers: [], reward: true, written, feedback });
     sendOutbox().catch(() => {}); // it stays on this device and goes later
   } catch (error) {
     if (error.message === 'not English') note.textContent = 'Write it in English, please.';
