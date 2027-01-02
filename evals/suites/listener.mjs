@@ -21,6 +21,7 @@ export async function examineListener({ cases, team, rules, run, check, has }) {
       return [
         check([
           [`it understood ${Math.round(share * 100)}%`, share >= ENOUGH],
+          [`it doubts of what it heard: ${unclear}`, !unclear.some((word) => keeps.some((piece) => has(word, piece)))],
           ...keeps.map((piece) => [`it repaired "${piece}"`, has(transcript, piece)]),
         ]),
         `${transcript} · not clear: ${unclear.join(', ') || 'nothing'}`,

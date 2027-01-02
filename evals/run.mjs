@@ -19,7 +19,9 @@ const lines = (f) =>
     .split('\n')
     .filter(Boolean)
     .map((l) => JSON.parse(l));
-const casesOf = (agent) => JSON.parse(readFileSync(new URL(`cases/${agent}.json`, import.meta.url)));
+const { ONLY } = process.env; // the name of one file of cases: after a small change, the rest costs nothing
+const casesOf = (agent) =>
+  ONLY && ONLY !== agent ? [] : JSON.parse(readFileSync(new URL(`cases/${agent}.json`, import.meta.url)));
 const contract = JSON.parse(read('agent/contract.json'));
 const config = JSON.parse(read('agent/config.json'));
 const door = BACKUP ? JSON.parse(read('agent/backup.json')) : null;
@@ -336,12 +338,14 @@ const texts = casesOf('feedback');
 let feedback = [];
 let feedbackFail = '';
 try {
-  feedback = await team.ask('examiner', {
-    system: instructions(text, 'polish'),
-    input: `TEXTS:\n${JSON.stringify(texts.map((c, i) => ({ n: i + 1, from: c.from, question: '', text: c.say })))}`,
-    schema: schemaOf(contract, 'polish'),
-    ms: 45_000,
-  });
+  if (texts.length) {
+    feedback = await team.ask('examiner', {
+      system: instructions(text, 'polish'),
+      input: `TEXTS:\n${JSON.stringify(texts.map((c, i) => ({ n: i + 1, from: c.from, question: '', text: c.say })))}`,
+      schema: schemaOf(contract, 'polish'),
+      ms: 45_000,
+    });
+  }
 } catch (e) {
   feedbackFail = `${e.status} ${e.message}`;
 }

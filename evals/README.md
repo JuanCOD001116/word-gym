@@ -14,6 +14,8 @@ These files are not data of the app. They are questions whose right answer is kn
 | `listener.json`          | Does it write what he said, with his mistakes? (voices in `audio/`)              |
 | `text-writer.json`       | Does it write a text with the words that it was given?                           |
 
+With `ONLY=listener` it examines one file, so a small change does not use the questions of the whole day.
+
 `run.mjs` asks everything and counts the points. A model never answers twice the same, so 80% is enough to pass.
 
 To add a case, copy one of the same file and change it. Add one only when an agent fails in a new way.
